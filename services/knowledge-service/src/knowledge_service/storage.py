@@ -31,6 +31,19 @@ class ChunkMatch(BaseModel):
     content: str
 
 
+class ChunkDescriptor(BaseModel):
+    """Embedding identity of one stored chunk, without its vector payload.
+
+    Used by the migration runner to verify that every chunk of a document
+    carries the expected embedding model and dimension after re-ingestion.
+    """
+
+    chunk_id: str
+    index: int
+    embedding_model: str
+    dimensions: int
+
+
 class VectorRepository(Protocol):
     """Persistence boundary for embedded knowledge chunks."""
 
@@ -39,6 +52,10 @@ class VectorRepository(Protocol):
     async def delete_document(self, *, tenant_id: str, document_id: str) -> int: ...
 
     async def delete_source(self, *, tenant_id: str, source_id: str) -> int: ...
+
+    async def describe_document_chunks(
+        self, *, tenant_id: str, document_id: str
+    ) -> list[ChunkDescriptor]: ...
 
     async def search(
         self,
@@ -85,6 +102,25 @@ class CollectionVectorRepository:
         return await self._collection.delete_many(
             {"tenant_id": tenant_id, "source_id": source_id}
         )
+
+    async def describe_document_chunks(
+        self, *, tenant_id: str, document_id: str
+    ) -> list[ChunkDescriptor]:
+        """Return embedding identity for every chunk of one document."""
+        rows = await self._collection.find(
+            {"tenant_id": tenant_id, "document_id": document_id}
+        )
+        descriptors = [
+            ChunkDescriptor(
+                chunk_id=str(row["_id"]),
+                index=int(row.get("index", 0) or 0),
+                embedding_model=str(row.get("embedding_model") or ""),
+                dimensions=len(row.get("vector") or []),
+            )
+            for row in rows
+        ]
+        descriptors.sort(key=lambda item: item.index)
+        return descriptors
 
     async def search(
         self,

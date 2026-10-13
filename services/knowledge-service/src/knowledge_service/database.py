@@ -205,6 +205,7 @@ class KnowledgeDatabase:
         source_repository = KnowledgeSourceRepository(collections)
         document_repository = KnowledgeDocumentRepository(collections)
         chunks = CollectionVectorRepository(collections[KNOWLEDGE_CHUNKS_COLLECTION])
+        self.chunk_repository = chunks
         self.source_service = KnowledgeSourceService(
             source_repository, document_repository, chunks
         )
@@ -255,6 +256,17 @@ class KnowledgeDatabase:
     def embedder_name(self) -> str:
         """Identify the active embedding provider (mock vs real)."""
         return str(getattr(self._embedder, "provider_name", "unknown"))
+
+    async def probe_embedding_identity(self) -> tuple[str, int]:
+        """Return the (model, dimensions) the active provider produces now.
+
+        The migration runner uses this to refuse to run when the configured
+        provider is not the intended one (for example a mock embedder), and to
+        verify every migrated chunk afterwards. The probe text is a fixed
+        non-sensitive marker, never customer content.
+        """
+        result = await self._embedder.embed_text("call-e-migration-probe")
+        return str(result.usage.get("model", "")), int(len(result.vector))
 
     async def initialize(self) -> None:
         """Create the tenant-scoped indexes for knowledge collections."""

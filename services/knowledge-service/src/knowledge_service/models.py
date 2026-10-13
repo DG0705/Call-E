@@ -51,6 +51,10 @@ class KnowledgeDocument(BaseModel):
     mime_type: str | None = None
     size_bytes: int | None = None
     source_url: str | None = None
+    # Tabular sources (XLSX/CSV) persist their row blocks so re-ingestion
+    # reproduces the same row-granular chunking instead of collapsing the
+    # whole sheet into one diluted chunk via the generic text chunker.
+    table_rows: list[str] | None = None
     created_at: datetime
     updated_at: datetime
 

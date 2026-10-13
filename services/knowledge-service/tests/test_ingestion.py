@@ -135,6 +135,48 @@ def test_spreadsheet_rows_retrieve_individually() -> None:
     assert "DEW" in results[0]["content"] and "28" in results[0]["content"]
 
 
+def test_reingestion_preserves_row_granular_chunks_for_spreadsheet() -> None:
+    """Re-ingesting a tabular document must not collapse it into one blob.
+
+    The generic ``ingest_document`` path is what the re-ingest endpoint and the
+    UI "Retry" button call. Without row-awareness a spreadsheet that indexed as
+    N row chunks would silently degrade to a single diluted chunk.
+    """
+    from tests.test_extraction import make_xlsx_bytes
+
+    client = build_client()
+    uploaded = client.post(
+        "/api/v1/knowledge/uploads",
+        data={"tenant_id": "tenant-1"},
+        files={"files": ("prices.xlsx", make_xlsx_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+    ).json()["files"][0]
+
+    assert uploaded["status"] == DOCUMENT_STATUS_READY
+    assert uploaded["chunks"] > 1
+    original_chunks = uploaded["chunks"]
+    document = uploaded["document_id"]
+
+    reingested = client.post(
+        f"/api/v1/knowledge/documents/{document}/ingest",
+        json={"tenant_id": "tenant-1"},
+    ).json()
+
+    assert reingested["chunks"] == original_chunks
+
+    results = client.post(
+        "/api/v1/knowledge/search",
+        json={
+            "tenant_id": "tenant-1",
+            "agent_id": "agent-1",
+            "query": "What is the price of DEW 28?",
+            "top_k": 3,
+            "source_ids": [uploaded["source_id"]],
+        },
+    ).json()["results"]
+    assert results
+    assert "7300" in results[0]["content"]
+
+
 def test_upload_supports_multiple_files_with_per_file_results() -> None:
     client = build_client()
 
@@ -151,6 +193,37 @@ def test_upload_supports_multiple_files_with_per_file_results() -> None:
     files = response.json()["files"]
     assert [item["file_name"] for item in files] == ["a.txt", "b.txt"]
     assert all(item["status"] == DOCUMENT_STATUS_READY for item in files)
+
+
+def test_table_rows_persisted_but_excluded_from_document_response() -> None:
+    """Row blocks are stored for re-ingestion but never leak into the API.
+
+    ``table_rows`` is internal state; the document response contract must stay
+    unchanged so existing clients (and the frontend type) are unaffected.
+    """
+    from tests.test_extraction import make_xlsx_bytes
+
+    client = build_client()
+    uploaded = client.post(
+        "/api/v1/knowledge/uploads",
+        data={"tenant_id": "tenant-1"},
+        files={"files": ("prices.xlsx", make_xlsx_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+    ).json()["files"][0]
+    document_id = uploaded["document_id"]
+
+    body = client.get(
+        f"/api/v1/knowledge/documents/{document_id}",
+        params={"tenant_id": "tenant-1"},
+    ).json()
+    assert "table_rows" not in body
+
+    database = client.app.state.database  # type: ignore[attr-defined]
+    stored = run(
+        database.document_service.get_document(
+            tenant_id="tenant-1", document_id=document_id
+        )
+    )
+    assert stored.table_rows
 
 
 def test_failed_ingestion_preserves_failed_state() -> None:
@@ -733,3 +806,76 @@ def test_ingestion_embeds_in_bounded_batches() -> None:
     assert len(repository.saved) == result.chunks  # type: ignore[attr-defined]
     assert all(chunk.embedding_model == "counting-model" for chunk in repository.saved)
     assert [chunk.index for chunk in repository.saved] == list(range(result.chunks))  # type: ignore[attr-defined]
+
+
+def test_failed_embedding_preserves_existing_chunks() -> None:
+    """A provider failure must not delete the document's existing chunks.
+
+    Re-ingestion embeds before removing stale chunks, so an embedding outage
+    leaves the still-valid chunks intact and marks the document failed rather
+    than destroying knowledge without a replacement to fall back on.
+    """
+    from knowledge_service.embeddings import EmbeddingResult
+    from knowledge_service.models import DOCUMENT_STATUS_FAILED, KnowledgeDocument
+    from knowledge_service.services import KnowledgeIngestionService
+    from knowledge_service.storage import StoredChunk
+
+    class _FailingEmbedder:
+        provider_name = "failing"
+
+        async def embed_text(self, text: str) -> EmbeddingResult:
+            raise EmbeddingError("provider down")
+
+        async def embed_texts(self, texts: list[str]) -> list[EmbeddingResult]:
+            raise EmbeddingError("provider down")
+
+    class _RecordingRepository:
+        def __init__(self) -> None:
+            self.deleted = 0
+            self.saved: list[StoredChunk] = []
+
+        async def delete_document(self, *, tenant_id: str, document_id: str) -> int:
+            self.deleted += 1
+            return 0
+
+        async def save_chunk(self, chunk: StoredChunk) -> None:
+            self.saved.append(chunk)
+
+    class _StubDocuments:
+        def __init__(self) -> None:
+            self.last: KnowledgeDocument | None = None
+
+        async def get_document(
+            self, *, tenant_id: str, document_id: str
+        ) -> KnowledgeDocument:
+            return KnowledgeDocument(
+                id=document_id,
+                tenant_id=tenant_id,
+                source_id="source-1",
+                title="Existing",
+                source_type="text",
+                raw_content="knowledge that is already indexed and must survive",
+                created_at="2026-08-03T12:00:00Z",
+                updated_at="2026-08-03T12:00:00Z",
+            )
+
+        async def save_document(self, document: KnowledgeDocument) -> None:
+            self.last = document
+
+    repository = _RecordingRepository()
+    documents = _StubDocuments()
+    service = KnowledgeIngestionService(
+        documents=documents,
+        embedder=_FailingEmbedder(),
+        repository=repository,
+        batch_size=8,
+    )
+
+    with pytest.raises(EmbeddingError):
+        run(service.ingest_document(tenant_id="tenant-1", document_id="document-1"))
+
+    assert repository.deleted == 0
+    assert repository.saved == []
+    assert documents.last is not None
+    assert documents.last.status == DOCUMENT_STATUS_FAILED
+    assert documents.last.error

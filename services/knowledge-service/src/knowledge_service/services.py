@@ -251,6 +251,13 @@ class KnowledgeIngestionService:
         document = await self._documents.get_document(
             tenant_id=tenant_id, document_id=document_id
         )
+        # Tabular documents keep row-granular chunking on re-ingestion. Without
+        # this the generic text chunker would silently collapse a spreadsheet
+        # (e.g. 26 row chunks) into one diluted blob, degrading retrieval.
+        if document.table_rows:
+            return await self.ingest_table_rows(
+                document=document, rows=document.table_rows
+            )
         document.status = DOCUMENT_STATUS_PROCESSING
         document.error = None
         await self._documents.save_document(document)
@@ -265,12 +272,17 @@ class KnowledgeIngestionService:
                     message="Document produced no indexable text.",
                     status_code=422,
                 )
-            # Authoritative re-ingestion: stale chunks are removed before the
-            # new ones persist, so one document never mixes old and new text.
+            # Embed BEFORE removing stale chunks. The embedding call is the
+            # only network step and can fail or time out; doing it first means
+            # a provider outage leaves the existing (still-valid) chunks intact
+            # and simply marks the document failed. The delete+save that
+            # follows is local and brief, and re-running is idempotent because
+            # chunk ids are deterministic, so one document never mixes old and
+            # new text and never loses chunks to a failed embed.
+            embeddings = await self._embed_chunks(chunks)
             await self._repository.delete_document(
                 tenant_id=tenant_id, document_id=document_id
             )
-            embeddings = await self._embed_chunks(chunks)
             for index, (content, embedding) in enumerate(
                 zip(chunks, embeddings, strict=True)
             ):
@@ -342,6 +354,7 @@ class KnowledgeIngestionService:
             mime_type=mime_type,
             size_bytes=size_bytes,
             source_url=source_url,
+            table_rows=extracted.table_rows or None,
             created_at=now,
             updated_at=now,
         )
@@ -402,10 +415,12 @@ class KnowledgeIngestionService:
                     message="Document produced no indexable text.",
                     status_code=422,
                 )
+            # Embed before deleting stale rows (see ingest_document): a provider
+            # failure must never leave the document with zero chunks.
+            embeddings = await self._embed_chunks(blocks)
             await self._repository.delete_document(
                 tenant_id=document.tenant_id, document_id=document.id
             )
-            embeddings = await self._embed_chunks(blocks)
             for index, (content, embedding) in enumerate(
                 zip(blocks, embeddings, strict=True)
             ):

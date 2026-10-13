@@ -116,6 +116,7 @@ async def list_sources(
     "/api/v1/knowledge/documents",
     response_model=KnowledgeDocument,
     response_model_by_alias=False,
+    response_model_exclude={"table_rows"},
 )
 async def create_document(
     request: Request, payload: CreateDocumentRequest
@@ -134,6 +135,7 @@ async def create_document(
     "/api/v1/knowledge/documents",
     response_model=list[KnowledgeDocument],
     response_model_by_alias=False,
+    response_model_exclude={"table_rows"},
 )
 async def list_documents(
     request: Request, tenant_id: str = Query(min_length=1)
@@ -198,6 +200,7 @@ async def get_source(
     "/api/v1/knowledge/documents/{document_id}",
     response_model=KnowledgeDocument,
     response_model_by_alias=False,
+    response_model_exclude={"table_rows"},
 )
 async def get_document(
     request: Request, document_id: str, tenant_id: str = Query(min_length=1)
@@ -261,6 +264,7 @@ async def upload_files(
     "/api/v1/knowledge/websites",
     response_model=KnowledgeDocument,
     response_model_by_alias=False,
+    response_model_exclude={"table_rows"},
 )
 async def ingest_website(
     request: Request, payload: WebsiteIngestRequest
