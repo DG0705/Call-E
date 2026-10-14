@@ -122,6 +122,8 @@ def create_voice_app(
         telephony=telephony,
         dev_router=router_instance,
         settings=resolved_telephony_settings,
+        stt_settings=resolved_stt_settings,
+        turn_settings=resolved_turn_settings,
         enable_live_calls=enable_live_calls,
     )
 
@@ -221,6 +223,8 @@ def _build_live_call_runner(
     telephony: TelephonyService,
     dev_router: DevInboundRouter,
     settings: TelephonySettings,
+    stt_settings: STTSettings,
+    turn_settings: TurnSettings,
     enable_live_calls: bool | None,
 ) -> AsteriskLiveCallRunner | None:
     """Build the ARI-driven live runner for Asterisk deployments only."""
@@ -249,6 +253,23 @@ def _build_live_call_runner(
         username=settings.asterisk_username,
         password=settings.asterisk_password,
     )
+    # Streaming STT is opt-in and best-effort: None keeps the batch path, and
+    # provider-side endpointing tracks the same end-of-silence window as the
+    # local VAD so the two agree on when an utterance is complete.
+    streaming_stt = STTProviderFactory.create_streaming(
+        stt_settings, endpointing_ms=utterance_settings.end_silence_ms
+    )
+    # One-line startup diagnostic so the opt-in streaming state is obvious
+    # before the first call; batch STT remains the path when this is False.
+    logging.getLogger("voice_service.diagnostics").info(
+        "STT_STREAMING %s",
+        "enabled" if streaming_stt is not None else "disabled (batch STT)",
+        extra={
+            "streaming_enabled": stt_settings.streaming_enabled,
+            "streaming_active": streaming_stt is not None,
+            "stt_provider": stt_settings.provider,
+        },
+    )
     return AsteriskLiveCallRunner(
         adapter=provider,
         telephony_service=telephony,
@@ -263,4 +284,9 @@ def _build_live_call_runner(
             min_utterance_ms=utterance_settings.min_utterance_ms,
             max_utterance_ms=utterance_settings.max_utterance_ms,
         ),
+        streaming_stt_provider=streaming_stt,
+        # Reuse the existing STT stage bound (VOICE_STT_TIMEOUT_SECONDS) as the
+        # streaming stall-watchdog deadline rather than adding a new knob: it is
+        # already documented as the safety bound against a silently hung STT.
+        streaming_stt_timeout_seconds=turn_settings.stt_timeout,
     )

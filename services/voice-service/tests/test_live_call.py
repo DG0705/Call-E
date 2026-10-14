@@ -11,6 +11,7 @@ import asyncio
 import logging
 import socket
 import struct
+import time
 from datetime import UTC, datetime
 
 import pytest
@@ -18,6 +19,7 @@ import pytest
 from voice_service.audio import AudioChunk
 from voice_service.models import VoiceSession
 from voice_service.session import VoiceTurnResult
+from voice_service.stt import StreamingSTTError, StreamingSTTEvent
 from voice_service.telephony.asterisk.adapter import AsteriskAdapter
 from voice_service.telephony.asterisk.ari_events import parse_ari_event
 from voice_service.telephony.asterisk.live_call import AsteriskLiveCallRunner
@@ -127,6 +129,7 @@ class FakeVoiceManager:
     def __init__(self, greeting: AudioChunk | None = None) -> None:
         self.sessions: dict[str, VoiceSession] = {}
         self.processed: list[AudioChunk] = []
+        self.transcripts: list[str] = []
         self.ended: list[str] = []
         self.greeting = greeting
         self.greeting_calls: list[dict[str, object]] = []
@@ -168,6 +171,27 @@ class FakeVoiceManager:
             content_type="audio/pcm",
         )
 
+    async def process_transcript_input(self, **kwargs: object) -> VoiceTurnResult:
+        transcript = str(kwargs["transcript"])
+        self.transcripts.append(transcript)
+        # Streaming turns play audio frame-by-frame through the sink, so the
+        # returned payload is empty (mirrors the real streaming path).
+        return VoiceTurnResult(
+            session_id="session-1",
+            tenant_id=str(kwargs["tenant_id"]),
+            agent_id="kaari-sales-agent",
+            conversation_id="conv",
+            transcript=transcript,
+            response_text=f"Reply to: {transcript}",
+            audio=AudioChunk(data=b"", format="pcm"),
+            stt_provider=str(kwargs.get("stt_provider", "deepgram")),
+            runtime_provider="groq",
+            runtime_model="model",
+            tts_provider="elevenlabs",
+            content_type="audio/pcm",
+            audio_packets_streamed=0,
+        )
+
     async def end_session(self, **kwargs: object) -> VoiceSession:
         self.ended.append(str(kwargs["session_id"]))
         return self.sessions[str(kwargs["session_id"])]
@@ -202,6 +226,10 @@ class Harness:
         *,
         greeting: AudioChunk | None = None,
         first_packet_timeout_seconds: float = 10.0,
+        streaming_stt_provider: object | None = None,
+        streaming_stt_timeout_seconds: float = 8.0,
+        rtp_port_start: int = 43000,
+        start_turn_tasks: bool = False,
     ) -> None:
         self.transport = RecordingTransport()
         self.adapter = AsteriskAdapter(
@@ -223,13 +251,15 @@ class Harness:
                 "1000", tenant_id="kaari-planters", agent_id="kaari-sales-agent"
             ),
             rtp_host="127.0.0.1",
-            rtp_port_start=43000,
+            rtp_port_start=rtp_port_start,
             rtp_port_count=10,
             first_packet_timeout_seconds=first_packet_timeout_seconds,
             utterance_config=UtteranceConfig(
                 min_utterance_ms=100, end_silence_ms=200, max_utterance_ms=15000
             ),
-            start_turn_tasks=False,
+            streaming_stt_provider=streaming_stt_provider,  # type: ignore[arg-type]
+            streaming_stt_timeout_seconds=streaming_stt_timeout_seconds,
+            start_turn_tasks=start_turn_tasks,
         )
 
     @property
@@ -930,3 +960,654 @@ def test_barge_watch_interrupts_slow_turn() -> None:
     assert asyncio.run(main()) is True
     assert slow_calls == 1
     assert interrupts == [("tenant-1", "call-1")]
+
+
+class FakeStreamingSession:
+    """Scripted streaming STT session (no real websocket)."""
+
+    provider_name = "deepgram"
+
+    def __init__(
+        self,
+        *,
+        events: list[object] | None = None,
+        fail_start: bool = False,
+        fail_send: bool = False,
+        fail_send_after: int | None = None,
+    ) -> None:
+        self._events: list[object] = list(events or [])
+        self._fail_start = fail_start
+        self._fail_send = fail_send
+        self._fail_send_after = fail_send_after
+        self.started = False
+        self.closed = False
+        self.sent: list[bytes] = []
+
+    async def start(self) -> None:
+        if self._fail_start:
+            raise StreamingSTTError("start failed")
+        self.started = True
+
+    async def send(self, audio: AudioChunk) -> None:
+        if self._fail_send:
+            raise StreamingSTTError("send failed")
+        if self._fail_send_after is not None and len(self.sent) >= self._fail_send_after:
+            raise StreamingSTTError("send failed mid-utterance")
+        self.sent.append(audio.data)
+
+    async def next_event(self) -> object:
+        if self._events:
+            return self._events.pop(0)
+        # Idle open stream: block until the owning task is cancelled.
+        await asyncio.sleep(3600)
+
+    async def close(self) -> None:
+        self.closed = True
+
+
+class FakeStreamingProvider:
+    provider_name = "deepgram"
+
+    def __init__(self, session: FakeStreamingSession) -> None:
+        self._session = session
+        self.opened = 0
+
+    def open_stream(self, *, language: str | None = None) -> FakeStreamingSession:
+        self.opened += 1
+        return self._session
+
+
+def _stream_state(
+    harness: Harness, session: FakeStreamingSession | None = None, *, streaming: bool = True
+):  # type: ignore[no-untyped-def]
+    """Build a _LiveCallState directly for streaming unit tests."""
+    from voice_service.telephony.asterisk.live_call import _LiveCallState
+    from voice_service.telephony.models import TelephonyCall
+    from voice_service.utterance import UtteranceAccumulator
+
+    now = datetime.now(UTC)
+    call = TelephonyCall(
+        call_id="call-1",
+        tenant_id="tenant-1",
+        agent_id="agent-1",
+        conversation_id="conv",
+        caller_number="+15550001",
+        destination_number="1000",
+        direction="inbound",
+        metadata={"channel_id": "phone-1"},
+        created_at=now,
+        updated_at=now,
+    )
+    return _LiveCallState(
+        call=call,
+        request_id="req-1",
+        stop_turns=asyncio.Event(),
+        accumulator=UtteranceAccumulator(
+            config=harness.runner._utterance_config  # type: ignore[attr-defined]
+        ),
+        stt_session=session,
+        streaming=streaming,
+    )
+
+
+def test_open_streaming_stt_sets_streaming_on_success() -> None:
+    harness = Harness()
+    session = FakeStreamingSession()
+    harness.runner._streaming_stt = FakeStreamingProvider(session)  # type: ignore[attr-defined]
+
+    async def main() -> None:
+        state = _stream_state(harness, streaming=False)
+        await harness.runner._open_streaming_stt(state, "phone-1")  # type: ignore[attr-defined]
+        assert state.streaming is True
+        assert state.stt_session is session
+        assert session.started is True
+
+    asyncio.run(main())
+
+
+def test_open_streaming_stt_failure_keeps_batch_path() -> None:
+    harness = Harness()
+    session = FakeStreamingSession(fail_start=True)
+    harness.runner._streaming_stt = FakeStreamingProvider(session)  # type: ignore[attr-defined]
+
+    async def main() -> None:
+        state = _stream_state(harness, streaming=False)
+        # Must not raise: a provider outage cannot take down the call.
+        await harness.runner._open_streaming_stt(state, "phone-1")  # type: ignore[attr-defined]
+        assert state.streaming is False
+        assert state.stt_session is None
+
+    asyncio.run(main())
+
+
+def test_stt_receiver_queues_finals_once_and_ends_stream() -> None:
+    harness = Harness()
+    session = FakeStreamingSession(
+        events=[
+            StreamingSTTEvent(text="hel", is_final=False, provider="deepgram"),
+            StreamingSTTEvent(text="", is_final=True, provider="deepgram"),
+            StreamingSTTEvent(text="hello world", is_final=True, provider="deepgram"),
+            StreamingSTTEvent(text="second", is_final=True, provider="deepgram"),
+            None,  # stream ended
+        ]
+    )
+
+    async def main() -> list[tuple[str, float]]:
+        state = _stream_state(harness, session)
+        await asyncio.wait_for(
+            harness.runner._stt_receiver(state), timeout=1  # type: ignore[attr-defined]
+        )
+        assert state.streaming is False
+        items: list[tuple[str, float]] = []
+        while not state.transcripts.empty():
+            items.append(state.transcripts.get_nowait())
+        return items
+
+    items = asyncio.run(main())
+    # Empty final skipped; each non-empty final queued exactly once.
+    assert [text for text, _ in items] == ["hello world", "second"]
+
+
+def test_stt_pump_sends_audio_and_falls_back_on_send_error() -> None:
+    harness = Harness()
+
+    async def pump_ok() -> FakeStreamingSession:
+        session = FakeStreamingSession()
+        state = _stream_state(harness, session)
+        for _ in range(3):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        task = asyncio.create_task(
+            harness.runner._stt_pump(state, "phone-1")  # type: ignore[attr-defined]
+        )
+        await asyncio.sleep(0.05)
+        assert state.stop_turns is not None
+        state.stop_turns.set()
+        await asyncio.wait_for(task, timeout=1)
+        return session
+
+    session = asyncio.run(pump_ok())
+    assert len(session.sent) == 3
+
+    async def pump_send_error() -> bool:
+        failing = FakeStreamingSession(fail_send=True)
+        state = _stream_state(harness, failing)
+        harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        # The pump returns on its own after a send failure flips streaming off.
+        await asyncio.wait_for(
+            harness.runner._stt_pump(state, "phone-1"), timeout=1  # type: ignore[attr-defined]
+        )
+        return state.streaming
+
+    assert asyncio.run(pump_send_error()) is False
+
+
+def test_streaming_turn_loop_runs_one_turn_per_transcript() -> None:
+    session = FakeStreamingSession()
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session), rtp_port_start=43100
+    )
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43199))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        assert state.streaming is True
+        await state.transcripts.put(("hello", time.monotonic()))
+        await state.transcripts.put(("world", time.monotonic()))
+        loop_task = asyncio.create_task(
+            harness.runner._streaming_turn_loop(state, "phone-1")  # type: ignore[attr-defined]
+        )
+        for _ in range(200):
+            if len(harness.voice.transcripts) >= 2:
+                break
+            await asyncio.sleep(0.01)
+        # End the stream so the loop exits and cancels its pump/receiver.
+        state.streaming = False
+        await asyncio.wait_for(loop_task, timeout=2)
+        # Release the bound RTP socket and session for the next test.
+        await harness.runner._cleanup("phone-1", reason="test_done")  # type: ignore[attr-defined]
+
+    asyncio.run(main())
+    assert harness.voice.transcripts == ["hello", "world"]
+
+
+def test_cleanup_closes_streaming_session() -> None:
+    session = FakeStreamingSession()
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session), rtp_port_start=43200
+    )
+
+    captured: list[object] = []
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43299))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        assert state.streaming is True
+        captured.append(state)
+        # Audio buffered for an in-flight utterance when the caller hangs up.
+        state.stt_buffer.extend(_pcm_frame(i) for i in range(5))
+        await harness.runner.handle_event(hangup_event("StasisEnd", "phone-1"))
+
+    asyncio.run(main())
+    assert session.closed is True
+    assert harness.runner._states == {}  # type: ignore[attr-defined]
+    # Hangup must not retain caller audio for the life of the process.
+    assert captured[0].stt_buffer == []  # type: ignore[attr-defined]
+
+
+def _pcm_frame(marker: int) -> AudioChunk:
+    """One 20 ms PCM frame whose first sample encodes ``marker`` (for identity)."""
+    samples = [marker] + [0] * 159
+    return AudioChunk(data=struct.pack("<160h", *samples), format="pcm")
+
+
+def test_stt_buffer_is_bounded_sliding_window() -> None:
+    harness = Harness()
+    harness.runner._stt_buffer_bound = 3  # type: ignore[attr-defined]
+    state = _stream_state(harness)
+
+    for marker in range(1, 6):
+        harness.runner._buffer_stream_frame(state, _pcm_frame(marker))  # type: ignore[attr-defined]
+
+    # Only the most recent ``bound`` frames are retained; oldest are dropped.
+    assert len(state.stt_buffer) == 3
+    kept = [struct.unpack("<h", frame.data[:2])[0] for frame in state.stt_buffer]
+    assert kept == [3, 4, 5]
+
+
+def test_stt_receiver_clears_buffer_on_final() -> None:
+    harness = Harness()
+    session = FakeStreamingSession(
+        events=[
+            StreamingSTTEvent(text="hello", is_final=True, provider="deepgram"),
+            None,
+        ]
+    )
+
+    async def main() -> None:
+        state = _stream_state(harness, session)
+        # Audio buffered for the in-flight utterance before it is finalized.
+        state.stt_buffer.extend(_pcm_frame(i) for i in range(4))
+        await asyncio.wait_for(
+            harness.runner._stt_receiver(state), timeout=1  # type: ignore[attr-defined]
+        )
+        # The finalized utterance's audio is dropped so batch never replays it.
+        assert state.stt_buffer == []
+
+    asyncio.run(main())
+
+
+def test_replay_buffered_audio_feeds_accumulator_and_empties_buffer() -> None:
+    harness = Harness()
+    state = _stream_state(harness, streaming=False)
+    state.stt_buffer.extend(_pcm_frame(4000) for _ in range(6))
+
+    replayed = harness.runner._replay_buffered_audio(state)  # type: ignore[attr-defined]
+
+    assert replayed == 6
+    assert state.stt_buffer == []
+    # Speech is now held by the batch accumulator, not lost.
+    assert state.accumulator.buffered_ms > 0
+
+
+def test_midstream_failure_replays_audio_to_batch_exactly_once() -> None:
+    # Six voice frames are buffered, then the stream dies mid-utterance on the
+    # sixth send. The dispatcher must replay the buffered speech into the batch
+    # accumulator so it is transcribed once — never dropped, never duplicated.
+    session = FakeStreamingSession(fail_send_after=5)
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session), rtp_port_start=43300
+    )
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43399))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        assert state.streaming is True
+        # Caller speech arrives while streaming is live.
+        for _ in range(6):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        loop_task = asyncio.create_task(
+            harness.runner._turn_loop("phone-1")  # type: ignore[attr-defined]
+        )
+        # Wait for the pump to fail mid-utterance and flip streaming off.
+        for _ in range(300):
+            if not state.streaming:
+                break
+            await asyncio.sleep(0.01)
+        assert state.streaming is False
+        # Trailing silence lets the batch accumulator complete the replayed
+        # speech and run exactly one turn.
+        for _ in range(15):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(silence_frame()))
+        for _ in range(300):
+            if len(harness.voice.processed) >= 1:
+                break
+            await asyncio.sleep(0.01)
+        await harness.runner.handle_event(hangup_event("StasisEnd", "phone-1"))  # type: ignore[attr-defined]
+        await asyncio.wait_for(loop_task, timeout=2)
+
+    asyncio.run(main())
+    # The buffered utterance was recovered through batch STT exactly once, and
+    # no streaming transcript/turn was produced for the same speech.
+    assert len(harness.voice.processed) == 1
+    assert harness.voice.transcripts == []
+    assert session.closed is True
+    assert harness.runner._states == {}  # type: ignore[attr-defined]
+
+
+def _telephony_events(
+    caplog: pytest.LogCaptureFixture, name: str
+) -> list[dict[str, object]]:
+    """Structured payloads logged for one telephony event name."""
+    return [
+        record.telephony_event
+        for record in caplog.records
+        if getattr(record, "telephony_event", None) is not None
+        and record.telephony_event["event"] == name
+    ]
+
+
+def test_watchdog_fires_when_audio_arrives_but_no_transcript(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # A connected session that never emits an event: next_event() blocks, so
+    # without the watchdog the receiver wedges and no turn ever runs even though
+    # the caller is audibly speaking.
+    caplog.set_level(logging.INFO, logger="voice_service.telephony.events")
+    session = FakeStreamingSession()
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session),
+        streaming_stt_timeout_seconds=0.2,
+        rtp_port_start=43400,
+    )
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43499))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        assert state.streaming is True
+        loop_task = asyncio.create_task(
+            harness.runner._turn_loop("phone-1")  # type: ignore[attr-defined]
+        )
+        for _ in range(6):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        # The watchdog gives up on the silent stream once the un-answered speech
+        # outlives the (short) timeout, flipping streaming off.
+        for _ in range(200):
+            if not state.streaming:
+                break
+            await asyncio.sleep(0.01)
+        assert state.streaming is False
+        await harness.runner.handle_event(hangup_event("StasisEnd", "phone-1"))
+        await asyncio.wait_for(loop_task, timeout=2)
+
+    asyncio.run(main())
+    stalled = _telephony_events(caplog, "stt_stream_stalled")
+    assert len(stalled) == 1
+    assert stalled[0]["timeout_ms"] == 200
+    assert session.closed is True
+    assert harness.runner._states == {}  # type: ignore[attr-defined]
+
+
+def test_watchdog_fallback_replays_buffered_audio_to_batch(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # The speech the silent stream already consumed must be recovered through
+    # the batch path, not dropped, and must drive exactly one turn.
+    caplog.set_level(logging.INFO, logger="voice_service.telephony.events")
+    session = FakeStreamingSession()
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session),
+        streaming_stt_timeout_seconds=0.2,
+        rtp_port_start=43500,
+    )
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43599))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        loop_task = asyncio.create_task(
+            harness.runner._turn_loop("phone-1")  # type: ignore[attr-defined]
+        )
+        for _ in range(6):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        for _ in range(200):
+            if not state.streaming:
+                break
+            await asyncio.sleep(0.01)
+        assert state.streaming is False
+        # Trailing silence lets the batch accumulator complete the replayed
+        # speech and run one turn.
+        for _ in range(15):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(silence_frame()))
+        for _ in range(300):
+            if len(harness.voice.processed) >= 1:
+                break
+            await asyncio.sleep(0.01)
+        await harness.runner.handle_event(hangup_event("StasisEnd", "phone-1"))
+        await asyncio.wait_for(loop_task, timeout=2)
+
+    asyncio.run(main())
+    replayed = _telephony_events(caplog, "stt_stream_replay")
+    assert len(replayed) == 1
+    assert replayed[0]["frames"] == 6
+    assert len(harness.voice.processed) == 1
+    assert harness.voice.processed[0].format == "pcm"
+    # The stalled stream produced no transcript, so the turn came from batch.
+    assert harness.voice.transcripts == []
+    assert session.closed is True
+
+
+def test_replay_exactly_once_under_competing_triggers(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # A stall, a send error, and a stream-end all flip the same ``streaming``
+    # flag and converge on the single dispatcher replay. Whichever wins, the
+    # buffered speech is recovered once and drives one turn — never twice.
+    caplog.set_level(logging.INFO, logger="voice_service.telephony.events")
+    session = FakeStreamingSession()
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session),
+        streaming_stt_timeout_seconds=0.15,
+        rtp_port_start=43600,
+    )
+    replay_calls: list[int] = []
+    real_replay = harness.runner._replay_buffered_audio  # type: ignore[attr-defined]
+
+    def spy_replay(state: object) -> int:
+        count = real_replay(state)
+        replay_calls.append(count)
+        return count
+
+    harness.runner._replay_buffered_audio = spy_replay  # type: ignore[method-assign]
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43699))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        loop_task = asyncio.create_task(
+            harness.runner._turn_loop("phone-1")  # type: ignore[attr-defined]
+        )
+        for _ in range(6):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        for _ in range(200):
+            if not state.streaming:
+                break
+            await asyncio.sleep(0.01)
+        assert state.streaming is False
+        for _ in range(15):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(silence_frame()))
+        for _ in range(300):
+            if len(harness.voice.processed) >= 1:
+                break
+            await asyncio.sleep(0.01)
+        await harness.runner.handle_event(hangup_event("StasisEnd", "phone-1"))
+        await asyncio.wait_for(loop_task, timeout=2)
+
+    asyncio.run(main())
+    # The dispatcher replayed exactly once, recovering all six buffered frames.
+    assert replay_calls == [6]
+    assert len(_telephony_events(caplog, "stt_stream_replay")) == 1
+    assert len(harness.voice.processed) == 1
+    assert harness.voice.transcripts == []
+
+    # The replay primitive is itself idempotent: a second competing fallback
+    # finds the buffer already empty, so audio can never be transcribed twice.
+    harness2 = Harness()
+    state2 = _stream_state(harness2, streaming=False)
+    state2.stt_buffer.extend(_pcm_frame(4000) for _ in range(4))
+    assert harness2.runner._replay_buffered_audio(state2) == 4  # type: ignore[attr-defined]
+    assert harness2.runner._replay_buffered_audio(state2) == 0  # type: ignore[attr-defined]
+
+
+def test_final_before_watchdog_deadline_keeps_streaming(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # A healthy stream answers within the deadline: the final clears the pending
+    # window, the turn runs over the streaming path, and the watchdog never
+    # interrupts a working session.
+    caplog.set_level(logging.INFO, logger="voice_service.telephony.events")
+    session = FakeStreamingSession(
+        events=[
+            StreamingSTTEvent(text="hello world", is_final=True, provider="deepgram"),
+        ]
+    )
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session),
+        streaming_stt_timeout_seconds=0.6,
+        rtp_port_start=43700,
+    )
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43799))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        assert state.streaming is True
+        loop_task = asyncio.create_task(
+            harness.runner._streaming_turn_loop(state, "phone-1")  # type: ignore[attr-defined]
+        )
+        for _ in range(6):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        for _ in range(200):
+            if harness.voice.transcripts:
+                break
+            await asyncio.sleep(0.01)
+        # The transcript was produced by the stream, well inside the deadline.
+        assert harness.voice.transcripts == ["hello world"]
+        assert state.streaming is True
+        # The final disarmed the watchdog: nothing is left pending.
+        assert state.stream_pending_speech_since is None
+        state.streaming = False
+        await asyncio.wait_for(loop_task, timeout=2)
+        await harness.runner._cleanup("phone-1", reason="test_done")  # type: ignore[attr-defined]
+
+    asyncio.run(main())
+    assert _telephony_events(caplog, "stt_stream_stalled") == []
+    assert len(_telephony_events(caplog, "stt_final")) == 1
+    # No batch fallback: the streaming path handled the utterance.
+    assert harness.voice.processed == []
+
+
+def test_hangup_cancels_watchdog_and_releases_tasks_and_buffer() -> None:
+    # Ending a stalled call must tear down the watchdog (and pump/receiver),
+    # close the session, and drop retained audio — no task or buffer outlives
+    # the call.
+    session = FakeStreamingSession()
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session),
+        streaming_stt_timeout_seconds=5.0,  # never reached: hangup comes first
+        rtp_port_start=43800,
+        start_turn_tasks=True,
+    )
+    captured: list[object] = []
+    leftover: list[str] = []
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43899))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        captured.append(state)
+        assert state.streaming is True
+        # Speech arms the watchdog; it is live and pending when we hang up.
+        for _ in range(6):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        for _ in range(100):
+            if state.stream_pending_speech_since is not None:
+                break
+            await asyncio.sleep(0.01)
+        assert state.stream_pending_speech_since is not None
+        watchdog_alive = any(
+            task.get_name().startswith("stt-watchdog") and not task.done()
+            for task in asyncio.all_tasks()
+        )
+        assert watchdog_alive is True
+        await harness.runner.handle_event(hangup_event("StasisEnd", "phone-1"))
+        # Inspected inside the running loop: every per-call streaming/turn task
+        # must have been cancelled and awaited by cleanup.
+        leftover.extend(
+            task.get_name()
+            for task in asyncio.all_tasks()
+            if task.get_name().startswith(
+                ("stt-pump", "stt-receiver", "stt-watchdog", "live-turns")
+            )
+            and not task.done()
+        )
+
+    asyncio.run(main())
+    state = captured[0]
+    assert session.closed is True
+    assert state.stt_buffer == []  # type: ignore[attr-defined]
+    assert state.stream_pending_speech_since is None  # type: ignore[attr-defined]
+    assert harness.runner._states == {}  # type: ignore[attr-defined]
+    assert leftover == []
+
+
+def test_streaming_send_error_falls_back_without_watchdog(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # An explicit stream error is the pump's job: it flips streaming off at once
+    # and the buffered speech replays to batch. The watchdog must stay out of the
+    # way (a long deadline never elapses) so the existing error path is unchanged.
+    caplog.set_level(logging.INFO, logger="voice_service.telephony.events")
+    session = FakeStreamingSession(fail_send=True)
+    harness = Harness(
+        streaming_stt_provider=FakeStreamingProvider(session),
+        streaming_stt_timeout_seconds=5.0,
+        rtp_port_start=43900,
+    )
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 43999))
+        await harness.runner.handle_event(stasis_start())
+        state = harness.runner._states["phone-1"]  # type: ignore[attr-defined]
+        assert state.streaming is True
+        loop_task = asyncio.create_task(
+            harness.runner._turn_loop("phone-1")  # type: ignore[attr-defined]
+        )
+        for _ in range(6):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+        for _ in range(200):
+            if not state.streaming:
+                break
+            await asyncio.sleep(0.01)
+        assert state.streaming is False
+        for _ in range(15):
+            harness.ingress.ingest("phone-1", build_rtp_datagram(silence_frame()))
+        for _ in range(300):
+            if len(harness.voice.processed) >= 1:
+                break
+            await asyncio.sleep(0.01)
+        await harness.runner.handle_event(hangup_event("StasisEnd", "phone-1"))
+        await asyncio.wait_for(loop_task, timeout=2)
+
+    asyncio.run(main())
+    # The send error (not a stall) triggered the fallback.
+    assert len(_telephony_events(caplog, "stt_stream_send_failed")) == 1
+    assert _telephony_events(caplog, "stt_stream_stalled") == []
+    # Buffered speech still recovered through batch exactly once.
+    assert len(_telephony_events(caplog, "stt_stream_replay")) == 1
+    assert len(harness.voice.processed) == 1
+    assert harness.voice.transcripts == []
+    assert session.closed is True

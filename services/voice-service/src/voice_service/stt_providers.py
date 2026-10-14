@@ -8,12 +8,23 @@ Providers are configured entirely with environment variables and never log
 their credentials.
 """
 
+import asyncio
+import json
+import logging
+from collections.abc import Awaitable, Callable
 from typing import Any, Protocol
+from urllib.parse import urlencode
 
 import httpx
 
 from voice_service.audio import AudioChunk
-from voice_service.stt import STTResult, STTProvider
+from voice_service.stt import (
+    STTResult,
+    STTProvider,
+    StreamingSTTEvent,
+    StreamingSTTError,
+    StreamingSTTSession,
+)
 
 
 class STTClient(Protocol):
@@ -183,3 +194,218 @@ def _aggregate_confidence(words: list[dict[str, Any]]) -> float | None:
         return float(sum(float(v) for v in values) / len(values))
     except (TypeError, ValueError):
         return None
+
+
+# A connect factory opens a websocket for a URL plus auth headers. It is
+# injectable so tests can supply a scripted fake without a real network.
+StreamConnect = Callable[[str, dict[str, str]], Awaitable[Any]]
+
+
+async def _default_stream_connect(url: str, headers: dict[str, str]) -> Any:
+    """Open a Deepgram websocket using the installed ``websockets`` client."""
+    from websockets.asyncio.client import connect
+
+    return await connect(
+        url,
+        additional_headers=headers,
+        open_timeout=10,
+        ping_interval=20,
+        ping_timeout=20,
+        max_size=2**22,
+        compression=None,
+    )
+
+
+class DeepgramStreamingSTTSession:
+    """One live Deepgram ``/v1/listen`` websocket stream.
+
+    Audio frames are pushed with :meth:`send`; transcripts surface as
+    :class:`StreamingSTTEvent` values from :meth:`next_event`. A ``None`` event
+    means the stream ended (disconnect, provider close, or session close) and
+    the caller must fall back rather than keep waiting.
+    """
+
+    provider_name = "deepgram"
+
+    def __init__(
+        self,
+        *,
+        url: str,
+        headers: dict[str, str],
+        connect: StreamConnect,
+        logger: logging.Logger | None = None,
+    ) -> None:
+        self._url = url
+        self._headers = headers
+        self._connect = connect
+        self._logger = logger or logging.getLogger("voice_service.stt_providers")
+        self._ws: Any | None = None
+        self._events: asyncio.Queue[StreamingSTTEvent | None] = asyncio.Queue()
+        self._receive_task: asyncio.Task[None] | None = None
+        self._closed = False
+
+    async def start(self) -> None:
+        """Open the websocket and begin draining transcript messages."""
+        try:
+            self._ws = await self._connect(self._url, self._headers)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            raise StreamingSTTError(
+                "Deepgram streaming connection could not be established."
+            ) from exc
+        self._receive_task = asyncio.create_task(self._receive_loop())
+
+    async def _receive_loop(self) -> None:
+        assert self._ws is not None
+        try:
+            async for message in self._ws:
+                event = _parse_stream_message(message, self.provider_name)
+                if event is not None:
+                    await self._events.put(event)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            self._logger.warning(
+                "Deepgram streaming receive loop ended unexpectedly.", exc_info=True
+            )
+        finally:
+            await self._events.put(None)
+
+    async def send(self, audio: AudioChunk) -> None:
+        """Push one internal PCM frame to the live stream."""
+        if self._ws is None:
+            raise StreamingSTTError("Deepgram streaming session is not started.")
+        try:
+            await self._ws.send(audio.data)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            raise StreamingSTTError(
+                "Failed to send audio to the Deepgram stream."
+            ) from exc
+
+    async def next_event(self) -> StreamingSTTEvent | None:
+        return await self._events.get()
+
+    async def close(self) -> None:
+        """Idempotently close the stream, receiver task, and websocket."""
+        if self._closed:
+            return
+        self._closed = True
+        ws, self._ws = self._ws, None
+        task, self._receive_task = self._receive_task, None
+        if ws is not None:
+            try:
+                await ws.send(json.dumps({"type": "CloseStream"}))
+            except Exception:
+                pass
+        if task is not None and not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+            except Exception:
+                pass
+        if ws is not None:
+            try:
+                await ws.close()
+            except Exception:
+                pass
+
+
+class DeepgramStreamingSTTProvider:
+    """Streaming speech-to-text using the Deepgram websocket ``/v1/listen``.
+
+    Mirrors :class:`DeepgramSTTProvider` configuration (same key/model/
+    language) but opens a live stream per utterance window. ``endpointing_ms``
+    is tied to the caller's end-of-silence setting so provider-side endpointing
+    matches the local VAD window.
+    """
+
+    provider_name = "deepgram"
+
+    _BASE_URL = "wss://api.deepgram.com/v1/listen"
+
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        model: str = "nova-2",
+        default_language: str = "en",
+        endpointing_ms: int = 400,
+        sample_rate: int = 8000,
+        connect: StreamConnect | None = None,
+        logger: logging.Logger | None = None,
+    ) -> None:
+        if not api_key:
+            raise ValueError(
+                "DEEPGRAM_API_KEY is required to configure "
+                "DeepgramStreamingSTTProvider."
+            )
+        self._api_key = api_key
+        self._model = model
+        self._default_language = default_language
+        self._endpointing_ms = endpointing_ms
+        self._sample_rate = sample_rate
+        self._connect = connect or _default_stream_connect
+        self._logger = logger
+
+    def open_stream(self, *, language: str | None = None) -> StreamingSTTSession:
+        resolved = language or self._default_language
+        return DeepgramStreamingSTTSession(
+            url=self._build_url(resolved),
+            headers={"Authorization": f"Token {self._api_key}"},
+            connect=self._connect,
+            logger=self._logger,
+        )
+
+    def _build_url(self, language: str) -> str:
+        params = {
+            "encoding": "linear16",
+            "sample_rate": str(self._sample_rate),
+            "channels": "1",
+            "model": self._model,
+            "language": language,
+            "punctuate": "true",
+            "smart_format": "true",
+            "interim_results": "true",
+            "endpointing": str(self._endpointing_ms),
+        }
+        return f"{self._BASE_URL}?{urlencode(params)}"
+
+
+def _parse_stream_message(raw: Any, provider: str) -> StreamingSTTEvent | None:
+    """Normalize one Deepgram websocket message, or None when ignorable."""
+    if isinstance(raw, (bytes, bytearray)):
+        try:
+            raw = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+    if not isinstance(raw, str):
+        return None
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(payload, dict) or payload.get("type") != "Results":
+        return None
+    channel = payload.get("channel") or {}
+    alternatives = channel.get("alternatives") or []
+    if not alternatives:
+        return None
+    alt = alternatives[0] or {}
+    text = str(alt.get("transcript", "")).strip()
+    is_final = bool(payload.get("is_final"))
+    if is_final and not text:
+        # Endpoint fired on silence with no words: not a usable utterance.
+        return None
+    confidence = alt.get("confidence")
+    try:
+        conf_value = float(confidence) if confidence is not None else None
+    except (TypeError, ValueError):
+        conf_value = None
+    return StreamingSTTEvent(
+        text=text, is_final=is_final, confidence=conf_value, provider=provider
+    )

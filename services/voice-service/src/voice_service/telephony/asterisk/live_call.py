@@ -19,12 +19,14 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import time
 import uuid
 from dataclasses import dataclass, field
 
 from call_e_shared.exceptions import PlatformError
 
 from voice_service.audio import AudioChunk
+from voice_service.stt import StreamingSTTError, StreamingSTTProvider, StreamingSTTSession
 from voice_service.telephony.asterisk.adapter import AsteriskAdapter
 from voice_service.telephony.asterisk.ari_client import AriEventStream
 from voice_service.telephony.asterisk.ari_events import AriEvent
@@ -99,12 +101,43 @@ class _LiveCallState:
     pending_utterance: AudioChunk | None = None
     consecutive_failures: int = 0
     turn_count: int = 0
+    #: Opt-in streaming STT: a live session, whether it is currently driving
+    #: turns, and the queue of finalized transcripts it has produced. When the
+    #: stream dies mid-call ``streaming`` flips False and the runner falls back
+    #: to the batch turn loop for the remainder of the call.
+    stt_session: StreamingSTTSession | None = None
+    streaming: bool = False
+    transcripts: asyncio.Queue[tuple[str, float]] = field(
+        default_factory=asyncio.Queue
+    )
+    #: Bounded copy of the frames fed to the live stream for the current, not
+    #: yet finalized utterance. Cleared whenever the receiver queues a final, so
+    #: it only ever holds audio that has no transcript yet. If the stream dies
+    #: mid-utterance these frames are replayed into the batch accumulator so the
+    #: partial speech is not lost; the bound keeps memory flat on long calls.
+    stt_buffer: list[AudioChunk] = field(default_factory=list)
+    #: Monotonic onset of caller speech that the connected stream has not yet
+    #: answered with any interim or final transcript. Armed by the pump when
+    #: above-threshold audio is sent, cleared by the receiver on every event.
+    #: The stall watchdog fires once speech has sat un-answered for longer than
+    #: the streaming STT timeout, so a live-but-silent provider cannot wedge the
+    #: call: ``None`` means there is nothing to watch (silence, or the stream is
+    #: keeping up).
+    stream_pending_speech_since: float | None = None
 
 
 #: Runaway guard only: isolated turn errors never end a call (the caller can
 #: always speak again or hang up themselves). Cleanup happens after this many
 #: consecutive failures, which normal calls never approach.
 _MAX_CONSECUTIVE_TURN_FAILURES = 20
+
+#: Default bound for the streaming-STT stall watchdog: how long caller speech
+#: may reach a connected stream with no interim or final transcript before the
+#: runner gives up on streaming and replays the buffered audio to batch STT.
+#: Mirrors ``TurnSettings.stt_timeout`` (``VOICE_STT_TIMEOUT_SECONDS``), which
+#: app.py threads in; this default only applies when the runner is built
+#: directly (tests) without that wiring.
+DEFAULT_STREAMING_STT_TIMEOUT_SECONDS = 8.0
 
 
 class AsteriskLiveCallRunner:
@@ -123,6 +156,8 @@ class AsteriskLiveCallRunner:
         first_packet_timeout_seconds: float = 10.0,
         poll_interval_seconds: float = 0.05,
         utterance_config: UtteranceConfig | None = None,
+        streaming_stt_provider: StreamingSTTProvider | None = None,
+        streaming_stt_timeout_seconds: float = DEFAULT_STREAMING_STT_TIMEOUT_SECONDS,
         start_turn_tasks: bool = True,
         logger: logging.Logger | None = None,
     ) -> None:
@@ -138,6 +173,20 @@ class AsteriskLiveCallRunner:
         self._first_packet_timeout = first_packet_timeout_seconds
         self._poll_interval = poll_interval_seconds
         self._utterance_config = utterance_config or UtteranceConfig()
+        # Frames are fixed 20 ms from the ingress, so the streaming replay
+        # buffer is capped at one maximum utterance worth of audio. Long calls
+        # never grow it: the oldest frame is dropped once the cap is reached.
+        self._stt_buffer_bound = max(
+            1, self._utterance_config.max_utterance_ms // 20
+        )
+        self._streaming_stt = streaming_stt_provider
+        # Bound for the streaming-STT stall watchdog. A non-positive value is
+        # treated as the documented default rather than "fire immediately".
+        self._streaming_stt_timeout = (
+            streaming_stt_timeout_seconds
+            if streaming_stt_timeout_seconds > 0
+            else DEFAULT_STREAMING_STT_TIMEOUT_SECONDS
+        )
         self._start_turn_tasks = start_turn_tasks
         self._logger = logger or logging.getLogger(TELEPHONY_EVENT_LOGGER)
         self._states: dict[str, _LiveCallState] = {}
@@ -257,6 +306,8 @@ class AsteriskLiveCallRunner:
             await self._await_media_ready(state, channel_id)
             stage = "session"
             await self._start_session_and_greet(state)
+            stage = "streaming_stt"
+            await self._open_streaming_stt(state, channel_id)
         except Exception as exc:
             self._log_call_event(
                 "inbound_setup_failed", call, None, None, None, request_id,
@@ -374,7 +425,73 @@ class AsteriskLiveCallRunner:
             "No inbound RTP arrived for the call within the media timeout."
         )
 
+    async def _open_streaming_stt(
+        self, state: _LiveCallState, channel_id: str
+    ) -> None:
+        """Best-effort: open the live STT stream, else stay on batch.
+
+        Streaming is a latency optimization, never a hard requirement. Any
+        failure to open the stream is logged and leaves ``state.streaming``
+        False so the batch turn loop handles the whole call. This must not
+        raise — a provider outage may not take down an otherwise healthy call.
+        """
+        if self._streaming_stt is None:
+            return
+        try:
+            session = self._streaming_stt.open_stream()
+            await session.start()
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            self._log_call_event(
+                "stt_stream_failed", state.call, None, None, None,
+                state.request_id, error=str(type(exc).__name__),
+                error_message=_safe_error_message(exc),
+                message=(
+                    "stt_stream_failed error="
+                    f"{type(exc).__name__} action=batch_fallback"
+                ),
+            )
+            return
+        state.stt_session = session
+        state.streaming = True
+        self._log_call_event(
+            "stt_stream_connected", state.call, None, None, None,
+            state.request_id, provider=session.provider_name,
+        )
+
     async def _turn_loop(self, channel_id: str) -> None:
+        """Drive turns until the call ends, then clean up exactly once.
+
+        Prefers the streaming STT loop when a live session is open; if that
+        stream was never established or dies mid-call, falls back to the batch
+        loop for the remainder of the call. Cleanup runs once here so both
+        loops can simply return.
+        """
+        state = self._states.get(channel_id)
+        if state is None or state.stop_turns is None:
+            return
+        try:
+            if state.streaming:
+                await self._streaming_turn_loop(state, channel_id)
+            if not state.stop_turns.is_set() and not state.ended:
+                replayed = self._replay_buffered_audio(state)
+                if replayed:
+                    self._log_call_event(
+                        "stt_stream_replay", state.call, None, None, None,
+                        state.request_id, frames=replayed,
+                        message=(
+                            "stt_stream_replay frames="
+                            f"{replayed} action=batch_fallback"
+                        ),
+                    )
+                await self._batch_turn_loop(state)
+        except asyncio.CancelledError:
+            raise
+        finally:
+            await self._cleanup(channel_id, reason="turn_loop_exited")
+
+    async def _batch_turn_loop(self, state: _LiveCallState) -> None:
         """Accumulate utterances and run voice turns until the call ends.
 
         A failed turn never ends the call by itself: the error is logged and
@@ -382,39 +499,301 @@ class AsteriskLiveCallRunner:
         failures (a persistently broken session or provider) or a hangup
         event tears the call down.
         """
-        state = self._states.get(channel_id)
-        if state is None or state.stop_turns is None:
-            return
+        assert state.stop_turns is not None
+        while not state.stop_turns.is_set():
+            try:
+                if not await self._run_one_turn_with_barge_watch(state):
+                    await asyncio.sleep(self._poll_interval)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                state.consecutive_failures += 1
+                self._log_call_event(
+                    "TURN_ERROR", state.call, None, None, None,
+                    state.request_id, turn=state.turn_count,
+                    error=str(type(exc).__name__),
+                    consecutive_failures=state.consecutive_failures,
+                    message=(
+                        f"TURN_ERROR turn={state.turn_count} "
+                        f"error={type(exc).__name__} action=continue_listening"
+                    ),
+                )
+                self._log_call_event(
+                    "live_turn_failed", state.call, None, None, None,
+                    state.request_id, error=str(type(exc).__name__),
+                    consecutive_failures=state.consecutive_failures,
+                )
+                if state.consecutive_failures >= _MAX_CONSECUTIVE_TURN_FAILURES:
+                    break
+
+    async def _streaming_turn_loop(
+        self, state: _LiveCallState, channel_id: str
+    ) -> None:
+        """Consume finalized streaming transcripts and run one turn each.
+
+        Three owned background tasks run for the life of the loop: a pump that
+        feeds caller audio to the provider (and watches for barge-in), a
+        receiver that turns provider events into finalized transcripts, and a
+        watchdog that detects a connected-but-silent stream. All three are
+        cancelled and awaited on exit, so no task outlives the loop. The loop
+        returns when the stream ends, the call stops, or it is cancelled; the
+        dispatcher then decides whether to fall back to batch.
+        """
+        assert state.stop_turns is not None
+        pump = asyncio.create_task(
+            self._stt_pump(state, channel_id), name=f"stt-pump-{channel_id}"
+        )
+        receiver = asyncio.create_task(
+            self._stt_receiver(state), name=f"stt-receiver-{channel_id}"
+        )
+        watchdog = asyncio.create_task(
+            self._stt_watchdog(state), name=f"stt-watchdog-{channel_id}"
+        )
         try:
-            while not state.stop_turns.is_set():
+            while state.streaming and not state.stop_turns.is_set():
                 try:
-                    if not await self._run_one_turn_with_barge_watch(state):
-                        await asyncio.sleep(self._poll_interval)
-                except asyncio.CancelledError:
-                    raise
-                except Exception as exc:
-                    state.consecutive_failures += 1
-                    self._log_call_event(
-                        "TURN_ERROR", state.call, None, None, None,
-                        state.request_id, turn=state.turn_count,
-                        error=str(type(exc).__name__),
-                        consecutive_failures=state.consecutive_failures,
-                        message=(
-                            f"TURN_ERROR turn={state.turn_count} "
-                            f"error={type(exc).__name__} action=continue_listening"
-                        ),
+                    transcript, final_ts = await asyncio.wait_for(
+                        state.transcripts.get(),
+                        timeout=self._poll_interval * 4,
                     )
-                    self._log_call_event(
-                        "live_turn_failed", state.call, None, None, None,
-                        state.request_id, error=str(type(exc).__name__),
-                        consecutive_failures=state.consecutive_failures,
-                    )
-                    if state.consecutive_failures >= _MAX_CONSECUTIVE_TURN_FAILURES:
-                        break
+                except TimeoutError:
+                    continue
+                await self._run_one_transcript_turn(
+                    state, channel_id, transcript, final_ts
+                )
         except asyncio.CancelledError:
             raise
         finally:
-            await self._cleanup(channel_id, reason="turn_loop_exited")
+            for task in (pump, receiver, watchdog):
+                task.cancel()
+            await asyncio.gather(pump, receiver, watchdog, return_exceptions=True)
+
+    async def _stt_pump(self, state: _LiveCallState, channel_id: str) -> None:
+        """Feed inbound RTP frames to the live STT stream; watch for barge-in.
+
+        Runs continuously so caller audio reaches the provider with minimal
+        delay and speech energy can interrupt active playout. A send failure
+        means the stream is unusable: flip ``streaming`` off and return so the
+        dispatcher falls back to batch STT for the rest of the call.
+        """
+        session = state.stt_session
+        assert state.stop_turns is not None
+        if session is None:
+            state.streaming = False
+            return
+        threshold = self._utterance_config.silence_rms_threshold
+        while state.streaming and not state.stop_turns.is_set():
+            speech = False
+            drained = 0
+            for _ in range(25):
+                frame = self._ingress.receive(channel_id)
+                if frame is None:
+                    break
+                drained += 1
+                self._buffer_stream_frame(state, frame)
+                try:
+                    if frame_rms_energy(frame) >= threshold:
+                        speech = True
+                except ValueError:
+                    pass
+                try:
+                    await session.send(frame)
+                except asyncio.CancelledError:
+                    raise
+                except StreamingSTTError as exc:
+                    state.streaming = False
+                    self._log_call_event(
+                        "stt_stream_send_failed", state.call, None, None, None,
+                        state.request_id, error=str(type(exc).__name__),
+                        message=(
+                            "stt_stream_send_failed error="
+                            f"{type(exc).__name__} action=batch_fallback"
+                        ),
+                    )
+                    return
+            if speech:
+                # Arm the stall watchdog only for un-answered speech: the first
+                # above-threshold frame since the stream's last event starts the
+                # deadline. Re-arming is skipped while a window is already open
+                # so the bound measures the whole silent stretch, and the
+                # receiver clears it the instant any transcript comes back.
+                if state.stream_pending_speech_since is None:
+                    state.stream_pending_speech_since = time.monotonic()
+                await self._telephony.interrupt_audio(
+                    tenant_id=state.call.tenant_id,
+                    call_id=state.call.call_id,
+                    request_id=state.request_id,
+                )
+            if drained == 0:
+                await asyncio.sleep(self._poll_interval)
+
+    async def _stt_receiver(self, state: _LiveCallState) -> None:
+        """Turn provider events into finalized transcripts (exactly once each).
+
+        Only non-empty finals are queued, so a single utterance drives a single
+        turn and interims never reach the runtime. A ``None`` event means the
+        stream ended; ``streaming`` flips off so the dispatcher falls back to
+        batch rather than waiting on a dead stream.
+        """
+        session = state.stt_session
+        if session is None:
+            state.streaming = False
+            return
+        first_interim_logged = False
+        while state.streaming:
+            event = await session.next_event()
+            if event is None:
+                state.streaming = False
+                self._log_call_event(
+                    "stt_stream_ended", state.call, None, None, None,
+                    state.request_id,
+                )
+                return
+            # Any event — interim or final — proves the stream is answering, so
+            # the stall watchdog deadline is cancelled until new un-answered
+            # speech arrives. A healthy stream therefore never trips it.
+            state.stream_pending_speech_since = None
+            if event.is_final:
+                text = event.text.strip()
+                if not text:
+                    continue
+                # This utterance now has a transcript, so its audio no longer
+                # needs a batch replay. Dropping it here is what guarantees the
+                # fallback never re-transcribes (and never re-runs a turn for)
+                # speech the stream already finalized.
+                state.stt_buffer.clear()
+                self._log_call_event(
+                    "stt_final", state.call, None, None, None,
+                    state.request_id, confidence=event.confidence,
+                    transcript_chars=len(text),
+                )
+                await state.transcripts.put((text, time.monotonic()))
+            elif not first_interim_logged and event.text.strip():
+                first_interim_logged = True
+                self._log_call_event(
+                    "stt_first_interim", state.call, None, None, None,
+                    state.request_id,
+                )
+
+    async def _stt_watchdog(self, state: _LiveCallState) -> None:
+        """Fall back to batch when a connected stream goes silent mid-speech.
+
+        Covers the failure the pump and receiver cannot: the session stays open
+        and caller speech keeps flowing, but the provider emits no interim and
+        no final, so the receiver blocks forever and no turn ever runs. When
+        un-answered speech outlives the streaming STT timeout this flips
+        ``streaming`` off and returns. It deliberately does *not* replay audio
+        or run a turn — the single dispatcher in :meth:`_turn_loop` owns the
+        exactly-once replay into the batch accumulator, so a stall, a send
+        failure, and a stream-end all converge on one fallback path with no
+        duplicate response. The deadline is disarmed whenever the receiver sees
+        an event, so a healthy stream is never interrupted.
+        """
+        assert state.stop_turns is not None
+        deadline = self._streaming_stt_timeout
+        while state.streaming and not state.stop_turns.is_set():
+            await asyncio.sleep(self._poll_interval)
+            pending_since = state.stream_pending_speech_since
+            if pending_since is None:
+                continue
+            waited = time.monotonic() - pending_since
+            if waited < deadline:
+                continue
+            state.streaming = False
+            self._log_call_event(
+                "stt_stream_stalled", state.call, None, None, None,
+                state.request_id,
+                waited_ms=int(waited * 1000),
+                timeout_ms=int(deadline * 1000),
+                buffered_frames=len(state.stt_buffer),
+                message=(
+                    "stt_stream_stalled error=no_transcript "
+                    f"waited_ms={int(waited * 1000)} action=batch_fallback"
+                ),
+            )
+            return
+
+    def _buffer_stream_frame(self, state: _LiveCallState, frame: AudioChunk) -> None:
+        """Retain a bounded copy of one frame fed to the live stream.
+
+        The buffer mirrors the audio of the utterance currently in flight so a
+        mid-utterance stream failure can hand it to batch STT instead of losing
+        it. It is capped at one maximum utterance of frames: once full, the
+        oldest frame is dropped so memory stays flat for the whole call.
+        """
+        state.stt_buffer.append(frame)
+        if len(state.stt_buffer) > self._stt_buffer_bound:
+            del state.stt_buffer[: len(state.stt_buffer) - self._stt_buffer_bound]
+
+    def _replay_buffered_audio(self, state: _LiveCallState) -> int:
+        """Feed un-transcribed streaming audio into the batch accumulator.
+
+        Called once, right before the batch fallback takes over, so speech the
+        dead stream already consumed is recovered rather than dropped. Frames
+        are uniform 20 ms PCM from a single ingress and every finalized
+        utterance already cleared the buffer, so ownership is unambiguous and
+        no frame is replayed twice. Returns the number of frames replayed and
+        always empties the buffer.
+        """
+        frames, state.stt_buffer = state.stt_buffer, []
+        for frame in frames:
+            completed = state.accumulator.feed(frame)
+            if completed is not None and state.pending_utterance is None:
+                state.pending_utterance = completed
+        return len(frames)
+
+    async def _run_one_transcript_turn(
+        self,
+        state: _LiveCallState,
+        channel_id: str,
+        transcript: str,
+        final_ts: float,
+    ) -> None:
+        """Run one voice turn from a finalized streaming transcript."""
+        state.turn_count += 1
+        provider_name = (
+            state.stt_session.provider_name if state.stt_session else "deepgram"
+        )
+        self._log_call_event(
+            "TURN_START", state.call, None, None, None,
+            state.request_id, turn=state.turn_count, streaming=True,
+            stt_final_to_turn_ms=int((time.monotonic() - final_ts) * 1000),
+            message=f"TURN_START turn={state.turn_count} streaming=True",
+        )
+        try:
+            await self._telephony.process_transcript(
+                tenant_id=state.call.tenant_id,
+                call_id=state.call.call_id,
+                transcript=transcript,
+                stt_provider=provider_name,
+                request_id=state.request_id,
+            )
+        except PlatformError as exc:
+            state.consecutive_failures += 1
+            self._log_call_event(
+                "TURN_ERROR", state.call, None, None, None,
+                state.request_id, turn=state.turn_count,
+                error_code=exc.code,
+                consecutive_failures=state.consecutive_failures,
+                message=(
+                    f"TURN_ERROR turn={state.turn_count} "
+                    f"error_code={exc.code} action=continue_listening"
+                ),
+            )
+            self._log_call_event(
+                "live_turn_failed", state.call, None, None, None,
+                state.request_id, error_code=exc.code,
+                consecutive_failures=state.consecutive_failures,
+            )
+            if state.consecutive_failures >= _MAX_CONSECUTIVE_TURN_FAILURES:
+                await self._cleanup(channel_id, reason="turn_failed")
+            return
+        state.consecutive_failures = 0
+        self._log_call_event(
+            "TURN_COMPLETED", state.call, None, None, None,
+            state.request_id, turn=state.turn_count, streaming=True,
+            message=f"TURN_COMPLETED turn={state.turn_count} streaming=True",
+        )
 
     async def _run_one_turn_with_barge_watch(self, state: _LiveCallState) -> bool:
         """Run one turn while watching inbound audio for caller barge-in.
@@ -562,6 +941,7 @@ class AsteriskLiveCallRunner:
         state.ended = True
         if state.stop_turns is not None:
             state.stop_turns.set()
+        state.streaming = False
         task, state.turn_task = state.turn_task, None
         if task is not None and task is not asyncio.current_task():
             task.cancel()
@@ -569,6 +949,19 @@ class AsteriskLiveCallRunner:
                 await task
             except (asyncio.CancelledError, Exception):
                 pass
+        # Close the live STT stream only after the turn task (and therefore the
+        # pump/receiver that use it) is fully torn down, so no task touches a
+        # closed session.
+        session, state.stt_session = state.stt_session, None
+        if session is not None:
+            try:
+                await session.close()
+            except Exception:
+                pass
+        # Release any retained caller audio: the call is over, so buffered
+        # frames must not be held for the life of the process.
+        state.stt_buffer.clear()
+        state.stream_pending_speech_since = None
         try:
             await self._telephony.hangup(
                 tenant_id=state.call.tenant_id,

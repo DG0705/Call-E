@@ -438,6 +438,112 @@ class VoiceSessionManager:
             provider=transcription.provider,
             stt_elapsed_ms=stt_elapsed_ms,
         )
+        return await self._process_transcription(
+            session=session,
+            tenant_id=tenant_id,
+            transcription=transcription,
+            request_id=request_id,
+            audio_sink=audio_sink,
+            turn_start=turn_start,
+            stt_done=stt_done,
+            stt_elapsed_ms=stt_elapsed_ms,
+        )
+
+    async def process_transcript_input(
+        self,
+        *,
+        tenant_id: str,
+        session_id: str,
+        transcript: str,
+        stt_provider: str,
+        request_id: str | None = None,
+        audio_sink: Callable[[AudioChunk], Awaitable[None]] | None = None,
+        stt_confidence: float | None = None,
+        turn_start: float | None = None,
+    ) -> VoiceTurnResult:
+        """Run a turn from an already-finalized transcript (streaming STT).
+
+        The streaming path performs speech recognition upstream, so this entry
+        point skips batch STT entirely and reuses the identical runtime/TTS
+        pipeline, instrumentation, and fallbacks via ``_process_transcription``.
+        """
+        session = await self._require_session(
+            tenant_id=tenant_id, session_id=session_id
+        )
+        if session.status == "ended":
+            raise PlatformError(
+                code=_SESSION_ENDED_CODE,
+                message="Voice session has ended.",
+                status_code=409,
+            )
+        if session.status == "failed":
+            raise PlatformError(
+                code=_SESSION_FAILED_CODE,
+                message="Voice session is in a failed state.",
+                status_code=409,
+            )
+        transcription = STTResult(
+            text=transcript.strip(),
+            language=session.language,
+            confidence=stt_confidence,
+            provider=stt_provider,
+        )
+        await self._mark(session, "processing")
+        resolved_turn_start = (
+            turn_start if turn_start is not None else time.monotonic()
+        )
+        log_voice_event(
+            self._logger,
+            "turn_started",
+            tenant_id=tenant_id,
+            agent_id=session.agent_id,
+            session_id=session.session_id,
+            conversation_id=session.conversation_id,
+            request_id=request_id,
+            input_format="streaming_stt",
+        )
+        stt_elapsed_ms = int((time.monotonic() - resolved_turn_start) * 1000)
+        log_voice_event(
+            self._logger,
+            "transcription_completed",
+            tenant_id=tenant_id,
+            agent_id=session.agent_id,
+            session_id=session.session_id,
+            conversation_id=session.conversation_id,
+            request_id=request_id,
+            provider=transcription.provider,
+            stt_elapsed_ms=stt_elapsed_ms,
+            streaming=True,
+        )
+        return await self._process_transcription(
+            session=session,
+            tenant_id=tenant_id,
+            transcription=transcription,
+            request_id=request_id,
+            audio_sink=audio_sink,
+            turn_start=resolved_turn_start,
+            stt_done=time.monotonic(),
+            stt_elapsed_ms=stt_elapsed_ms,
+        )
+
+    async def _process_transcription(
+        self,
+        *,
+        session: VoiceSession,
+        tenant_id: str,
+        transcription: STTResult,
+        request_id: str | None,
+        audio_sink: Callable[[AudioChunk], Awaitable[None]] | None,
+        turn_start: float,
+        stt_done: float,
+        stt_elapsed_ms: int,
+    ) -> VoiceTurnResult:
+        """Continue one turn from a finalized transcript.
+
+        Shared by the batch (:meth:`process_audio_input`) and streaming
+        (:meth:`process_transcript_input`) entry points so both reuse the same
+        runtime/TTS path, latency instrumentation, and spoken fallbacks.
+        """
         if not transcription.text:
             await self._mark(session, "active")
             raise PlatformError(

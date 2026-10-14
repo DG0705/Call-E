@@ -1,8 +1,11 @@
 """Factories for selecting configured voice STT and TTS providers."""
 
 from voice_service.config import STTSettings, TTSSettings
-from voice_service.stt import MockSTTProvider, STTProvider
-from voice_service.stt_providers import DeepgramSTTProvider
+from voice_service.stt import MockSTTProvider, STTProvider, StreamingSTTProvider
+from voice_service.stt_providers import (
+    DeepgramSTTProvider,
+    DeepgramStreamingSTTProvider,
+)
 from voice_service.tts import MockTTSProvider, TTSProvider
 from voice_service.tts_providers import ElevenLabsTTSProvider
 
@@ -33,6 +36,28 @@ class STTProviderFactory:
             api_key=settings.deepgram_api_key,
             model=settings.deepgram_model or "nova-2",
             default_language=settings.deepgram_language or "en",
+        )
+
+    @staticmethod
+    def create_streaming(
+        settings: STTSettings, *, endpointing_ms: int = 400
+    ) -> StreamingSTTProvider | None:
+        """Build the opt-in streaming STT provider, or None to stay on batch.
+
+        Streaming is enabled only when ``VOICE_STT_STREAMING_ENABLED`` is set
+        *and* the configured provider is Deepgram with a real key. Any other
+        combination returns ``None`` so the caller keeps the proven batch path;
+        this is a latency optimization, never a hard requirement.
+        """
+        if not settings.streaming_enabled:
+            return None
+        if settings.provider != "deepgram" or settings.deepgram_api_key is None:
+            return None
+        return DeepgramStreamingSTTProvider(
+            api_key=settings.deepgram_api_key,
+            model=settings.deepgram_model or "nova-2",
+            default_language=settings.deepgram_language or "en",
+            endpointing_ms=endpointing_ms,
         )
 
 

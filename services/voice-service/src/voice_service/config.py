@@ -15,6 +15,7 @@ class STTSettings:
     deepgram_api_key: str | None = None
     deepgram_model: str | None = None
     deepgram_language: str | None = None
+    streaming_enabled: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +62,7 @@ def load_stt_settings() -> STTSettings:
         deepgram_api_key=_optional_environment_value("DEEPGRAM_API_KEY"),
         deepgram_model=_optional_environment_value("DEEPGRAM_MODEL"),
         deepgram_language=_optional_environment_value("DEEPGRAM_LANGUAGE"),
+        streaming_enabled=_boolean_flag("VOICE_STT_STREAMING_ENABLED", False),
     )
 
 
@@ -112,3 +114,15 @@ def _positive_int(name: str, default: int) -> int:
 def _optional_environment_value(name: str) -> str | None:
     value = os.getenv(name, "").strip()
     return value or None
+
+
+def _boolean_flag(name: str, default: bool) -> bool:
+    """Parse a truthy/falsy environment flag, falling back to ``default``."""
+    raw = os.getenv(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return default

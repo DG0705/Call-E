@@ -9,7 +9,9 @@ import asyncio
 import logging
 import time
 import uuid
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
+from typing import Any
 
 from call_e_shared.exceptions import PlatformError
 
@@ -319,6 +321,93 @@ class TelephonyService:
                 message="Call has no open voice session.",
                 status_code=409,
             )
+
+        async def _invoke(
+            resolved_session_id: str,
+            resolved_request_id: str | None,
+            audio_sink: object,
+        ) -> VoiceTurnResult:
+            return await self._voice_manager.process_audio_input(
+                tenant_id=call.tenant_id,
+                session_id=resolved_session_id,
+                audio=audio,
+                request_id=resolved_request_id,
+                audio_sink=audio_sink,  # type: ignore[arg-type]
+            )
+
+        return await self._run_voice_turn(
+            call=call,
+            session_id=str(session_id),
+            request_id=request_id,
+            input_format=audio.format,
+            invoke=_invoke,
+        )
+
+    async def process_transcript(
+        self,
+        *,
+        tenant_id: str,
+        call_id: str,
+        transcript: str,
+        stt_provider: str,
+        request_id: str | None = None,
+        stt_confidence: float | None = None,
+    ) -> VoiceTurnResult:
+        """Run one turn from a finalized transcript produced by streaming STT.
+
+        Mirrors :meth:`process_audio` exactly — same abort handling, timeout,
+        events, and audio return — but skips batch STT because recognition
+        already happened on the live stream.
+        """
+        call = await self._require_active_call(
+            tenant_id=tenant_id, call_id=call_id, request_id=request_id
+        )
+        session_id = call.metadata.get("session_id")
+        if not session_id:
+            raise PlatformError(
+                code=_VOICE_SESSION_MISSING,
+                message="Call has no open voice session.",
+                status_code=409,
+            )
+
+        async def _invoke(
+            resolved_session_id: str,
+            resolved_request_id: str | None,
+            audio_sink: object,
+        ) -> VoiceTurnResult:
+            return await self._voice_manager.process_transcript_input(
+                tenant_id=call.tenant_id,
+                session_id=resolved_session_id,
+                transcript=transcript,
+                stt_provider=stt_provider,
+                request_id=resolved_request_id,
+                audio_sink=audio_sink,  # type: ignore[arg-type]
+                stt_confidence=stt_confidence,
+            )
+
+        return await self._run_voice_turn(
+            call=call,
+            session_id=str(session_id),
+            request_id=request_id,
+            input_format="streaming_stt",
+            invoke=_invoke,
+        )
+
+    async def _run_voice_turn(
+        self,
+        *,
+        call: TelephonyCall,
+        session_id: str,
+        request_id: str | None,
+        input_format: str,
+        invoke: Callable[[str, str | None, Any], Awaitable[VoiceTurnResult]],
+    ) -> VoiceTurnResult:
+        """Shared turn driver: abort flag, timeout, events, and audio return.
+
+        ``invoke`` runs the voice-engine turn with a per-frame streaming sink.
+        Both the batch-audio and streaming-transcript entry points funnel here
+        so barge-in, deadlines, and cleanup behave identically.
+        """
         log_telephony_event(
             self._logger,
             "media_started",
@@ -326,9 +415,9 @@ class TelephonyService:
             agent_id=call.agent_id,
             call_id=call.call_id,
             conversation_id=call.conversation_id,
-            session_id=str(session_id),
+            session_id=session_id,
             request_id=request_id,
-            input_format=audio.format,
+            input_format=input_format,
         )
         try:
             # Fresh abort flag per turn: stale sets from earlier turn phases
@@ -344,13 +433,7 @@ class TelephonyService:
 
             try:
                 async with asyncio.timeout(self._turn_settings.turn_timeout):
-                    result = await self._voice_manager.process_audio_input(
-                        tenant_id=call.tenant_id,
-                        session_id=str(session_id),
-                        audio=audio,
-                        request_id=request_id,
-                        audio_sink=_stream_frame,
-                    )
+                    result = await invoke(session_id, request_id, _stream_frame)
             except TimeoutError:
                 log_telephony_event(
                     self._logger,
@@ -359,7 +442,7 @@ class TelephonyService:
                     agent_id=call.agent_id,
                     call_id=call.call_id,
                     conversation_id=call.conversation_id,
-                    session_id=str(session_id),
+                    session_id=session_id,
                     request_id=request_id,
                     stage="turn_timeout",
                     timeout_seconds=self._turn_settings.turn_timeout,
@@ -377,7 +460,7 @@ class TelephonyService:
                 agent_id=call.agent_id,
                 call_id=call.call_id,
                 conversation_id=call.conversation_id,
-                session_id=str(session_id),
+                session_id=session_id,
                 request_id=request_id,
                 error=str(type(exc).__name__),
                 message=f"media_failed error={type(exc).__name__}",
@@ -390,7 +473,7 @@ class TelephonyService:
             agent_id=call.agent_id,
             call_id=call.call_id,
             conversation_id=call.conversation_id,
-            session_id=str(session_id),
+            session_id=session_id,
             request_id=request_id,
             transcript=result.transcript,
         )
@@ -401,7 +484,7 @@ class TelephonyService:
             agent_id=call.agent_id,
             call_id=call.call_id,
             conversation_id=call.conversation_id,
-            session_id=str(session_id),
+            session_id=session_id,
             request_id=request_id,
         )
         try:
@@ -423,7 +506,7 @@ class TelephonyService:
                 agent_id=call.agent_id,
                 call_id=call.call_id,
                 conversation_id=call.conversation_id,
-                session_id=str(session_id),
+                session_id=session_id,
                 request_id=request_id,
             )
         except Exception as exc:
@@ -441,7 +524,7 @@ class TelephonyService:
             agent_id=call.agent_id,
             call_id=call.call_id,
             conversation_id=call.conversation_id,
-            session_id=str(session_id),
+            session_id=session_id,
             request_id=request_id,
             content_type=result.content_type,
             rtp_packets=result.audio_packets_streamed,
