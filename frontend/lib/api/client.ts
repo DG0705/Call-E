@@ -30,8 +30,12 @@ export class ApiError extends Error {
  * status so a real backend message always reaches the user without leaking
  * stack traces (the backend never emits them).
  */
-function parseErrorBody(payload: unknown, status: number): { message: string; code?: string } {
-  const fallback = { message: `Request failed with status ${status}` };
+function parseErrorBody(
+  payload: unknown,
+  status: number,
+  fallbackMessage = `Request failed with status ${status}`,
+): { message: string; code?: string } {
+  const fallback = { message: fallbackMessage };
   if (!payload || typeof payload !== "object") return fallback;
   const body = payload as {
     message?: string;
@@ -83,6 +87,16 @@ export async function apiRequest<T>(
   return (await response.json()) as T;
 }
 
+/** Default message for an upload failure the server did not explain in JSON. */
+export function uploadFailureMessage(status: number): string {
+  if (status === 413) return "File is too large for the server to accept.";
+  if (status === 502 || status === 503 || status === 504)
+    return `Knowledge service is unavailable (HTTP ${status}). Try again shortly.`;
+  if (status >= 500)
+    return `Upload did not reach the knowledge service (HTTP ${status}).`;
+  return `Upload failed with status ${status}.`;
+}
+
 /** POST multipart form data (file uploads). Same error contract as apiRequest. */
 export async function apiUpload<T>(
   baseUrl: string,
@@ -94,20 +108,29 @@ export async function apiUpload<T>(
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   if (options.requestId) headers["X-Request-ID"] = options.requestId;
 
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: "POST",
-    headers,
-    body: form,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+  } catch {
+    throw new ApiError(0, "Network error: could not reach the server.", "network_error");
+  }
 
   if (!response.ok) {
     let parsed: { message: string; code?: string } = {
-      message: `Request failed with status ${response.status}`,
+      message: uploadFailureMessage(response.status),
     };
     try {
-      parsed = parseErrorBody(await response.json(), response.status);
+      parsed = parseErrorBody(
+        await response.json(),
+        response.status,
+        parsed.message,
+      );
     } catch {
-      /* non-JSON error body — keep the default message */
+      /* non-JSON error body — keep the status-specific message */
     }
     throw new ApiError(response.status, parsed.message, parsed.code);
   }

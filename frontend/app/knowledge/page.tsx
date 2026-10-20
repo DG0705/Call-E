@@ -56,7 +56,10 @@ const SUPPORTED_EXTENSIONS = [
   ".htm",
   ".json",
 ];
-const MAX_FILE_BYTES = 10_000_000;
+/** 50 MiB = 52,428,800 bytes (binary MiB, shown to users as "50 MB"). Keep in
+ * sync with knowledge-service `KNOWLEDGE_MAX_FILE_BYTES`. */
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const MAX_FILE_LABEL = "50 MB";
 const ACCEPTED_TYPES = SUPPORTED_EXTENSIONS.join(",");
 
 type UploadPhase = "selected" | "uploading" | "ready" | "failed" | "rejected";
@@ -81,7 +84,8 @@ function extensionOf(name: string): string | null {
 function validateFile(file: File, queuedNames: Set<string>): string | null {
   if (!extensionOf(file.name)) return `Unsupported file type “${file.name}”.`;
   if (file.size === 0) return `“${file.name}” is empty.`;
-  if (file.size > MAX_FILE_BYTES) return `“${file.name}” exceeds the 10 MB limit.`;
+  if (file.size > MAX_FILE_BYTES)
+    return `“${file.name}” exceeds the ${MAX_FILE_LABEL} limit.`;
   if (queuedNames.has(file.name)) return `“${file.name}” is already in this batch.`;
   return null;
 }
@@ -575,7 +579,7 @@ export default function KnowledgePage() {
         <section>
           <SectionHeading
             title="Upload files"
-            subtitle="PDF, DOCX, XLSX, CSV, TXT, MD, HTML, JSON · up to 10 MB each."
+            subtitle={`PDF, DOCX, XLSX, CSV, TXT, MD, HTML, JSON · up to ${MAX_FILE_LABEL} each.`}
           />
           <div
             onDragOver={(event) => {

@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { MAX_UPLOAD_REQUEST_BYTES } from "./lib/upload-limits.ts";
+
 /**
  * Same-origin backend proxy.
  *
@@ -14,7 +16,21 @@ const KNOWLEDGE_API_URL =
   process.env.KNOWLEDGE_API_URL ?? "http://localhost:8002";
 const VOICE_API_URL = process.env.VOICE_API_URL ?? "http://localhost:8003";
 
+/** Uploads ingest synchronously (extract + embed); large catalogs exceed Next's 30 s default. */
+const BACKEND_PROXY_TIMEOUT_MS = Number(
+  process.env.BACKEND_PROXY_TIMEOUT_MS ?? 10 * 60 * 1000,
+);
+
 const nextConfig: NextConfig = {
+  experimental: {
+    // Next buffers proxied request bodies and silently truncates past this
+    // limit (default 10 MiB), which surfaces as an opaque 500 on large uploads.
+    // proxy.ts rejects larger uploads up front instead of letting them hang.
+    proxyClientMaxBodySize: MAX_UPLOAD_REQUEST_BYTES,
+    // On timeout Next returns 500 while the backend still finishes ingesting,
+    // so the user sees a failure for a document that was actually indexed.
+    proxyTimeout: BACKEND_PROXY_TIMEOUT_MS,
+  },
   async rewrites() {
     return [
       {
