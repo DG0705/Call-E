@@ -4,6 +4,7 @@ from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 
 from knowledge_service.models import (
+    DOCUMENT_INTERNAL_FIELDS,
     KnowledgeDocument,
     KnowledgeSource,
     SourceType,
@@ -13,6 +14,31 @@ from knowledge_service.services import UploadedFile, UploadFileResult
 
 
 router = APIRouter(tags=["knowledge"])
+
+_UPLOAD_READ_CHUNK_BYTES = 1024 * 1024
+
+
+async def _read_bounded(upload: UploadFile, limit: int) -> tuple[bytes, int]:
+    """Read at most ``limit + 1`` bytes of an upload without trusting headers.
+
+    Streams in fixed chunks and stops as soon as the received byte count
+    exceeds ``limit``, so an oversized body is never fully buffered into
+    memory. Returns the bytes read and the actual received count; the count
+    alone (not ``Content-Length``) drives the service-side size rejection.
+    Oversized uploads return empty bytes plus the overrun count, so the caller
+    rejects on size without ever holding the payload.
+    """
+    chunks: list[bytes] = []
+    total = 0
+    while total <= limit:
+        chunk = await upload.read(_UPLOAD_READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        chunks.append(chunk)
+        total += len(chunk)
+    if total > limit:
+        return b"", total
+    return b"".join(chunks), total
 
 
 class CreateSourceRequest(BaseModel):
@@ -116,7 +142,7 @@ async def list_sources(
     "/api/v1/knowledge/documents",
     response_model=KnowledgeDocument,
     response_model_by_alias=False,
-    response_model_exclude={"table_rows"},
+    response_model_exclude=DOCUMENT_INTERNAL_FIELDS,
 )
 async def create_document(
     request: Request, payload: CreateDocumentRequest
@@ -135,7 +161,8 @@ async def create_document(
     "/api/v1/knowledge/documents",
     response_model=list[KnowledgeDocument],
     response_model_by_alias=False,
-    response_model_exclude={"table_rows"},
+    # A flat exclude set does not apply per item for list responses.
+    response_model_exclude={"__all__": DOCUMENT_INTERNAL_FIELDS},
 )
 async def list_documents(
     request: Request, tenant_id: str = Query(min_length=1)
@@ -200,7 +227,7 @@ async def get_source(
     "/api/v1/knowledge/documents/{document_id}",
     response_model=KnowledgeDocument,
     response_model_by_alias=False,
-    response_model_exclude={"table_rows"},
+    response_model_exclude=DOCUMENT_INTERNAL_FIELDS,
 )
 async def get_document(
     request: Request, document_id: str, tenant_id: str = Query(min_length=1)
@@ -243,14 +270,17 @@ async def upload_files(
     files: list[UploadFile] = File(...),
 ) -> UploadResponse:
     """Upload customer files and ingest each one; per-file results returned."""
+    limit = request.app.state.upload_service.max_file_bytes
     uploads: list[UploadedFile] = []
     for upload in files:
-        content = await upload.read()
+        # Size is the actual streamed byte count, never a trusted header; an
+        # oversized body is rejected on that count without being buffered.
+        content, received = await _read_bounded(upload, limit)
         uploads.append(
             UploadedFile(
                 filename=upload.filename or "upload",
                 content_type=upload.content_type,
-                size_bytes=len(content),
+                size_bytes=received,
                 content=content,
             )
         )
@@ -264,7 +294,7 @@ async def upload_files(
     "/api/v1/knowledge/websites",
     response_model=KnowledgeDocument,
     response_model_by_alias=False,
-    response_model_exclude={"table_rows"},
+    response_model_exclude=DOCUMENT_INTERNAL_FIELDS,
 )
 async def ingest_website(
     request: Request, payload: WebsiteIngestRequest

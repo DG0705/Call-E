@@ -102,6 +102,15 @@ class KnowledgeDocumentRepository:
         )
         return [KnowledgeDocument.model_validate(document) for document in documents]
 
+    async def list_by_content_hash(
+        self, *, tenant_id: str, content_sha256: str
+    ) -> list[KnowledgeDocument]:
+        """Return the tenant's documents uploaded from identical bytes."""
+        documents = await self._collection.find(
+            {"tenant_id": tenant_id, "content_sha256": content_sha256}
+        )
+        return [KnowledgeDocument.model_validate(document) for document in documents]
+
     async def delete(self, *, tenant_id: str, document_id: str) -> int:
         """Delete one document within its tenant; returns rows removed."""
         return await self._collection.delete_many(

@@ -41,10 +41,13 @@ KNOWLEDGE_STORAGE_DIR_ENV_VAR = "KNOWLEDGE_STORAGE_DIR"
 KNOWLEDGE_MAX_FILE_BYTES_ENV_VAR = "KNOWLEDGE_MAX_FILE_BYTES"
 EMBEDDING_BATCH_SIZE_ENV_VAR = "EMBEDDING_BATCH_SIZE"
 DEFAULT_STORAGE_DIR = "/data/knowledge_uploads"
-DEFAULT_MAX_FILE_BYTES = 10_000_000
+# 50 MiB = 50 * 1024 * 1024 = 52,428,800 bytes. Defined in binary MiB and
+# surfaced to users as "50 MB"; override with KNOWLEDGE_MAX_FILE_BYTES (bytes).
+DEFAULT_MAX_FILE_BYTES = 50 * 1024 * 1024
 
 SOURCE_TENANT_INDEX = "source_tenant"
 DOCUMENT_TENANT_SOURCE_INDEX = "document_tenant_source"
+DOCUMENT_TENANT_CONTENT_HASH_INDEX = "document_tenant_content_hash"
 CHUNK_TENANT_DOCUMENT_INDEX = "chunk_tenant_document"
 
 
@@ -205,12 +208,15 @@ class KnowledgeDatabase:
         source_repository = KnowledgeSourceRepository(collections)
         document_repository = KnowledgeDocumentRepository(collections)
         chunks = CollectionVectorRepository(collections[KNOWLEDGE_CHUNKS_COLLECTION])
+        storage = file_storage or LocalFileStorage(
+            os.getenv(KNOWLEDGE_STORAGE_DIR_ENV_VAR, DEFAULT_STORAGE_DIR)
+        )
         self.chunk_repository = chunks
         self.source_service = KnowledgeSourceService(
-            source_repository, document_repository, chunks
+            source_repository, document_repository, chunks, files=storage
         )
         self.document_service = KnowledgeDocumentService(
-            document_repository, self.source_service, chunks
+            document_repository, self.source_service, chunks, files=storage
         )
         try:
             batch_size = int(
@@ -235,20 +241,22 @@ class KnowledgeDatabase:
             repository=chunks,
         )
         self.search_service = KnowledgeSearchService(self.retriever)
-        storage_root = os.getenv(KNOWLEDGE_STORAGE_DIR_ENV_VAR, DEFAULT_STORAGE_DIR)
-        try:
-            max_bytes = int(
-                os.getenv(
-                    KNOWLEDGE_MAX_FILE_BYTES_ENV_VAR, str(DEFAULT_MAX_FILE_BYTES)
+        if max_file_bytes is None:
+            try:
+                max_bytes = int(
+                    os.getenv(
+                        KNOWLEDGE_MAX_FILE_BYTES_ENV_VAR, str(DEFAULT_MAX_FILE_BYTES)
+                    )
                 )
-            )
-        except ValueError:
-            max_bytes = DEFAULT_MAX_FILE_BYTES
+            except ValueError:
+                max_bytes = DEFAULT_MAX_FILE_BYTES
+        else:
+            max_bytes = max_file_bytes
         self.upload_service = KnowledgeUploadService(
             sources=self.source_service,
             documents=self.document_service,
             ingestion=self.ingestion_service,
-            storage=file_storage or LocalFileStorage(storage_root),
+            storage=storage,
             max_file_bytes=max_bytes if max_bytes > 0 else DEFAULT_MAX_FILE_BYTES,
         )
 
@@ -276,6 +284,10 @@ class KnowledgeDatabase:
         await self._collections[KNOWLEDGE_DOCUMENTS_COLLECTION].create_index(
             [("tenant_id", 1), ("source_id", 1)], name=DOCUMENT_TENANT_SOURCE_INDEX
         )
+        await self._collections[KNOWLEDGE_DOCUMENTS_COLLECTION].create_index(
+            [("tenant_id", 1), ("content_sha256", 1)],
+            name=DOCUMENT_TENANT_CONTENT_HASH_INDEX,
+        )
         await self._collections[KNOWLEDGE_CHUNKS_COLLECTION].create_index(
             [("tenant_id", 1), ("document_id", 1)], name=CHUNK_TENANT_DOCUMENT_INDEX
         )
@@ -292,12 +304,14 @@ def create_in_memory_database(
     *,
     embedder: EmbeddingProvider | None = None,
     agent_sources: AgentKnowledgeResolver | None = None,
+    max_file_bytes: int | None = None,
 ) -> KnowledgeDatabase:
     """Build the development knowledge stack with no external dependencies."""
     return KnowledgeDatabase(
         collections=InMemoryKnowledgeCollections(),
         embedder=embedder,
         agent_sources=agent_sources,
+        max_file_bytes=max_file_bytes,
     )
 
 

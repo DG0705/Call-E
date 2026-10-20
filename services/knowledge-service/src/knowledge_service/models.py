@@ -55,8 +55,16 @@ class KnowledgeDocument(BaseModel):
     # reproduces the same row-granular chunking instead of collapsing the
     # whole sheet into one diluted chunk via the generic text chunker.
     table_rows: list[str] | None = None
+    # Internal upload bookkeeping, never exposed by the API: the server-local
+    # key of the stored raw bytes (removed with the document) and the content
+    # hash that makes re-uploading identical bytes idempotent per tenant.
+    storage_key: str | None = None
+    content_sha256: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+DOCUMENT_INTERNAL_FIELDS = {"table_rows", "storage_key", "content_sha256"}
 
 
 class KnowledgeChunk(BaseModel):

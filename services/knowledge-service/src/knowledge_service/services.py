@@ -1,7 +1,8 @@
 """Application services for knowledge ingestion and retrieval."""
 
+import hashlib
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from pydantic import BaseModel
@@ -43,6 +44,17 @@ logger = logging.getLogger("knowledge_service.ingestion")
 # still avoiding a separate network call per chunk.
 DEFAULT_EMBEDDING_BATCH_SIZE = 64
 
+# A document stuck in "processing" longer than this is treated as abandoned
+# (e.g. the service restarted mid-ingest) so a re-upload can recover it.
+STALE_PROCESSING_AFTER = timedelta(minutes=15)
+
+
+def _recently_updated(document: KnowledgeDocument) -> bool:
+    updated_at = document.updated_at
+    if updated_at.tzinfo is None:
+        updated_at = updated_at.replace(tzinfo=UTC)
+    return datetime.now(UTC) - updated_at < STALE_PROCESSING_AFTER
+
 
 def _ingestion_error_detail(exc: Exception) -> str:
     """Return a short, secret-free cause for a failed document.
@@ -74,10 +86,12 @@ class KnowledgeSourceService:
         repository: KnowledgeSourceRepository,
         documents: KnowledgeDocumentRepository | None = None,
         chunks: VectorRepository | None = None,
+        files: FileStorage | None = None,
     ) -> None:
         self._repository = repository
         self._documents = documents
         self._chunks = chunks
+        self._files = files
 
     async def create_source(
         self,
@@ -124,6 +138,15 @@ class KnowledgeSourceService:
         simply skipped at retrieval time.
         """
         await self.get_source(tenant_id=tenant_id, source_id=source_id)
+        storage_keys: list[str] = []
+        if self._documents is not None:
+            storage_keys = [
+                document.storage_key
+                for document in await self._documents.list_by_tenant_and_sources(
+                    tenant_id=tenant_id, source_ids=[source_id]
+                )
+                if document.storage_key
+            ]
         if self._chunks is not None:
             await self._chunks.delete_source(tenant_id=tenant_id, source_id=source_id)
         if self._documents is not None:
@@ -131,6 +154,18 @@ class KnowledgeSourceService:
                 tenant_id=tenant_id, source_id=source_id
             )
         await self._repository.delete(tenant_id=tenant_id, source_id=source_id)
+        for key in storage_keys:
+            await _delete_stored_file(self._files, key)
+
+
+async def _delete_stored_file(files: FileStorage | None, key: str | None) -> None:
+    """Remove an upload's bytes after its records are gone; never fails the delete."""
+    if files is None or not key:
+        return
+    try:
+        await files.delete(key)
+    except (OSError, ValueError) as exc:
+        logger.warning("STORED_FILE_DELETE_FAILED cause=%r", exc)
 
 
 class KnowledgeDocumentService:
@@ -141,10 +176,12 @@ class KnowledgeDocumentService:
         repository: KnowledgeDocumentRepository,
         sources: KnowledgeSourceService,
         chunks: VectorRepository | None = None,
+        files: FileStorage | None = None,
     ) -> None:
         self._repository = repository
         self._sources = sources
         self._chunks = chunks
+        self._files = files
 
     async def create_document(
         self,
@@ -203,14 +240,24 @@ class KnowledgeDocumentService:
             tenant_id=tenant_id, source_ids=source_ids
         )
 
+    async def list_by_content_hash(
+        self, *, tenant_id: str, content_sha256: str
+    ) -> list[KnowledgeDocument]:
+        return await self._repository.list_by_content_hash(
+            tenant_id=tenant_id, content_sha256=content_sha256
+        )
+
     async def delete_document(self, *, tenant_id: str, document_id: str) -> None:
-        """Delete one document and its embedded chunks, scoped to its tenant."""
-        await self.get_document(tenant_id=tenant_id, document_id=document_id)
+        """Delete one document, its embedded chunks, and its stored upload."""
+        document = await self.get_document(
+            tenant_id=tenant_id, document_id=document_id
+        )
         if self._chunks is not None:
             await self._chunks.delete_document(
                 tenant_id=tenant_id, document_id=document_id
             )
         await self._repository.delete(tenant_id=tenant_id, document_id=document_id)
+        await _delete_stored_file(self._files, document.storage_key)
 
 
 class KnowledgeIngestionService:
@@ -330,6 +377,8 @@ class KnowledgeIngestionService:
         mime_type: str | None = None,
         size_bytes: int | None = None,
         source_url: str | None = None,
+        storage_key: str | None = None,
+        content_sha256: str | None = None,
     ) -> KnowledgeDocument:
         """Create a document from extracted text and ingest it synchronously.
 
@@ -355,6 +404,8 @@ class KnowledgeIngestionService:
             size_bytes=size_bytes,
             source_url=source_url,
             table_rows=extracted.table_rows or None,
+            storage_key=storage_key,
+            content_sha256=content_sha256,
             created_at=now,
             updated_at=now,
         )
@@ -502,6 +553,17 @@ class UploadedFile(BaseModel):
     content: bytes = b""
 
 
+def _upload_result(file_name: str, document: KnowledgeDocument) -> UploadFileResult:
+    return UploadFileResult(
+        file_name=file_name,
+        source_id=document.source_id,
+        document_id=document.id,
+        status=document.status,
+        chunks=document.chunks,
+        error=document.error,
+    )
+
+
 class KnowledgeUploadService:
     """Tenant-scoped file-upload and website ingestion orchestration."""
 
@@ -512,7 +574,7 @@ class KnowledgeUploadService:
         documents: KnowledgeDocumentService,
         ingestion: KnowledgeIngestionService,
         storage: FileStorage,
-        max_file_bytes: int = 10_000_000,
+        max_file_bytes: int = 50 * 1024 * 1024,
         max_files_per_request: int = 10,
     ) -> None:
         self._sources = sources
@@ -521,6 +583,11 @@ class KnowledgeUploadService:
         self._storage = storage
         self._max_file_bytes = max_file_bytes
         self._max_files = max_files_per_request
+
+    @property
+    def max_file_bytes(self) -> int:
+        """Configured per-file byte ceiling, exposed for bounded HTTP reads."""
+        return self._max_file_bytes
 
     async def upload_files(
         self,
@@ -556,11 +623,17 @@ class KnowledgeUploadService:
                 error=f"Unsupported file type for '{file_name}'.",
             )
         if upload.size_bytes > self._max_file_bytes:
-            limit_mb = self._max_file_bytes // 1_000_000
+            limit_mb = round(self._max_file_bytes / (1024 * 1024))
             return UploadFileResult(
                 file_name=file_name,
                 error=f"'{file_name}' exceeds the {limit_mb} MB upload limit.",
             )
+        content_sha256 = hashlib.sha256(upload.content).hexdigest()
+        reused = await self._reuse_identical_upload(
+            tenant_id=tenant_id, file_name=file_name, content_sha256=content_sha256
+        )
+        if reused is not None:
+            return reused
         try:
             extracted = extract_text(
                 upload.content,
@@ -581,6 +654,7 @@ class KnowledgeUploadService:
                 file_name=file_name,
                 mime_type=upload.content_type,
                 size_bytes=upload.size_bytes,
+                content_sha256=content_sha256,
                 error=str(exc),
             )
             return UploadFileResult(
@@ -593,30 +667,79 @@ class KnowledgeUploadService:
         storage_key = await self._storage.save(
             tenant_id=tenant_id, filename=file_name, content=upload.content
         )
-        _ = storage_key
-        source = await self._sources.create_source(
-            tenant_id=tenant_id,
-            name=file_name,
-            description=f"Uploaded file {file_name}",
-            source_type=extracted.source_type,  # type: ignore[arg-type]
+        source: KnowledgeSource | None = None
+        try:
+            source = await self._sources.create_source(
+                tenant_id=tenant_id,
+                name=file_name,
+                description=f"Uploaded file {file_name}",
+                source_type=extracted.source_type,  # type: ignore[arg-type]
+            )
+            document = await self._ingestion.ingest_extracted_text(
+                tenant_id=tenant_id,
+                source_id=source.id,
+                title=extracted.title,
+                extracted=extracted,
+                file_name=file_name,
+                mime_type=upload.content_type,
+                size_bytes=upload.size_bytes,
+                storage_key=storage_key,
+                content_sha256=content_sha256,
+            )
+        except Exception:
+            # Ingestion failures are persisted as failed documents and never
+            # reach here; this is an infrastructure fault (e.g. Mongo down), so
+            # roll back what this request created instead of leaving orphans.
+            if source is not None:
+                try:
+                    await self._sources.delete_source(
+                        tenant_id=tenant_id, source_id=source.id
+                    )
+                except Exception as cleanup_exc:
+                    logger.warning("UPLOAD_ROLLBACK_FAILED cause=%r", cleanup_exc)
+            await _delete_stored_file(self._storage, storage_key)
+            raise
+        return _upload_result(file_name, document)
+
+    async def _reuse_identical_upload(
+        self, *, tenant_id: str, file_name: str, content_sha256: str
+    ) -> UploadFileResult | None:
+        """Make retries of the same bytes idempotent within one tenant.
+
+        A ready or in-flight copy is returned as-is; a copy whose ingestion
+        failed after extraction is re-ingested in place; a copy that failed
+        extraction is replaced. Concurrent identical uploads can still race.
+        """
+        matches = await self._documents.list_by_content_hash(
+            tenant_id=tenant_id, content_sha256=content_sha256
         )
-        document = await self._ingestion.ingest_extracted_text(
-            tenant_id=tenant_id,
-            source_id=source.id,
-            title=extracted.title,
-            extracted=extracted,
-            file_name=file_name,
-            mime_type=upload.content_type,
-            size_bytes=upload.size_bytes,
-        )
-        return UploadFileResult(
-            file_name=file_name,
-            source_id=source.id,
-            document_id=document.id,
-            status=document.status,
-            chunks=document.chunks,
-            error=document.error,
-        )
+        for status in (DOCUMENT_STATUS_READY, DOCUMENT_STATUS_PROCESSING):
+            for document in matches:
+                if document.status == status and (
+                    status == DOCUMENT_STATUS_READY or _recently_updated(document)
+                ):
+                    return _upload_result(file_name, document)
+        for document in matches:
+            if document.storage_key and document.raw_content:
+                try:
+                    await self._ingestion.ingest_document(
+                        tenant_id=tenant_id, document_id=document.id
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "UPLOAD_REINGEST_FAILED document_id=%s cause=%r",
+                        document.id,
+                        exc,
+                    )
+                refreshed = await self._documents.get_document(
+                    tenant_id=tenant_id, document_id=document.id
+                )
+                return _upload_result(file_name, refreshed)
+        for document in matches:
+            await self._sources.delete_source(
+                tenant_id=tenant_id, source_id=document.source_id
+            )
+        return None
 
     async def _failed_document(
         self,
@@ -628,6 +751,7 @@ class KnowledgeUploadService:
         mime_type: str | None = None,
         size_bytes: int | None = None,
         source_url: str | None = None,
+        content_sha256: str | None = None,
         error: str,
     ) -> KnowledgeDocument:
         """Persist an honestly-failed document so the UI can show the error."""
@@ -645,6 +769,7 @@ class KnowledgeUploadService:
             mime_type=mime_type,
             size_bytes=size_bytes,
             source_url=source_url,
+            content_sha256=content_sha256,
             created_at=now,
             updated_at=now,
         )

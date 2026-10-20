@@ -96,6 +96,459 @@ def test_upload_enforces_size_limit() -> None:
     assert "exceeds" in response.json()["files"][0]["error"]
 
 
+# --- 50 MiB upload limit: configuration, gate, and bounded reads ---
+
+
+class _ChunkedUpload:
+    """Fake ``UploadFile`` streaming a buffer in small fixed-size slices.
+
+    Mimics Starlette's chunked read so ``_read_bounded`` can be exercised
+    without a large in-memory payload or a real socket.
+    """
+
+    def __init__(self, data: bytes, slice_size: int) -> None:
+        self._stream = io.BytesIO(data)
+        self._slice = slice_size
+        self.consumed = 0
+
+    async def read(self, size: int = -1) -> bytes:
+        cap = self._slice if size < 0 else min(size, self._slice)
+        chunk = self._stream.read(cap)
+        self.consumed += len(chunk)
+        return chunk
+
+
+def test_default_upload_limit_is_50_mib() -> None:
+    from knowledge_service.database import DEFAULT_MAX_FILE_BYTES
+
+    # 50 MiB = 50 * 1024 * 1024 = 52,428,800 bytes (binary MiB, shown as "50 MB").
+    assert DEFAULT_MAX_FILE_BYTES == 50 * 1024 * 1024 == 52_428_800
+    database = create_in_memory_database()
+    assert database.upload_service.max_file_bytes == DEFAULT_MAX_FILE_BYTES
+
+
+def test_upload_limit_configurable_via_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KNOWLEDGE_MAX_FILE_BYTES", "1234")
+
+    assert create_in_memory_database().upload_service.max_file_bytes == 1234
+
+
+def test_upload_limit_invalid_env_falls_back_to_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from knowledge_service.database import DEFAULT_MAX_FILE_BYTES
+
+    monkeypatch.setenv("KNOWLEDGE_MAX_FILE_BYTES", "not-a-number")
+
+    assert (
+        create_in_memory_database().upload_service.max_file_bytes
+        == DEFAULT_MAX_FILE_BYTES
+    )
+
+
+def test_size_gate_accepts_at_limit_and_rejects_one_byte_over() -> None:
+    """The gate keys on the received byte count, so a file exactly at the limit
+    is accepted and one byte over is rejected. ``size_bytes`` is the streamed
+    count the route derives from the body (never ``Content-Length``); content is
+    kept small here so the test stays cheap while exercising the threshold.
+    """
+    service = create_in_memory_database(max_file_bytes=64).upload_service
+
+    accepted = run(
+        service.upload_files(
+            tenant_id="tenant-1",
+            files=[
+                UploadedFile(
+                    filename="note.txt",
+                    content_type="text/plain",
+                    size_bytes=64,
+                    content=b"policy text",
+                )
+            ],
+        )
+    )[0]  # type: ignore[index]
+    assert accepted.status == DOCUMENT_STATUS_READY  # type: ignore[attr-defined]
+
+    rejected = run(
+        service.upload_files(
+            tenant_id="tenant-1",
+            files=[
+                UploadedFile(
+                    filename="note.txt",
+                    content_type="text/plain",
+                    size_bytes=65,
+                    content=b"policy text",
+                )
+            ],
+        )
+    )[0]  # type: ignore[index]
+    assert rejected.status == "failed"  # type: ignore[attr-defined]
+    assert "exceeds the" in (rejected.error or "")  # type: ignore[attr-defined]
+
+
+def test_default_limit_accepts_between_10mb_and_50mib_and_rejects_over() -> None:
+    """Under the 50 MiB default: a >10 MB (decimal) file and a file exactly at
+    50 MiB pass the gate, while one byte over is rejected with the MiB-aware
+    message. Declared ``size_bytes`` avoids committing a huge fixture.
+    """
+    from knowledge_service.database import DEFAULT_MAX_FILE_BYTES
+
+    service = create_in_memory_database().upload_service
+
+    mid = run(
+        service.upload_files(
+            tenant_id="tenant-1",
+            files=[
+                UploadedFile(
+                    filename="mid.txt",
+                    content_type="text/plain",
+                    size_bytes=11_000_000,
+                    content=b"catalog text",
+                )
+            ],
+        )
+    )[0]  # type: ignore[index]
+    assert mid.status == DOCUMENT_STATUS_READY  # type: ignore[attr-defined]
+
+    edge = run(
+        service.upload_files(
+            tenant_id="tenant-1",
+            files=[
+                UploadedFile(
+                    filename="edge.txt",
+                    content_type="text/plain",
+                    size_bytes=DEFAULT_MAX_FILE_BYTES,
+                    content=b"edge text",
+                )
+            ],
+        )
+    )[0]  # type: ignore[index]
+    assert edge.status == DOCUMENT_STATUS_READY  # type: ignore[attr-defined]
+
+    over = run(
+        service.upload_files(
+            tenant_id="tenant-1",
+            files=[
+                UploadedFile(
+                    filename="over.txt",
+                    content_type="text/plain",
+                    size_bytes=DEFAULT_MAX_FILE_BYTES + 1,
+                    content=b"over text",
+                )
+            ],
+        )
+    )[0]  # type: ignore[index]
+    assert over.status == "failed"  # type: ignore[attr-defined]
+    assert "exceeds the 50 MB upload limit" in (over.error or "")  # type: ignore[attr-defined]
+
+
+def test_read_bounded_stops_early_and_counts_streamed_bytes() -> None:
+    """An oversized stream is counted from the bytes actually read, and reading
+    stops once the limit is passed, so the full body is never buffered. The
+    count never comes from a header, so a missing/inaccurate ``Content-Length``
+    cannot bypass the limit.
+    """
+    from knowledge_service.routes.knowledge import _read_bounded
+
+    upload = _ChunkedUpload(b"x" * 1000, slice_size=4)
+    content, total = run(_read_bounded(upload, limit=10))  # type: ignore[arg-type]
+
+    assert total > 10
+    assert content == b""  # oversized: payload dropped, not held in memory
+    assert upload.consumed == total  # type: ignore[arg-type]
+    assert upload.consumed <= 10 + 4  # stopped early; never read all 1000 bytes
+
+
+def test_read_bounded_reads_small_file_fully() -> None:
+    from knowledge_service.routes.knowledge import _read_bounded
+
+    upload = _ChunkedUpload(b"hello", slice_size=2)
+    content, total = run(_read_bounded(upload, limit=10))  # type: ignore[arg-type]
+
+    assert total == 5
+    assert content == b"hello"
+    assert upload.consumed == 5  # type: ignore[arg-type]
+
+
+def test_failed_upload_leaves_no_stored_file(tmp_path: object) -> None:
+    """Rejected (oversize/unsupported) and failed (malformed) uploads must not
+    leave a partial file on disk. Only a successful extraction is persisted, so
+    a validation or extraction failure writes nothing and orphans no bytes.
+    """
+    from knowledge_service.database import (
+        InMemoryKnowledgeCollections,
+        KnowledgeDatabase,
+    )
+    from knowledge_service.files import LocalFileStorage
+    from pathlib import Path
+
+    storage = LocalFileStorage(str(tmp_path))
+    database = KnowledgeDatabase(
+        collections=InMemoryKnowledgeCollections(),
+        file_storage=storage,
+        max_file_bytes=64,
+    )
+    service = database.upload_service
+
+    oversize = run(
+        service.upload_files(
+            tenant_id="tenant-1",
+            files=[
+                UploadedFile(
+                    filename="big.txt",
+                    content_type="text/plain",
+                    size_bytes=99,
+                    content=b"x" * 99,
+                )
+            ],
+        )
+    )[0]  # type: ignore[index]
+    unsupported = run(
+        service.upload_files(
+            tenant_id="tenant-1",
+            files=[
+                UploadedFile(
+                    filename="archive.zip",
+                    content_type="application/zip",
+                    size_bytes=4,
+                    content=b"\x00\x01\x02\x03",
+                )
+            ],
+        )
+    )[0]  # type: ignore[index]
+    malformed = run(
+        service.upload_files(
+            tenant_id="tenant-1",
+            files=[
+                UploadedFile(
+                    filename="bad.pdf",
+                    content_type="application/pdf",
+                    size_bytes=17,
+                    content=b"%PDF-1.4 not real",
+                )
+            ],
+        )
+    )[0]  # type: ignore[index]
+
+    assert oversize.document_id is None  # type: ignore[attr-defined]
+    assert unsupported.document_id is None  # type: ignore[attr-defined]
+    assert malformed.status == "failed"  # type: ignore[attr-defined]
+    assert malformed.document_id is not None  # type: ignore[attr-defined]
+    written = [path for path in Path(str(tmp_path)).rglob("*") if path.is_file()]
+    assert written == []
+
+
+def _client_with_storage(tmp_path: object, **kwargs: object) -> TestClient:
+    from knowledge_service.database import InMemoryKnowledgeCollections, KnowledgeDatabase
+    from knowledge_service.files import LocalFileStorage
+
+    database = KnowledgeDatabase(
+        collections=InMemoryKnowledgeCollections(),
+        file_storage=LocalFileStorage(str(tmp_path)),
+        **kwargs,  # type: ignore[arg-type]
+    )
+    return TestClient(create_knowledge_app(database=database))
+
+
+def _stored_files(tmp_path: object) -> list[object]:
+    from pathlib import Path
+
+    return [path for path in Path(str(tmp_path)).rglob("*") if path.is_file()]
+
+
+def _upload(client: TestClient, name: str, content: bytes, tenant: str = "tenant-1") -> dict:
+    response = client.post(
+        "/api/v1/knowledge/uploads",
+        data={"tenant_id": tenant},
+        files={"files": (name, content, "text/plain")},
+    )
+    assert response.status_code == 200
+    return response.json()["files"][0]
+
+
+def _counts(client: TestClient, tenant: str = "tenant-1") -> tuple[int, int]:
+    sources = client.get("/api/v1/knowledge/sources", params={"tenant_id": tenant}).json()
+    documents = client.get("/api/v1/knowledge/documents", params={"tenant_id": tenant}).json()
+    return len(sources), len(documents)
+
+
+def test_retrying_identical_upload_returns_same_document(tmp_path: object) -> None:
+    """A retried upload (e.g. after a proxy timeout) must not duplicate records."""
+    client = _client_with_storage(tmp_path)
+
+    first = _upload(client, "faq.txt", b"Dew planter size 28 costs 7300.")
+    retry = _upload(client, "faq.txt", b"Dew planter size 28 costs 7300.")
+
+    assert first["status"] == DOCUMENT_STATUS_READY
+    assert retry["document_id"] == first["document_id"]
+    assert retry["source_id"] == first["source_id"]
+    assert retry["status"] == DOCUMENT_STATUS_READY
+    assert retry["chunks"] == first["chunks"]
+    assert _counts(client) == (1, 1)
+    assert len(_stored_files(tmp_path)) == 1
+
+
+def test_different_bytes_and_other_tenants_are_not_deduplicated(tmp_path: object) -> None:
+    client = _client_with_storage(tmp_path)
+
+    first = _upload(client, "faq.txt", b"Version one of the price list.")
+    changed = _upload(client, "faq.txt", b"Version two of the price list.")
+    other_tenant = _upload(client, "faq.txt", b"Version one of the price list.", "tenant-2")
+
+    assert changed["document_id"] != first["document_id"]
+    assert other_tenant["document_id"] != first["document_id"]
+    assert _counts(client) == (2, 2)
+    assert _counts(client, "tenant-2") == (1, 1)
+
+
+def test_retry_after_failed_embedding_reingests_in_place(tmp_path: object) -> None:
+    """A retry after a provider outage recovers the same document, not a copy."""
+
+    class FlakyEmbedder(MockEmbeddingProvider):
+        def __init__(self) -> None:
+            super().__init__()
+            self.fail = True
+
+        async def embed_texts(self, texts: list[str]) -> list[object]:  # type: ignore[override]
+            if self.fail:
+                raise EmbeddingError("Embedding request failed.")
+            return await super().embed_texts(texts)
+
+    embedder = FlakyEmbedder()
+    client = _client_with_storage(tmp_path, embedder=embedder)
+
+    failed = _upload(client, "faq.txt", b"Kaari ships within five days.")
+    assert failed["status"] == "failed"
+
+    embedder.fail = False
+    recovered = _upload(client, "faq.txt", b"Kaari ships within five days.")
+
+    assert recovered["document_id"] == failed["document_id"]
+    assert recovered["status"] == DOCUMENT_STATUS_READY
+    assert recovered["chunks"] >= 1
+    assert _counts(client) == (1, 1)
+
+
+def test_retry_after_extraction_failure_replaces_failed_record(tmp_path: object) -> None:
+    client = _client_with_storage(tmp_path)
+
+    first = _upload(client, "bad.pdf", b"%PDF-1.4 not real")
+    retry = _upload(client, "bad.pdf", b"%PDF-1.4 not real")
+
+    assert first["status"] == retry["status"] == "failed"
+    assert retry["error"]
+    assert _counts(client) == (1, 1)
+
+
+def test_document_delete_removes_stored_file(tmp_path: object) -> None:
+    client = _client_with_storage(tmp_path)
+    uploaded = _upload(client, "faq.txt", b"Stored bytes for deletion.")
+    assert len(_stored_files(tmp_path)) == 1
+
+    response = client.delete(
+        f"/api/v1/knowledge/documents/{uploaded['document_id']}",
+        params={"tenant_id": "tenant-1"},
+    )
+
+    assert response.status_code == 204
+    assert _stored_files(tmp_path) == []
+
+
+def test_source_delete_removes_stored_files(tmp_path: object) -> None:
+    client = _client_with_storage(tmp_path)
+    uploaded = _upload(client, "faq.txt", b"Source-owned stored bytes.")
+    assert len(_stored_files(tmp_path)) == 1
+
+    response = client.delete(
+        f"/api/v1/knowledge/sources/{uploaded['source_id']}",
+        params={"tenant_id": "tenant-1"},
+    )
+
+    assert response.status_code == 204
+    assert _stored_files(tmp_path) == []
+    assert _counts(client) == (0, 0)
+
+
+def test_cross_tenant_delete_keeps_stored_file(tmp_path: object) -> None:
+    client = _client_with_storage(tmp_path)
+    uploaded = _upload(client, "faq.txt", b"Tenant one private bytes.")
+
+    response = client.delete(
+        f"/api/v1/knowledge/documents/{uploaded['document_id']}",
+        params={"tenant_id": "tenant-2"},
+    )
+
+    assert response.status_code == 404
+    assert len(_stored_files(tmp_path)) == 1
+
+
+def test_upload_infrastructure_fault_rolls_back_records_and_file(tmp_path: object) -> None:
+    client = _client_with_storage(tmp_path)
+    database = client.app.state.database  # type: ignore[attr-defined]
+
+    async def broken_ingest(**kwargs: object) -> object:
+        raise RuntimeError("database unavailable")
+
+    database.upload_service._ingestion.ingest_extracted_text = broken_ingest
+    with pytest.raises(RuntimeError):
+        run(
+            database.upload_service.upload_files(
+                tenant_id="tenant-1",
+                files=[
+                    UploadedFile(
+                        filename="faq.txt",
+                        content_type="text/plain",
+                        size_bytes=5,
+                        content=b"hello",
+                    )
+                ],
+            )
+        )
+
+    assert _stored_files(tmp_path) == []
+    assert _counts(client) == (0, 0)
+
+
+def test_internal_upload_fields_excluded_from_document_responses(tmp_path: object) -> None:
+    client = _client_with_storage(tmp_path)
+    uploaded = _upload(client, "faq.txt", b"Internal bookkeeping must not leak.")
+
+    single = client.get(
+        f"/api/v1/knowledge/documents/{uploaded['document_id']}",
+        params={"tenant_id": "tenant-1"},
+    ).json()
+    listed = client.get(
+        "/api/v1/knowledge/documents", params={"tenant_id": "tenant-1"}
+    ).json()
+
+    for body in (single, listed[0]):
+        assert "storage_key" not in body
+        assert "content_sha256" not in body
+        assert "table_rows" not in body
+
+
+def test_upload_malformed_spreadsheet_is_controlled_failure() -> None:
+    client = build_client()
+
+    response = client.post(
+        "/api/v1/knowledge/uploads",
+        data={"tenant_id": "tenant-1"},
+        files={
+            "files": (
+                "bad.xlsx",
+                b"not a workbook",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+        },
+    )
+
+    assert response.status_code == 200
+    result = response.json()["files"][0]
+    assert result["status"] == "failed"
+    assert result["error"]
+    assert result["chunks"] == 0
+
+
 def test_upload_rejects_empty_request() -> None:
     client = build_client()
 

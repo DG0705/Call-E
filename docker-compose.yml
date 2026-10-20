@@ -224,6 +224,9 @@ services:
       <<: *fastapi-environment
       SERVICE_NAME: knowledge-service
       KNOWLEDGE_DATABASE_NAME: ${KNOWLEDGE_DATABASE_NAME:-call_e_knowledge}
+      # Maximum accepted upload size in bytes. Default 52428800 = 50 MiB
+      # (50 * 1024 * 1024); keep consistent with the frontend limit.
+      KNOWLEDGE_MAX_FILE_BYTES: ${KNOWLEDGE_MAX_FILE_BYTES:-52428800}
       # Embeddings drive RAG quality. Unset/mock => deterministic lexical-only
       # mock (a loud warning is logged). Configure openai_compatible for real
       # semantic retrieval.
