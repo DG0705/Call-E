@@ -210,19 +210,80 @@ def _xlsx_shared_strings(archive: zipfile.ZipFile) -> list[str]:
 _XLSX_NAMESPACE = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 
 
-def _xlsx_sheet_names(workbook_xml: bytes) -> list[str]:
+_XLSX_REL_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+_PACKAGE_RELS_NAMESPACE = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+
+
+def _natural_key(name: str) -> tuple[int, str]:
+    digits = "".join(ch for ch in name if ch.isdigit())
+    return (int(digits) if digits else 0, name)
+
+
+def _xlsx_sheet_parts(archive: zipfile.ZipFile) -> list[tuple[str, str]]:
+    """Return (sheet name, worksheet part) pairs in workbook tab order."""
+    workbook = ElementTree.fromstring(archive.read("xl/workbook.xml"))
+    sheets = [
+        (element.get("name", ""), element.get(_XLSX_REL_ID, ""))
+        for element in workbook.iter(f"{_XLSX_NAMESPACE}sheet")
+    ]
     try:
-        root = ElementTree.fromstring(workbook_xml)
-    except Exception:
-        return []
+        rels = ElementTree.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+        targets = {
+            rel.get("Id", ""): rel.get("Target", "")
+            for rel in rels.iter(f"{_PACKAGE_RELS_NAMESPACE}Relationship")
+        }
+    except KeyError:
+        targets = {}
+    parts: list[tuple[str, str]] = []
+    for name, rel_id in sheets:
+        target = targets.get(rel_id, "")
+        if not target:
+            continue
+        path = target.lstrip("/") if target.startswith("/") else f"xl/{target}"
+        parts.append((name, path))
+    if parts:
+        return parts
+    files = sorted(
+        (n for n in archive.namelist() if n.startswith("xl/worksheets/sheet")),
+        key=_natural_key,
+    )
+    names = [name for name, _ in sheets]
     return [
-        element.get("name", "")
-        for element in root.iter(f"{_XLSX_NAMESPACE}sheet")
+        (names[i] if i < len(names) and names[i] else file, file)
+        for i, file in enumerate(files)
     ]
 
 
+def _column_index(reference: str) -> int | None:
+    """Convert an A1-style cell reference ("AB12") to a 0-based column index."""
+    index = 0
+    letters = 0
+    for ch in reference:
+        if "A" <= ch <= "Z":
+            index = index * 26 + (ord(ch) - ord("A") + 1)
+            letters += 1
+        else:
+            break
+    return index - 1 if letters else None
+
+
+def _format_number(value: str) -> str:
+    """Render stored binary floats as Excel shows them (no 0.1+0.2 artifacts)."""
+    if "." not in value and "E" not in value and "e" not in value:
+        return value
+    try:
+        return f"{float(value):.15g}"
+    except ValueError:
+        return value
+
+
 def _xlsx_sheet_rows(xml_bytes: bytes, shared: list[str]) -> list[list[str]]:
-    """Parse one worksheet part into its string cell grid."""
+    """Parse one worksheet part into its string cell grid.
+
+    XLSX omits empty cells, so each value is placed by its ``r`` column
+    reference; appending in document order would shift later values into the
+    wrong column whenever a row has a blank cell.
+    """
     root = ElementTree.fromstring(xml_bytes)
     grid: list[list[str]] = []
     for row in root.iter(f"{_XLSX_NAMESPACE}row"):
@@ -235,8 +296,15 @@ def _xlsx_sheet_rows(xml_bytes: bytes, shared: list[str]) -> list[list[str]]:
                 index = int(value)
                 value = shared[index] if index < len(shared) else ""
             elif cell_type == "inlineStr":
-                inline = cell.find(f"{_XLSX_NAMESPACE}is/{_XLSX_NAMESPACE}t")
-                value = inline.text if inline is not None and inline.text else ""
+                value = "".join(
+                    node.text or "" for node in cell.iter(f"{_XLSX_NAMESPACE}t")
+                )
+            elif cell_type in ("", "n") and value:
+                value = _format_number(value)
+            column = _column_index(cell.get("r", ""))
+            if column is None or column < len(cells):
+                column = len(cells)
+            cells.extend([""] * (column - len(cells)))
             cells.append((value or "").strip())
         while cells and not cells[-1]:
             cells.pop()
@@ -245,34 +313,54 @@ def _xlsx_sheet_rows(xml_bytes: bytes, shared: list[str]) -> list[list[str]]:
     return grid
 
 
+def _column_label(index: int) -> str:
+    label = ""
+    index += 1
+    while index:
+        index, remainder = divmod(index - 1, 26)
+        label = chr(ord("A") + remainder) + label
+    return f"Column {label}"
+
+
+def _labelled_row(header: list[str], row: list[str]) -> str:
+    """Pair every non-empty value with its column header.
+
+    Positional "a | b | c" lines lose which number is the price once a sheet
+    has many columns or blanks; "Header: value" keeps each fact self-contained.
+    """
+    pairs = []
+    for index, value in enumerate(row):
+        if not value:
+            continue
+        name = header[index] if index < len(header) and header[index] else _column_label(index)
+        pairs.append(f"{' '.join(name.split())}: {value}")
+    return " | ".join(pairs)
+
+
 def _extract_xlsx(data: bytes, filename: str) -> ExtractedText:
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
-        names = _xlsx_sheet_names(archive.read("xl/workbook.xml"))
+        sheet_parts = _xlsx_sheet_parts(archive)
         shared = _xlsx_shared_strings(archive)
-        sheet_files = sorted(
-            name
-            for name in archive.namelist()
-            if name.startswith("xl/worksheets/sheet")
-        )
     except Exception as exc:
         raise ExtractionError(f"Could not parse spreadsheet '{filename}'.") from exc
     sections: list[str] = []
     row_blocks: list[str] = []
-    for position, sheet_file in enumerate(sheet_files):
+    for label, sheet_file in sheet_parts:
         try:
             grid = _xlsx_sheet_rows(archive.read(sheet_file), shared)
         except Exception:
             continue
         if not grid:
             continue
-        label = names[position] if position < len(names) and names[position] else sheet_file
         lines = [f"Sheet: {label}"]
         lines.extend(" | ".join(row) for row in grid)
         sections.append("\n".join(lines))
-        header = " | ".join(grid[0])
+        header = grid[0]
         for row in grid[1:]:
-            row_blocks.append(f"{label} | {header}\n" + " | ".join(row))
+            labelled = _labelled_row(header, row)
+            if labelled:
+                row_blocks.append(f"Sheet: {label} | {labelled}")
     text = "\n\n".join(sections).strip()
     if not text:
         raise ExtractionError(f"No readable rows found in spreadsheet '{filename}'.")
@@ -289,9 +377,12 @@ def _extract_csv(data: bytes, filename: str) -> ExtractedText:
         raise ExtractionError(f"Could not parse CSV '{filename}'.") from exc
     if not rows:
         raise ExtractionError(f"No readable rows found in CSV '{filename}'.")
-    lines = [" | ".join(cell.strip() for cell in row) for row in rows]
-    header = lines[0]
-    row_blocks = [f"{header}\n{line}" for line in lines[1:]] or None
+    cleaned = [[cell.strip() for cell in row] for row in rows]
+    lines = [" | ".join(row) for row in cleaned]
+    header = cleaned[0]
+    row_blocks = [
+        labelled for row in cleaned[1:] if (labelled := _labelled_row(header, row))
+    ] or None
     return ExtractedText(
         text=f"Table: {filename}\n" + "\n".join(lines),
         title=filename,

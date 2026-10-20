@@ -139,18 +139,74 @@ def test_xlsx_extraction_renders_sheets_headers_rows() -> None:
     assert "Sheet: Notes" in extracted.text
     assert "made to order" in extracted.text
     assert extracted.table_rows is not None
-    assert any(
-        "DEW | 28 | 7300 | FRP" in row and "Price" in row
-        for row in extracted.table_rows
+    assert (
+        "Sheet: Products | Product: DEW | Size: 28 | Price: 7300 | Material: FRP"
+        in extracted.table_rows
     )
 
 
-def test_csv_extraction_exposes_header_prefixed_rows() -> None:
+def test_xlsx_sparse_row_keeps_values_under_their_headers() -> None:
+    """A blank cell must not shift the price into the wrong column."""
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "SKUs"
+    sheet.append(["Code", "Name", "Colour", "Price"])
+    sheet.append(["KPL-DEW-28", "Dew 28", None, 7300])
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+
+    extracted = extract_text(buffer.getvalue(), filename="skus.xlsx")
+
+    assert extracted.table_rows == [
+        "Sheet: SKUs | Code: KPL-DEW-28 | Name: Dew 28 | Price: 7300"
+    ]
+    assert "KPL-DEW-28 | Dew 28 |  | 7300" in extracted.text
+
+
+def test_xlsx_numbers_render_without_float_artifacts() -> None:
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.append(["Item", "Area", "Rate"])
+    sheet.append(["Tray", 30715.200000000001, 0.1 + 0.2])
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+
+    rows = extract_text(buffer.getvalue(), filename="rates.xlsx").table_rows
+
+    assert rows is not None
+    assert "Area: 30715.2" in rows[0]
+    assert "Rate: 0.3" in rows[0]
+
+
+def test_xlsx_sheets_follow_workbook_order_beyond_nine_sheets() -> None:
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    workbook.active.title = "S1"
+    workbook.active.append(["k", "v"])
+    workbook.active.append(["row", "1"])
+    for number in range(2, 12):
+        sheet = workbook.create_sheet(f"S{number}")
+        sheet.append(["k", "v"])
+        sheet.append(["row", str(number)])
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+
+    rows = extract_text(buffer.getvalue(), filename="many.xlsx").table_rows
+
+    assert rows == [f"Sheet: S{n} | k: row | v: {n}" for n in range(1, 12)]
+
+
+def test_csv_extraction_exposes_header_labelled_rows() -> None:
     extracted = extract_text(
         b"Product,Size,Price\nDEW,28,7300\n", filename="prices.csv"
     )
 
-    assert extracted.table_rows == ["Product | Size | Price\nDEW | 28 | 7300"]
+    assert extracted.table_rows == ["Product: DEW | Size: 28 | Price: 7300"]
 
 
 def test_xlsx_rejects_non_zip_bytes() -> None:
