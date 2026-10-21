@@ -1,8 +1,10 @@
 """The reusable, provider-neutral agent runtime."""
 
+import asyncio
 import logging
 import time
 from collections.abc import AsyncIterator
+from contextlib import aclosing
 from typing import Protocol
 
 from pydantic import BaseModel, Field
@@ -145,16 +147,64 @@ class AgentRuntime:
         arrive. Tool arguments, results, and internal reasoning never appear
         in ``text`` events. Cancellation propagates to the provider stream so
         barge-in stops generation promptly.
+
+        Every ``agent_turn_started`` is closed by exactly one terminal event:
+        ``runtime_turn_completed``, ``agent_turn_failed``, or
+        ``agent_turn_cancelled``.
         """
         agent = await self.get_agent(tenant_id=tenant_id, agent_id=agent_id)
-        log_agent_event(
-            self._logger,
-            "agent_turn_started",
-            tenant_id=tenant_id,
-            agent_id=agent_id,
-            conversation_id=conversation_id,
-        )
+        scope = {
+            "tenant_id": tenant_id,
+            "agent_id": agent_id,
+            "conversation_id": conversation_id,
+        }
+        log_agent_event(self._logger, "agent_turn_started", **scope)
         turn_start = time.monotonic()
+        completed = False
+        try:
+            async with aclosing(
+                self._run_turn(
+                    agent,
+                    tenant_id=tenant_id,
+                    agent_id=agent_id,
+                    conversation_id=conversation_id,
+                    message=message,
+                    turn_start=turn_start,
+                )
+            ) as turn:
+                async for event in turn:
+                    if event.type == "done":
+                        completed = True
+                    yield event
+        except (GeneratorExit, asyncio.CancelledError):
+            if not completed:
+                log_agent_event(
+                    self._logger,
+                    "agent_turn_cancelled",
+                    **scope,
+                    turn_ms=int((time.monotonic() - turn_start) * 1000),
+                )
+            raise
+        except Exception as exc:
+            log_agent_event(
+                self._logger,
+                "agent_turn_failed",
+                **scope,
+                error_type=type(exc).__name__,
+                turn_ms=int((time.monotonic() - turn_start) * 1000),
+            )
+            raise
+
+    async def _run_turn(
+        self,
+        agent: Agent,
+        *,
+        tenant_id: str,
+        agent_id: str,
+        conversation_id: str,
+        message: str,
+        turn_start: float,
+    ) -> AsyncIterator[RuntimeStreamEvent]:
         knowledge_ms = 0
         llm_ms = 0
         first_token_holder: dict[str, int] = {}

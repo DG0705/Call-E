@@ -15,7 +15,7 @@ from agent_service.runtime.context import (
     ConversationMessage,
     InMemoryConversationStore,
 )
-from agent_service.runtime.provider import LLMResponse, MockLLMProvider
+from agent_service.runtime.provider import LLMResponse, LLMStreamEvent, MockLLMProvider
 from agent_service.runtime.runtime import AgentRuntime
 from agent_service.runtime.tools import (
     EchoCustomerContextTool,
@@ -712,10 +712,14 @@ def test_runtime_emits_lifecycle_observability_events() -> None:
         logger.setLevel(previous_level)
 
     names = [event["event"] for event in handler.events]
+    # RUNTIME_FIRST_TOKEN is an upper-case latency marker (same convention as
+    # voice-service STT_START/RUNTIME_START); it fires on the first spoken text,
+    # which here is the post-tool answer.
     assert names == [
         "agent_turn_started",
         "tool_called",
         "tool_completed",
+        "RUNTIME_FIRST_TOKEN",
         "response_generated",
         "runtime_turn_completed",
     ]
@@ -730,3 +734,141 @@ def test_runtime_emits_lifecycle_observability_events() -> None:
     assert tool_called["tool_name"] == "echo_customer_context"
     assert tool_called["success"] is None
     assert handler.events[2]["success"] is True
+
+
+class FailingProvider:
+    async def generate_response(self, **_: object) -> LLMResponse:
+        raise RuntimeError("provider down")
+
+
+class HangingStreamProvider:
+    async def generate_response(self, **_: object) -> LLMResponse:
+        raise AssertionError("streaming path expected")
+
+    async def generate_response_stream(self, **_: object):
+        yield LLMStreamEvent(text_delta="Hello there, ")
+        await asyncio.Event().wait()
+
+
+def _capture_turn(provider: object, consume) -> list[dict[str, object]]:
+    handler = CapturingHandler()
+    logger = logging.getLogger("agent_service.runtime.events")
+    previous_level = logger.level
+    logger.setLevel(logging.INFO)
+    logger.addHandler(handler)
+    try:
+        runtime = AgentRuntime(
+            configuration_loader=StaticAgentLoader(agent()),
+            provider=provider,
+            conversation_store=InMemoryConversationStore(),
+            tool_registry=create_development_tool_registry(),
+            logger=logger,
+        )
+        stream = runtime.respond_stream(
+            tenant_id="tenant-1",
+            agent_id="agent-1",
+            conversation_id="conversation-1",
+            message="Hi",
+        )
+        asyncio.run(consume(stream))
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(previous_level)
+    return handler.events
+
+
+def test_failed_turn_emits_failure_instead_of_completion() -> None:
+    async def consume(stream) -> None:
+        with pytest.raises(RuntimeError):
+            async for _ in stream:
+                pass
+
+    events = _capture_turn(FailingProvider(), consume)
+
+    names = [event["event"] for event in events]
+    assert names == ["agent_turn_started", "agent_turn_failed"]
+    assert events[1]["error_type"] == "RuntimeError"
+    assert "provider down" not in json.dumps(events)
+
+
+def test_cancelled_turn_after_first_token_emits_cancellation_once() -> None:
+    async def consume(stream) -> None:
+        first = await stream.__anext__()
+        assert first.type == "text"
+        await stream.aclose()
+
+    events = _capture_turn(HangingStreamProvider(), consume)
+
+    names = [event["event"] for event in events]
+    assert names == ["agent_turn_started", "RUNTIME_FIRST_TOKEN", "agent_turn_cancelled"]
+
+
+def test_completed_turn_has_exactly_one_terminal_event() -> None:
+    async def consume(stream) -> None:
+        async for event in stream:
+            if event.type == "done":
+                break
+
+    events = _capture_turn(MockLLMProvider(), consume)
+
+    terminal = [
+        event["event"]
+        for event in events
+        if event["event"]
+        in {"runtime_turn_completed", "agent_turn_failed", "agent_turn_cancelled"}
+    ]
+    assert terminal == ["runtime_turn_completed"]
+
+
+class TwoTenantLoader:
+    async def get_by_tenant_and_id(
+        self, *, tenant_id: str, agent_id: str
+    ) -> Agent | None:
+        if tenant_id in {"tenant-1", "tenant-2"} and agent_id == "agent-1":
+            return agent().model_copy(update={"tenant_id": tenant_id})
+        return None
+
+
+class RecordingProvider:
+    def __init__(self) -> None:
+        self.seen: list[list[str]] = []
+
+    async def generate_response(
+        self,
+        *,
+        system_instruction: str,
+        messages: list[ConversationMessage],
+        tools: list[ToolDefinition] | None = None,
+    ) -> LLMResponse:
+        self.seen.append(
+            [message.content for message in messages if message.role != "system"]
+        )
+        return LLMResponse(text="Noted.", provider_name="rec", model_name="rec-v1")
+
+
+def test_conversation_memory_never_crosses_tenants_sharing_ids() -> None:
+    provider = RecordingProvider()
+    runtime = AgentRuntime(
+        configuration_loader=TwoTenantLoader(),
+        provider=provider,
+        conversation_store=InMemoryConversationStore(),
+        tool_registry=create_development_tool_registry(),
+    )
+
+    def say(tenant_id: str, message: str) -> None:
+        asyncio.run(
+            runtime.respond(
+                tenant_id=tenant_id,
+                agent_id="agent-1",
+                conversation_id="shared-conversation",
+                message=message,
+            )
+        )
+
+    say("tenant-1", "Our private discount code is PINEAPPLE-42.")
+    say("tenant-2", "What discount code did I give you?")
+    say("tenant-1", "Repeat it back.")
+
+    assert provider.seen[1] == ["What discount code did I give you?"]
+    assert "Our private discount code is PINEAPPLE-42." in provider.seen[2]
+    assert all("PINEAPPLE" not in content for content in provider.seen[1])

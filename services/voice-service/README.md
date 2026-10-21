@@ -404,7 +404,11 @@ Logs to watch (structured JSON, IDs only — never audio, transcripts, or secret
   `inbound_unroutable`, `inbound_setup_failed`, `ari_stream_connected`,
   `ari_stream_reconnecting`, `ari_event_malformed`
 - `agent_service.runtime.events` — `agent_turn_started`, `tool_called`,
-  `tool_completed`, `response_generated`
+  `tool_completed`, `response_generated`, then exactly one terminal event per
+  turn: `runtime_turn_completed` (with stage timings), `agent_turn_failed`
+  (`error_type` only), or `agent_turn_cancelled` (barge-in/disconnect).
+  Upper-case latency markers (`RAG_START`, `RAG_COMPLETED`,
+  `RUNTIME_FIRST_TOKEN`) share this logger and fire where they occur.
 
 Expected log sequence for one answered live call (answer precedes any media
 wait, and the greeting follows media readiness):
