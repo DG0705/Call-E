@@ -17,7 +17,10 @@ from knowledge_service.embeddings import (
     create_embedding_provider,
 )
 from knowledge_service.models import DOCUMENT_STATUS_READY
-from knowledge_service.retrieval import MappingAgentKnowledgeResolver
+from knowledge_service.retrieval import (
+    HttpAgentKnowledgeResolver,
+    MappingAgentKnowledgeResolver,
+)
 from knowledge_service.services import UploadedFile
 from knowledge_service.website import FetchError, HttpxWebsiteFetcher, validate_website_url
 
@@ -562,12 +565,14 @@ def test_upload_rejects_empty_request() -> None:
 def test_spreadsheet_rows_retrieve_individually() -> None:
     from tests.test_extraction import make_xlsx_bytes
 
-    client = build_client()
+    resolver = MappingAgentKnowledgeResolver()
+    client = build_client(agent_sources=resolver)
     uploaded = client.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": "tenant-1"},
         files={"files": ("prices.xlsx", make_xlsx_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
     ).json()["files"][0]
+    resolver.register_agent(agent_id="agent-1", source_ids=[uploaded["source_id"]])
 
     assert uploaded["status"] == DOCUMENT_STATUS_READY
     assert uploaded["chunks"] > 1
@@ -597,12 +602,14 @@ def test_reingestion_preserves_row_granular_chunks_for_spreadsheet() -> None:
     """
     from tests.test_extraction import make_xlsx_bytes
 
-    client = build_client()
+    resolver = MappingAgentKnowledgeResolver()
+    client = build_client(agent_sources=resolver)
     uploaded = client.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": "tenant-1"},
         files={"files": ("prices.xlsx", make_xlsx_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
     ).json()["files"][0]
+    resolver.register_agent(agent_id="agent-1", source_ids=[uploaded["source_id"]])
 
     assert uploaded["status"] == DOCUMENT_STATUS_READY
     assert uploaded["chunks"] > 1
@@ -703,11 +710,13 @@ def test_failed_ingestion_preserves_failed_state() -> None:
 
 
 def test_reingestion_replaces_stale_chunks() -> None:
-    client = build_client()
+    resolver = MappingAgentKnowledgeResolver()
+    client = build_client(agent_sources=resolver)
     source = client.post(
         "/api/v1/knowledge/sources",
         json={"tenant_id": "tenant-1", "name": "policy"},
     ).json()["id"]
+    resolver.register_agent(agent_id="agent-1", source_ids=[source])
     document = client.post(
         "/api/v1/knowledge/documents",
         json={
@@ -766,24 +775,20 @@ def test_reingestion_replaces_stale_chunks() -> None:
     assert all("Old refund wording" not in result["content"] for result in after)
 
 
-def test_search_honors_caller_source_ids_without_mapping() -> None:
-    client = build_client()
-    first = client.post(
-        "/api/v1/knowledge/sources",
-        json={"tenant_id": "tenant-1", "name": "one"},
-    ).json()["id"]
-    second = client.post(
-        "/api/v1/knowledge/sources",
-        json={"tenant_id": "tenant-1", "name": "two"},
-    ).json()["id"]
-    for source_id, text in (
-        (first, "Alpha unique marker phrase for scoping."),
-        (second, "Beta unique marker phrase for scoping."),
+def _two_scoped_sources(client: TestClient, tenant_id: str = "tenant-1") -> tuple[str, str]:
+    ids = []
+    for name, text in (
+        ("one", "Alpha unique marker phrase for scoping."),
+        ("two", "Beta unique marker phrase for scoping."),
     ):
+        source_id = client.post(
+            "/api/v1/knowledge/sources",
+            json={"tenant_id": tenant_id, "name": name},
+        ).json()["id"]
         document = client.post(
             "/api/v1/knowledge/documents",
             json={
-                "tenant_id": "tenant-1",
+                "tenant_id": tenant_id,
                 "source_id": source_id,
                 "title": "Doc",
                 "raw_content": text,
@@ -791,22 +796,136 @@ def test_search_honors_caller_source_ids_without_mapping() -> None:
         ).json()["id"]
         client.post(
             f"/api/v1/knowledge/documents/{document}/ingest",
-            json={"tenant_id": "tenant-1"},
+            json={"tenant_id": tenant_id},
+        )
+        ids.append(source_id)
+    return ids[0], ids[1]
+
+
+def _search(
+    client: TestClient,
+    agent_id: str,
+    source_ids: list[str] | None,
+    tenant_id: str = "tenant-1",
+) -> list[dict[str, object]]:
+    body: dict[str, object] = {
+        "tenant_id": tenant_id,
+        "agent_id": agent_id,
+        "query": "unique marker phrase",
+        "top_k": 5,
+    }
+    if source_ids is not None:
+        body["source_ids"] = source_ids
+    response = client.post("/api/v1/knowledge/search", json=body)
+    assert response.status_code == 200
+    return response.json()["results"]
+
+
+def test_caller_source_ids_cannot_grant_an_unattached_agent_access() -> None:
+    client = build_client()
+    first, second = _two_scoped_sources(client)
+
+    assert _search(client, "unmapped-agent", [first, second]) == []
+
+
+def test_caller_source_ids_only_narrow_the_attached_sources() -> None:
+    resolver = MappingAgentKnowledgeResolver()
+    client = build_client(agent_sources=resolver)
+    first, second = _two_scoped_sources(client)
+    resolver.register_agent(agent_id="agent-1", source_ids=[first])
+
+    default = _search(client, "agent-1", None)
+    assert default and all("Alpha" in r["content"] for r in default)
+    assert _search(client, "agent-1", [second]) == []
+    widened = _search(client, "agent-1", [first, second])
+    assert widened and all("Alpha" in r["content"] for r in widened)
+
+
+def test_other_tenant_cannot_search_source_ids_it_does_not_own() -> None:
+    resolver = MappingAgentKnowledgeResolver()
+    client = build_client(agent_sources=resolver)
+    first, second = _two_scoped_sources(client, tenant_id="tenant-1")
+    # Even an attachment pointing at another tenant's sources yields nothing.
+    resolver.register_agent(agent_id="intruder", source_ids=[first, second])
+
+    assert _search(client, "intruder", None, tenant_id="tenant-2") == []
+    assert _search(client, "intruder", [first, second], tenant_id="tenant-2") == []
+
+
+def _agent_service_client(handler: object) -> httpx.AsyncClient:
+    return httpx.AsyncClient(transport=httpx.MockTransport(handler))  # type: ignore[arg-type]
+
+
+def test_http_resolver_returns_the_agents_attached_sources() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(
+            200,
+            json={"id": "a/b", "tenant_id": "tenant-1", "knowledge_sources": ["s1", "s2"]},
         )
 
-    results = client.post(
+    resolver = HttpAgentKnowledgeResolver(
+        base_url="http://agent-service:8000/", client=_agent_service_client(handler)
+    )
+    sources = run(resolver.resolve_agent_sources(tenant_id="tenant-1", agent_id="a/b"))
+
+    assert sources == ["s1", "s2"]
+    assert seen[0].url.raw_path == b"/api/v1/agents/a%2Fb?tenant_id=tenant-1"
+    run(resolver.close())
+
+
+def test_http_resolver_unknown_agent_has_no_sources() -> None:
+    resolver = HttpAgentKnowledgeResolver(
+        base_url="http://agent-service:8000",
+        client=_agent_service_client(lambda request: httpx.Response(404, json={})),
+    )
+
+    assert run(resolver.resolve_agent_sources(tenant_id="tenant-1", agent_id="x")) == []
+
+
+def test_http_resolver_ignores_a_record_from_another_tenant() -> None:
+    resolver = HttpAgentKnowledgeResolver(
+        base_url="http://agent-service:8000",
+        client=_agent_service_client(
+            lambda request: httpx.Response(
+                200, json={"tenant_id": "tenant-2", "knowledge_sources": ["s1"]}
+            )
+        ),
+    )
+
+    assert run(resolver.resolve_agent_sources(tenant_id="tenant-1", agent_id="x")) == []
+
+
+@pytest.mark.parametrize("failure", ["connect", "timeout", "server_error"])
+def test_search_fails_closed_when_agent_service_is_unavailable(failure: str) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if failure == "connect":
+            raise httpx.ConnectError("refused", request=request)
+        if failure == "timeout":
+            raise httpx.ReadTimeout("slow", request=request)
+        return httpx.Response(500, text="boom")
+
+    resolver = HttpAgentKnowledgeResolver(
+        base_url="http://agent-service:8000", client=_agent_service_client(handler)
+    )
+    client = build_client(agent_sources=resolver)
+    first, _ = _two_scoped_sources(client)
+
+    response = client.post(
         "/api/v1/knowledge/search",
         json={
             "tenant_id": "tenant-1",
-            "agent_id": "unmapped-agent",
+            "agent_id": "agent-1",
             "query": "unique marker phrase",
-            "top_k": 5,
-            "source_ids": [second],
+            "source_ids": [first],
         },
-    ).json()["results"]
+    )
 
-    assert results
-    assert all("Beta" in result["content"] for result in results)
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "knowledge_agent_sources_unavailable"
+    assert "Alpha" not in response.text
 
 
 def test_search_without_sources_returns_nothing() -> None:

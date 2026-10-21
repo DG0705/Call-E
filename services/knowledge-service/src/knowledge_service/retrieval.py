@@ -1,12 +1,18 @@
 """Tenant- and agent-scoped knowledge retrieval and context building."""
 
+import logging
 from typing import Protocol
+from urllib.parse import quote
 
+import httpx
 from pydantic import BaseModel
 
+from call_e_shared.exceptions import PlatformError
 from knowledge_service.embeddings import EmbeddingProvider
 from knowledge_service.models import KnowledgeDocument
 from knowledge_service.storage import VectorRepository
+
+logger = logging.getLogger("knowledge_service.retrieval")
 
 
 class RetrievedChunk(BaseModel):
@@ -61,6 +67,61 @@ class MappingAgentKnowledgeResolver:
         return self._mapping.get(agent_id, [])
 
 
+class AgentSourcesUnavailableError(PlatformError):
+    """The agent's authorized sources could not be confirmed."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            code="knowledge_agent_sources_unavailable",
+            message="Could not confirm which knowledge this AI employee may use. Try again shortly.",
+            status_code=503,
+        )
+
+
+class HttpAgentKnowledgeResolver:
+    """Resolve an agent's attached sources from its record in agent-service.
+
+    Attachments live on the agent record, so this is the authority for which
+    sources an agent may search. Fails closed: an unknown agent has no sources
+    and an unreachable agent-service raises instead of widening access.
+    """
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        timeout_seconds: float = 5.0,
+        client: httpx.AsyncClient | None = None,
+    ) -> None:
+        self._base_url = base_url.rstrip("/")
+        self._client = client or httpx.AsyncClient(timeout=timeout_seconds)
+
+    async def resolve_agent_sources(
+        self, *, tenant_id: str, agent_id: str
+    ) -> list[str]:
+        try:
+            response = await self._client.get(
+                f"{self._base_url}/api/v1/agents/{quote(agent_id, safe='')}",
+                params={"tenant_id": tenant_id},
+            )
+        except httpx.HTTPError as exc:
+            logger.warning("AGENT_SOURCES_UNAVAILABLE cause=%s", type(exc).__name__)
+            raise AgentSourcesUnavailableError() from exc
+        if response.status_code == 404:
+            return []
+        if response.status_code != 200:
+            logger.warning("AGENT_SOURCES_UNAVAILABLE status=%s", response.status_code)
+            raise AgentSourcesUnavailableError()
+        payload = response.json()
+        if payload.get("tenant_id") != tenant_id:
+            return []
+        sources = payload.get("knowledge_sources") or []
+        return [str(source) for source in sources]
+
+    async def close(self) -> None:
+        await self._client.aclose()
+
+
 class KnowledgeRetrieverService:
     """Retrieve chunks only within the tenant and agent knowledge boundary."""
 
@@ -88,19 +149,20 @@ class KnowledgeRetrieverService:
     ) -> list[RetrievedChunk]:
         """Return the top-k chunks for an agent, or nothing outside its boundary.
 
-        Trusted internal callers (the agent runtime, which already resolved
-        the agent's own sources) may pass ``source_ids`` explicitly; otherwise
-        the configured agent-to-source mapping applies.
+        The agent's attached sources are always resolved and are the ceiling:
+        caller-supplied ``source_ids`` can only narrow that set, never add
+        sources the agent is not attached to.
         """
         if top_k < 1:
             raise ValueError("top_k must be at least 1.")
-        resolved = (
-            list(source_ids)
-            if source_ids is not None
-            else await self._sources.resolve_agent_sources(
-                tenant_id=tenant_id, agent_id=agent_id
-            )
+        authorized = await self._sources.resolve_agent_sources(
+            tenant_id=tenant_id, agent_id=agent_id
         )
+        if source_ids is None:
+            resolved = list(authorized)
+        else:
+            allowed = set(authorized)
+            resolved = [source for source in source_ids if source in allowed]
         if not resolved:
             return []
         documents = await self._documents.list_by_tenant_and_sources(

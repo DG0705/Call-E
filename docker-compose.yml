@@ -227,6 +227,9 @@ services:
       # Maximum accepted upload size in bytes. Default 52428800 = 50 MiB
       # (50 * 1024 * 1024); keep consistent with the frontend limit.
       KNOWLEDGE_MAX_FILE_BYTES: ${KNOWLEDGE_MAX_FILE_BYTES:-52428800}
+      # Authority for which sources an agent may search (its attachments).
+      # Search fails closed (503) when agent-service cannot be reached.
+      AGENT_SERVICE_URL: ${AGENT_SERVICE_URL:-http://agent-service:8000}
       # Embeddings drive RAG quality. Unset/mock => deterministic lexical-only
       # mock (a loud warning is logged). Configure openai_compatible for real
       # semantic retrieval.

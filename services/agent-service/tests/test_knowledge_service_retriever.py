@@ -176,3 +176,37 @@ def test_detach_removes_source_from_agent_record() -> None:
 
     assert updated is not None
     assert updated.knowledge_sources == []
+
+
+class TenantScopedLoader:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+
+    async def get_by_tenant_and_id(
+        self, *, tenant_id: str, agent_id: str
+    ) -> FakeAgent | None:
+        self.calls.append((tenant_id, agent_id))
+        if tenant_id == "kaari-planters" and agent_id == "kaari-sales-agent":
+            return FakeAgent(["source-1"])
+        return None
+
+
+def test_retriever_never_queries_knowledge_for_another_tenants_agent() -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, json={"results": []}, request=request)
+
+    loader = TenantScopedLoader()
+    retriever = build_retriever(loader, handler)  # type: ignore[arg-type]
+
+    results = run(
+        retriever.retrieve(
+            tenant_id="other-tenant", agent_id="kaari-sales-agent", query="price"
+        )
+    )
+
+    assert results == []
+    assert loader.calls == [("other-tenant", "kaari-sales-agent")]
+    assert requests == []

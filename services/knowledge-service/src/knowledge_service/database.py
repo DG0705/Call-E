@@ -20,6 +20,7 @@ from knowledge_service.repositories import (
 )
 from knowledge_service.retrieval import (
     AgentKnowledgeResolver,
+    HttpAgentKnowledgeResolver,
     KnowledgeRetrieverService,
     MappingAgentKnowledgeResolver,
 )
@@ -38,6 +39,8 @@ DEFAULT_KNOWLEDGE_DATABASE = "call_e_knowledge"
 MONGODB_URL_ENV_VAR = "MONGODB_URL"
 KNOWLEDGE_DATABASE_ENV_VAR = "KNOWLEDGE_DATABASE_NAME"
 KNOWLEDGE_STORAGE_DIR_ENV_VAR = "KNOWLEDGE_STORAGE_DIR"
+AGENT_SERVICE_URL_ENV_VAR = "AGENT_SERVICE_URL"
+DEFAULT_AGENT_SERVICE_URL = "http://agent-service:8000"
 KNOWLEDGE_MAX_FILE_BYTES_ENV_VAR = "KNOWLEDGE_MAX_FILE_BYTES"
 EMBEDDING_BATCH_SIZE_ENV_VAR = "EMBEDDING_BATCH_SIZE"
 DEFAULT_STORAGE_DIR = "/data/knowledge_uploads"
@@ -298,6 +301,9 @@ class KnowledgeDatabase:
         close_embedder = getattr(self._embedder, "close", None)
         if close_embedder is not None:
             await close_embedder()
+        close_sources = getattr(self._agent_sources, "close", None)
+        if close_sources is not None:
+            await close_sources()
 
 
 def create_in_memory_database(
@@ -329,5 +335,8 @@ def create_knowledge_database(
             ),
         ),
         embedder=embedder,
-        agent_sources=agent_sources,
+        agent_sources=agent_sources
+        or HttpAgentKnowledgeResolver(
+            base_url=os.getenv(AGENT_SERVICE_URL_ENV_VAR, DEFAULT_AGENT_SERVICE_URL)
+        ),
     )
