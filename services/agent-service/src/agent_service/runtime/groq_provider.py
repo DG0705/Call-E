@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Mapping
 import json
+import logging
 from typing import Any, Protocol
 
 from agent_service.runtime.context import ConversationMessage
@@ -12,6 +13,13 @@ from agent_service.runtime.provider import (
     ToolCallFragment,
 )
 from agent_service.runtime.tools import ProviderToolCall, ToolDefinition
+
+logger = logging.getLogger(__name__)
+
+UNOFFERED_TOOL_NOTE = (
+    "Only the tools provided in this request exist. "
+    "Answer directly from the information above without calling any tool."
+)
 
 
 class GroqCompletions(Protocol):
@@ -55,7 +63,15 @@ class GroqProvider:
         }
         if tools:
             request["tools"] = [_to_groq_tool(tool) for tool in tools]
-        completion = await self._client.chat.completions.create(**request)
+        try:
+            completion = await self._client.chat.completions.create(**request)
+        except Exception as exc:
+            if not _is_unoffered_tool_rejection(exc):
+                raise
+            logger.warning("LLM_TOOL_CALL_REJECTED retrying_without_tools=true")
+            completion = await self._client.chat.completions.create(
+                **_without_tool_calls(request)
+            )
         text = completion.choices[0].message.content or ""
         return LLMResponse(
             text=text,
@@ -85,6 +101,10 @@ class GroqProvider:
         completion: incomplete fragments (missing id or name) are dropped, so
         the tool engine never executes a partial call and no call executes
         twice. A malformed arguments payload falls back to ``{}``.
+
+        If Groq rejects a call to a tool that was not offered before any text
+        was streamed, the turn is retried once with tool calls disabled; after
+        text has been streamed the error propagates so speech never repeats.
         """
         return self._stream_generation(
             system_instruction=system_instruction, messages=messages, tools=tools
@@ -104,6 +124,22 @@ class GroqProvider:
         }
         if tools:
             request["tools"] = [_to_groq_tool(tool) for tool in tools]
+        streamed_text = False
+        try:
+            async for event in self._stream_once(request):
+                streamed_text = streamed_text or bool(event.text_delta)
+                yield event
+            return
+        except Exception as exc:
+            if streamed_text or not _is_unoffered_tool_rejection(exc):
+                raise
+            logger.warning("LLM_TOOL_CALL_REJECTED retrying_without_tools=true")
+        async for event in self._stream_once(_without_tool_calls(request)):
+            yield event
+
+    async def _stream_once(
+        self, request: dict[str, Any]
+    ) -> AsyncIterator[LLMStreamEvent]:
         stream = await self._client.chat.completions.create(**request)
         text_parts: list[str] = []
         fragments: dict[int, dict[str, Any]] = {}
@@ -170,6 +206,30 @@ class GroqProvider:
                 tool_calls=tool_calls,
             ),
         )
+
+
+def _is_unoffered_tool_rejection(exc: Exception) -> bool:
+    """Detect Groq's server-side rejection of a call to an un-offered tool."""
+    body = getattr(exc, "body", None)
+    if isinstance(body, Mapping):
+        error = body.get("error")
+        code = error.get("code") if isinstance(error, Mapping) else body.get("code")
+        if code == "tool_use_failed":
+            return True
+    return "tool call validation failed" in str(exc).lower()
+
+
+def _without_tool_calls(request: dict[str, Any]) -> dict[str, Any]:
+    retry = dict(request)
+    messages = list(retry["messages"])
+    messages[0] = {
+        "role": "system",
+        "content": f"{messages[0]['content']}\n\n{UNOFFERED_TOOL_NOTE}",
+    }
+    retry["messages"] = messages
+    if "tools" in retry:
+        retry["tool_choice"] = "none"
+    return retry
 
 
 def _normalize_usage(usage: Any) -> dict[str, int]:
