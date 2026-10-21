@@ -1248,7 +1248,7 @@ def test_real_embedding_provider_batches_and_preserves_order() -> None:
             json={
                 "data": [
                     {"index": 1, "embedding": [1.0, 1.0]},
-                    {"index": 0, "embedding": [0.0, 0.0]},
+                    {"index": 0, "embedding": [0.5, 0.5]},
                     {"index": 2, "embedding": [2.0, 2.0]},
                 ]
             },
@@ -1262,7 +1262,7 @@ def test_real_embedding_provider_batches_and_preserves_order() -> None:
         "model": "text-embedding-3-small",
     }
     assert [result.vector for result in results] == [  # type: ignore[attr-defined]
-        [0.0, 0.0],
+        [0.5, 0.5],
         [1.0, 1.0],
         [2.0, 2.0],
     ]
@@ -1451,3 +1451,145 @@ def test_failed_embedding_preserves_existing_chunks() -> None:
     assert documents.last is not None
     assert documents.last.status == DOCUMENT_STATUS_FAILED
     assert documents.last.error
+
+
+class _SwitchableEmbeddingServer:
+    """OpenAI-compatible embeddings endpoint whose behaviour tests can flip."""
+
+    def __init__(self) -> None:
+        self.mode = "ok"
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        import json as json_module
+
+        inputs = json_module.loads(request.content)["input"]
+        texts = inputs if isinstance(inputs, list) else [inputs]
+        if self.mode == "connect":
+            raise httpx.ConnectError("refused", request=request)
+        if self.mode == "timeout":
+            raise httpx.ReadTimeout("slow", request=request)
+        if self.mode == "http_500":
+            return httpx.Response(500, text="model crashed", request=request)
+        if self.mode == "not_json":
+            return httpx.Response(200, text="<html>proxy</html>", request=request)
+        if self.mode == "malformed":
+            return httpx.Response(200, json={"data": [{"vector": [1]}]}, request=request)
+        vector = {
+            "ok": [1.0, 0.5, 0.25, 0.125],
+            "wrong_dimensions": [1.0, 0.5, 0.25],
+            "nan": [1.0, float("nan"), 0.25, 0.125],
+            "zero": [0.0, 0.0, 0.0, 0.0],
+        }[self.mode]
+        body = {
+            "data": [
+                {"index": index, "embedding": vector} for index in range(len(texts))
+            ]
+        }
+        content = json_module.dumps(body)
+        return httpx.Response(
+            200, content=content, headers={"content-type": "application/json"}, request=request
+        )
+
+
+def _resilience_client() -> tuple[TestClient, _SwitchableEmbeddingServer, str, str]:
+    from knowledge_service.embeddings import OpenAICompatibleEmbeddingProvider
+
+    server = _SwitchableEmbeddingServer()
+    embedder = OpenAICompatibleEmbeddingProvider(
+        api_key="super-secret-key",
+        base_url="http://ollama:11434/v1",
+        model="nomic-embed-text",
+        expected_dimensions=4,
+        client=httpx.AsyncClient(transport=httpx.MockTransport(server)),
+    )
+    resolver = MappingAgentKnowledgeResolver()
+    client = build_client(embedder=embedder, agent_sources=resolver)
+    source = client.post(
+        "/api/v1/knowledge/sources", json={"tenant_id": "tenant-1", "name": "kb"}
+    ).json()["id"]
+    resolver.register_agent(agent_id="agent-1", source_ids=[source])
+    healthy = client.post(
+        "/api/v1/knowledge/documents",
+        json={
+            "tenant_id": "tenant-1",
+            "source_id": source,
+            "title": "Healthy",
+            "raw_content": "Healthy indexed knowledge about planters.",
+        },
+    ).json()["id"]
+    response = client.post(
+        f"/api/v1/knowledge/documents/{healthy}/ingest", json={"tenant_id": "tenant-1"}
+    )
+    assert response.status_code == 200
+    return client, server, source, healthy
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [
+        ("connect", "Embedding provider is unreachable."),
+        ("timeout", "Embedding provider timed out."),
+        ("http_500", "Embedding provider returned HTTP 500."),
+        ("not_json", "Embedding response was not valid JSON."),
+        ("malformed", "Embedding response was malformed."),
+        ("wrong_dimensions", "Embedding model returned 3 dimensions; EMBEDDING_DIMENSIONS expects 4."),
+        ("nan", "Embedding response contained non-finite values."),
+        ("zero", "Embedding response contained an all-zero vector."),
+    ],
+)
+def test_embedding_failures_fail_clearly_and_store_nothing(mode: str, expected: str) -> None:
+    client, server, source, healthy = _resilience_client()
+    broken = client.post(
+        "/api/v1/knowledge/documents",
+        json={
+            "tenant_id": "tenant-1",
+            "source_id": source,
+            "title": "Broken",
+            "raw_content": "Fresh knowledge that must not be indexed badly.",
+        },
+    ).json()["id"]
+
+    server.mode = mode
+    response = client.post(
+        f"/api/v1/knowledge/documents/{broken}/ingest", json={"tenant_id": "tenant-1"}
+    )
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "knowledge_embeddings_unavailable"
+    assert response.json()["error"]["message"] == expected
+    assert "super-secret-key" not in response.text
+    document = client.get(
+        f"/api/v1/knowledge/documents/{broken}", params={"tenant_id": "tenant-1"}
+    ).json()
+    assert document["status"] == "failed"
+    assert document["error"] == expected
+
+    search_body = {
+        "tenant_id": "tenant-1",
+        "agent_id": "agent-1",
+        "query": "knowledge",
+        "top_k": 10,
+    }
+    down = client.post("/api/v1/knowledge/search", json=search_body)
+    assert down.status_code == 503
+    assert down.json()["error"]["code"] == "knowledge_embeddings_unavailable"
+
+    server.mode = "ok"
+    results = client.post("/api/v1/knowledge/search", json=search_body).json()["results"]
+    assert {result["document_id"] for result in results} == {healthy}
+
+
+def test_embedding_dimensions_env_is_validated(monkeypatch: pytest.MonkeyPatch) -> None:
+    from knowledge_service.embeddings import create_embedding_provider
+
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "openai_compatible")
+    monkeypatch.setenv("EMBEDDING_API_KEY", "k")
+    monkeypatch.setenv("EMBEDDING_MODEL", "nomic-embed-text")
+    monkeypatch.setenv("EMBEDDING_DIMENSIONS", "seven-sixty-eight")
+    with pytest.raises(ValueError, match="EMBEDDING_DIMENSIONS"):
+        create_embedding_provider()
+    monkeypatch.setenv("EMBEDDING_DIMENSIONS", "0")
+    with pytest.raises(ValueError, match="EMBEDDING_DIMENSIONS"):
+        create_embedding_provider()
+    monkeypatch.setenv("EMBEDDING_DIMENSIONS", "768")
+    assert create_embedding_provider()._expected_dimensions == 768  # type: ignore[attr-defined]

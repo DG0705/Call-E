@@ -239,6 +239,10 @@ services:
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_TIMEOUT_SECONDS: ${EMBEDDING_TIMEOUT_SECONDS:-30}
       EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-64}
+      # Optional safety net: reject vectors whose dimension does not match the
+      # configured model (e.g. 768 for nomic-embed-text). Unset => accept any
+      # consistent dimension; set => fail ingestion with a clear 503.
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-}
     build:
       context: .
       dockerfile: services/knowledge-service/Dockerfile
