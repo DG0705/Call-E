@@ -1093,3 +1093,100 @@ def test_interrupt_audio_ignores_stale_speech_outside_playout() -> None:
         run(service.interrupt_audio(tenant_id="tenant-1", call_id="missing"))
         is False
     )
+
+
+def _make_call() -> object:
+    from datetime import UTC, datetime
+
+    from voice_service.telephony.models import TelephonyCall
+
+    now = datetime.now(UTC)
+    return TelephonyCall(
+        call_id="call-1",
+        tenant_id="tenant-1",
+        agent_id="agent-1",
+        conversation_id="conv-1",
+        caller_number="+15550001",
+        destination_number="1000",
+        direction="inbound",
+        metadata={},
+        created_at=now,
+        updated_at=now,
+    )
+
+
+def _ok_result(session_id: str) -> object:
+    from voice_service.session import VoiceTurnResult
+
+    return VoiceTurnResult(
+        session_id=session_id,
+        tenant_id="tenant-1",
+        agent_id="agent-1",
+        conversation_id="conv-1",
+        transcript="hi",
+        response_text="ok",
+        audio=AudioChunk(data=b"", format="pcm"),
+        stt_provider="mock",
+        runtime_provider="mock",
+        runtime_model="m",
+        tts_provider="mock",
+        content_type="audio/pcm",
+    )
+
+
+def test_run_voice_turn_progress_watchdog_allows_long_playout() -> None:
+    """A healthy turn whose real-time playout outlasts turn_timeout survives.
+
+    The deadline is rescheduled on every streamed frame, so ~1s of continuous
+    20ms-cadence playout under a 0.2s turn_timeout completes instead of being
+    falsely failed as voice_turn_timeout.
+    """
+    from voice_service.config import TurnSettings
+
+    service, _ = build_service()
+    service._turn_settings = TurnSettings(  # type: ignore[attr-defined]
+        turn_timeout=0.2, stt_timeout=5.0, runtime_timeout=5.0, tts_timeout=5.0
+    )
+
+    async def invoke(session_id: str, request_id: str | None, stream_frame: object) -> object:
+        for _ in range(20):
+            await stream_frame(AudioChunk(data=b"\x00\x01", format="pcm"))  # type: ignore[operator]
+            await asyncio.sleep(0.05)
+        return _ok_result(session_id)
+
+    result = run(
+        service._run_voice_turn(  # type: ignore[attr-defined]
+            call=_make_call(),
+            session_id="sess-1",
+            request_id="req-1",
+            input_format="pcm",
+            invoke=invoke,
+        )
+    )
+    assert result.response_text == "ok"  # type: ignore[attr-defined]
+
+
+def test_run_voice_turn_watchdog_fires_on_stalled_turn() -> None:
+    """A turn that never makes progress still fails fast at turn_timeout."""
+    from voice_service.config import TurnSettings
+
+    service, _ = build_service()
+    service._turn_settings = TurnSettings(  # type: ignore[attr-defined]
+        turn_timeout=0.2, stt_timeout=5.0, runtime_timeout=5.0, tts_timeout=5.0
+    )
+
+    async def invoke(session_id: str, request_id: str | None, stream_frame: object) -> object:
+        await asyncio.sleep(5.0)
+        raise AssertionError("unreachable: watchdog must cancel first")
+
+    with pytest.raises(PlatformError) as exc:
+        run(
+            service._run_voice_turn(  # type: ignore[attr-defined]
+                call=_make_call(),
+                session_id="sess-1",
+                request_id="req-1",
+                input_format="pcm",
+                invoke=invoke,
+            )
+        )
+    assert exc.value.code == "voice_turn_timeout"

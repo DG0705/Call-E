@@ -1,0 +1,133 @@
+{"timestamp": "2026-11-01T03:02:44.616339+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "8e4a6dd4-2d55-46bd-a308-af0bfbef601a"}
+INFO:     127.0.0.1:41082 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:03:15.809736+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "a9c4b28b-80e9-4aa9-a61d-1d2946853b63"}
+INFO:     127.0.0.1:33636 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:03:47.447229+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "d6a27355-9d2d-4a21-9fb6-a8f02daa40e4"}
+INFO:     127.0.0.1:49078 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:04:19.677414+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "3e4d0e2e-0046-4be6-bd44-6ff9de8aeaa5"}
+INFO:     127.0.0.1:45346 - "GET /ready HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57988 - "GET /ready HTTP/1.1" 503 Service Unavailable
+{"timestamp": "2026-11-01T03:06:04.860921+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "464aa020-f693-45a3-9f69-8970a8bd7783"}
+INFO:     127.0.0.1:57876 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:06:38.586335+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "f9e0d3e1-d825-4af2-9f85-8c920eec7f0e"}
+INFO:     127.0.0.1:45552 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:07:15.000328+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "e0804931-3d86-45f8-9f5e-46e18403ca7f"}
+INFO:     127.0.0.1:57524 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:07:51.177633+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "02d21fb2-0c04-45dd-a919-795edc4fc952"}
+INFO:     127.0.0.1:45616 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:08:23.365661+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "8a3221fc-57f6-4fed-b55a-afc84b82d6d3"}
+INFO:     127.0.0.1:59446 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:08:55.037548+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "3e46af0e-f446-4d59-834e-56c57dd7aa6e"}
+INFO:     127.0.0.1:51834 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:09:43.719035+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "22c11666-af6f-443e-8a9d-87392c2de704"}
+INFO:     127.0.0.1:50640 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:10:17.500104+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "6542b08c-3cd9-4b09-953a-c01423f1b808"}
+INFO:     127.0.0.1:54364 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:10:49.186563+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "e87d05d2-9764-46c7-bbe4-9f9a606df7f2"}
+INFO:     127.0.0.1:33540 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:11:26.455015+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "b1384dd3-cd29-40cc-9aa0-086d36651ba0"}
+INFO:     127.0.0.1:37532 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:11:59.965760+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "3951d24c-87ff-4536-811b-bd0d2adf3acc"}
+INFO:     127.0.0.1:42696 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:12:33.801180+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "7189073a-8600-4e36-80ac-a5013da74cfe"}
+INFO:     127.0.0.1:49632 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:13:06.482491+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "1e6d1780-1178-4ecc-86a4-aa09493ea21d"}
+INFO:     127.0.0.1:59536 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:13:38.651625+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "4ded17b6-d100-49e4-8612-8453a591679f"}
+INFO:     127.0.0.1:45116 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:14:10.782274+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "40b94b2f-60e9-45d9-9f15-f77a42204859"}
+INFO:     127.0.0.1:36644 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:14:41.367382+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "d4cd340c-f963-478e-af7e-70b2f7a454be"}
+INFO:     127.0.0.1:50814 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:15:15.123012+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "a0072ecf-cc6f-4bcb-8d8f-937a4b8eb7a3"}
+INFO:     127.0.0.1:47686 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:15:55.814389+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "b4991530-59ae-42e4-9cc5-43410020c0f6"}
+INFO:     127.0.0.1:38272 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:16:26.736985+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "f2407fcf-c54f-4a2a-a9d3-a1d439ea7697"}
+INFO:     127.0.0.1:33462 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:16:57.682241+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "ebf3f010-5aa3-47b3-a939-6203de7ea5b5"}
+INFO:     127.0.0.1:34042 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:17:28.219583+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "6d75baa6-a8b9-443c-83ac-4c9aa9f1cb33"}
+INFO:     127.0.0.1:34558 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:17:58.834444+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "fb6f5332-ded6-44fb-bbf0-9771e4b797b0"}
+INFO:     127.0.0.1:47214 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:18:30.804411+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "811681b6-6969-4330-aace-9eb012168898"}
+INFO:     127.0.0.1:49176 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:19:02.738043+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "f07df7f1-9a89-44b2-b34f-e4b6acde1c90"}
+INFO:     127.0.0.1:53968 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:19:34.188427+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "add73484-c6f1-4aa1-b3ce-ce5cd0e500c2"}
+INFO:     127.0.0.1:49504 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:20:05.851218+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "78ad4ea1-fe4a-45b3-a105-cf8aa09008d8"}
+INFO:     127.0.0.1:35062 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:20:39.091946+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "7e103de2-0074-4842-b663-0d7e2c0ca879"}
+INFO:     127.0.0.1:51294 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:21:10.525924+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "2624b509-03b5-4184-b55d-c319413486e4"}
+INFO:     127.0.0.1:34776 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:21:41.133075+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "5ded84f4-c19f-4843-bf27-1b3d3a5933f9"}
+INFO:     127.0.0.1:41030 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:22:12.532639+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "1f0f2279-9ac8-4e72-9893-ca9de832682d"}
+INFO:     127.0.0.1:53014 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:22:44.514830+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "c38c91e1-7784-4172-9380-3ab439efa29b"}
+INFO:     127.0.0.1:52914 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:23:15.195250+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "38351edb-f25b-49d4-966a-0604ea24ad0c"}
+INFO:     127.0.0.1:48656 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:23:45.965223+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "1e6dbd1d-2249-4f7c-bc7b-8c7b7d21a514"}
+INFO:     127.0.0.1:56036 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:24:17.987510+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "fb90db1b-1bbe-471f-8ec8-b7d25589f044"}
+INFO:     127.0.0.1:48970 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:24:48.619780+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "dc79e693-5266-46fd-ac6a-d89a1bc97fc1"}
+INFO:     127.0.0.1:48946 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:25:42.945857+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "6334dec4-241c-43f7-b81b-1fc3bcfad6dc"}
+INFO:     127.0.0.1:53538 - "GET /ready HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50404 - "GET /ready HTTP/1.1" 503 Service Unavailable
+{"timestamp": "2026-11-01T03:27:34.272756+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "ef078b56-14a7-4685-bc2a-5b5b31a60715"}
+INFO:     127.0.0.1:40906 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:28:10.454400+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "e71487f4-1a44-4c85-a3b8-78dd6d3263f5"}
+INFO:     127.0.0.1:35744 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:28:45.124862+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "78d2f481-7344-47f1-962b-e41abd298078"}
+INFO:     127.0.0.1:46618 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:29:17.422935+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "b67d1ed8-d4b7-48a5-8464-0876b8190952"}
+INFO:     127.0.0.1:39148 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:29:50.688637+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "fff5d3a8-e903-4cfc-9967-8031581a550b"}
+INFO:     127.0.0.1:57738 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:30:24.190642+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "ad381e87-8250-4fdb-8dea-371df49ce258"}
+INFO:     127.0.0.1:42858 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:31:12.400523+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "10278d4d-1bb4-4522-af8d-e7a13b96abef"}
+INFO:     127.0.0.1:42084 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:31:47.146389+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "5127d32c-489a-4b15-a2ea-14c1c24705a2"}
+INFO:     127.0.0.1:34970 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:32:20.468195+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "6c24e663-70f8-481b-adf5-052c7c42b4b3"}
+INFO:     127.0.0.1:41544 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:32:55.300062+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "dbec09ed-8aea-4a14-bc90-28a634aaea7a"}
+INFO:     127.0.0.1:58282 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:33:42.563876+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "e8f546a3-a8db-4398-8c4f-f664fab827ed"}
+INFO:     127.0.0.1:38464 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:34:24.139615+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "d768511c-098c-4f6b-8333-8049a819d9c2"}
+INFO:     127.0.0.1:42568 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:34:55.429789+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "1ff592a4-4cb4-4b34-a314-3a3d80ec9fc4"}
+INFO:     127.0.0.1:37230 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:35:26.054877+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "d8b43c7f-340c-4a10-b970-5ba3532e0a22"}
+INFO:     127.0.0.1:52762 - "GET /ready HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57484 - "GET /ready HTTP/1.1" 503 Service Unavailable
+{"timestamp": "2026-11-01T03:36:56.289401+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "284b1081-36c8-48c5-bdd6-6e2f770a24d1"}
+INFO:     127.0.0.1:43440 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:37:27.518257+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "b0cc9b6b-8661-4529-afbc-8e6fb9434c56"}
+INFO:     127.0.0.1:36538 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:37:58.496396+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "3f69c5d0-4357-46a4-a8a3-0168964ed105"}
+INFO:     127.0.0.1:35024 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:37:58.546702+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "f50441fc-8646-4b50-b1b0-7a263411266d"}
+INFO:     127.0.0.1:35016 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:38:30.425766+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "2520292a-685c-4f4a-8ddd-70e35143614e"}
+INFO:     127.0.0.1:52392 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:39:17.893025+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "1564d1c9-6271-49b2-ae24-08fd4955bab2"}
+INFO:     127.0.0.1:37314 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:40:05.784485+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "2d26195c-d76a-4e34-a6eb-7cac1a2c3a36"}
+INFO:     127.0.0.1:45754 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:40:39.873638+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "436151dd-9d88-4515-90bc-9081c6edd2e8"}
+INFO:     127.0.0.1:45622 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:41:11.576129+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "e3d5463f-0850-429f-a3e5-00dcb0a48624"}
+INFO:     127.0.0.1:60218 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:41:47.570443+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "56c59bf6-4de9-448d-9d48-b5a16cb90e05"}
+INFO:     127.0.0.1:55450 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:42:23.068391+00:00", "level": "INFO", "logger": "httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 OK\"", "request_id": "fa14e7d3-e395-41c9-b767-8ee2837b3b1c"}
+INFO:     127.0.0.1:50402 - "GET /ready HTTP/1.1" 200 OK

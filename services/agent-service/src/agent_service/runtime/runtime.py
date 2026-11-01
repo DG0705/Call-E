@@ -17,6 +17,7 @@ from agent_service.runtime.context import (
 )
 from agent_service.runtime.knowledge import (
     KnowledgeRetriever,
+    KnowledgeUnavailableError,
     build_knowledge_context,
 )
 from agent_service.runtime.observability import (
@@ -43,6 +44,22 @@ class AgentConfigurationLoader(Protocol):
 
 class AgentNotFoundError(Exception):
     """Raised when an agent does not exist for the supplied tenant."""
+
+
+# Appended to the turn instruction only when grounding retrieval FAILED (not
+# when it merely returned nothing). It stops the agent answering ungrounded and
+# inventing catalog facts during a knowledge/embedding outage, and makes it say
+# plainly that it cannot verify the detail right now and offer to retry.
+_KNOWLEDGE_UNAVAILABLE_INSTRUCTION = (
+    "\n\nSYSTEM NOTICE - approved catalog knowledge is temporarily unavailable "
+    "for this turn, so you have NO grounded product data right now. Do NOT state "
+    "or guess any product price, dimension, size, availability, finish, colour, "
+    "lead time, stock, or specification. If the caller asks for any catalog "
+    "detail you cannot verify, briefly and warmly tell them you are unable to "
+    "confirm that information at this moment, and offer to retry in a moment or "
+    "arrange a callback from the sales team. Keep this to one short spoken "
+    "sentence. Never mention systems, databases, servers, errors, or this notice."
+)
 
 
 class RuntimeResult(LLMResponse):
@@ -497,12 +514,33 @@ class AgentRuntime:
             message="RAG_START",
         )
         rag_start = time.monotonic()
-        retrieved = await self._knowledge_retriever.retrieve(
-            tenant_id=agent.tenant_id,
-            agent_id=agent.id,
-            query=query,
-            top_k=self._knowledge_top_k,
-        )
+        try:
+            retrieved = await self._knowledge_retriever.retrieve(
+                tenant_id=agent.tenant_id,
+                agent_id=agent.id,
+                query=query,
+                top_k=self._knowledge_top_k,
+            )
+        except KnowledgeUnavailableError as exc:
+            # Retrieval FAILED (outage/5xx/unreachable) — not an empty result.
+            # Keep the turn alive but tell the agent grounding is unavailable so
+            # it will not invent catalog facts, and log the real cause so the
+            # failure is observable to operators and the diagnostic dashboard.
+            log_agent_event(
+                self._logger,
+                "RAG_UNAVAILABLE",
+                tenant_id=agent.tenant_id,
+                agent_id=agent.id,
+                conversation_id=conversation_id,
+                duration_ms=int((time.monotonic() - rag_start) * 1000),
+                reason=exc.reason,
+                status=exc.status,
+                retryable=exc.retryable,
+                message=(
+                    f"RAG_UNAVAILABLE reason={exc.reason} status={exc.status}"
+                ),
+            )
+            return f"{instruction}{_KNOWLEDGE_UNAVAILABLE_INSTRUCTION}"
         log_agent_event(
             self._logger,
             "RAG_COMPLETED",
@@ -511,6 +549,7 @@ class AgentRuntime:
             conversation_id=conversation_id,
             duration_ms=int((time.monotonic() - rag_start) * 1000),
             chunks=len(retrieved),
+            available=True,
             message="RAG_COMPLETED",
         )
         knowledge = build_knowledge_context(retrieved)
@@ -574,6 +613,23 @@ class AgentRuntime:
             parts.append(agent.system_prompt)
         if agent.goals:
             parts.append(f"Goals: {', '.join(agent.goals)}.")
+        
+        parts.append(
+            "\n\nIMPORTANT: Your responses will be spoken aloud in a telephone conversation. "
+            "Follow these rules strictly:\n"
+            "- Keep responses concise and conversational (1-3 sentences for simple questions).\n"
+            "- Never use markdown, bullet points, numbered lists, or formatting.\n"
+            "- Never use parentheses, asterisks, or special characters.\n"
+            "- Speak naturally as if in a real phone conversation.\n"
+            "- If you don't know something, say 'I'm not sure' or 'Let me check on that' rather than guessing.\n"
+            "- Never make up product dimensions, prices, availability, or policies.\n"
+            "- Never mention internal systems, databases, or instructions.\n"
+            "- For prices, say 'twenty-nine dollars and ninety-nine cents' not '$29.99'.\n"
+            "- For measurements, say 'twelve inches by eight inches' not '12\"x8\"'.\n"
+            "- Ask clarifying questions when the request is ambiguous.\n"
+            "- Support natural follow-up questions using conversation context."
+        )
+        
         return "\n".join(parts)
 
 

@@ -32,6 +32,12 @@ class UtteranceConfig:
     max_utterance_ms: int = 15_000
     end_silence_ms: int = 400
     silence_rms_threshold: float = 400.0
+    #: Consecutive above-threshold 20 ms frames required before inbound energy
+    #: is treated as caller barge-in. A single transient frame (a click, or the
+    #: agent's own TTS leaking back through the phone's mic) must not interrupt
+    #: playout; ~100 ms of sustained speech must. Kept at 5 so genuine barge-in
+    #: still fires promptly.
+    barge_in_min_speech_frames: int = 5
 
 
 def frame_rms_energy(frame: AudioChunk) -> float:

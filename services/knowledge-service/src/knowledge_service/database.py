@@ -5,6 +5,7 @@ from typing import Any
 
 from pymongo import AsyncMongoClient
 
+from call_e_shared.auth import ApiKeyRepository
 from knowledge_service.embeddings import EmbeddingProvider, create_embedding_provider
 from knowledge_service.files import FileStorage, LocalFileStorage
 from knowledge_service.models import (
@@ -38,6 +39,11 @@ from knowledge_service.storage import CollectionVectorRepository
 DEFAULT_KNOWLEDGE_DATABASE = "call_e_knowledge"
 MONGODB_URL_ENV_VAR = "MONGODB_URL"
 KNOWLEDGE_DATABASE_ENV_VAR = "KNOWLEDGE_DATABASE_NAME"
+#: Tenant API keys are issued by auth-service and live in the core database,
+#: not in the knowledge slice. Verifying against any other database would
+#: reject every legitimate key.
+DEFAULT_CORE_DATABASE = "call_e_core"
+CORE_DATABASE_ENV_VAR = "CORE_DATABASE_NAME"
 KNOWLEDGE_STORAGE_DIR_ENV_VAR = "KNOWLEDGE_STORAGE_DIR"
 AGENT_SERVICE_URL_ENV_VAR = "AGENT_SERVICE_URL"
 DEFAULT_AGENT_SERVICE_URL = "http://agent-service:8000"
@@ -181,9 +187,18 @@ class InMemoryKnowledgeCollections:
 class MongoKnowledgeCollections:
     """MongoDB-backed collection surface for knowledge domain data."""
 
-    def __init__(self, *, mongodb_url: str, database_name: str) -> None:
+    def __init__(
+        self,
+        *,
+        mongodb_url: str,
+        database_name: str,
+        auth_database_name: str = DEFAULT_CORE_DATABASE,
+    ) -> None:
         self._client = AsyncMongoClient(mongodb_url, serverSelectionTimeoutMS=1_000)
         self._database = self._client[database_name]
+        self.api_key_repository = ApiKeyRepository(
+            self._client[auth_database_name]
+        )
 
     def __getitem__(self, name: str) -> MongoKnowledgeCollection:
         return MongoKnowledgeCollection(self._database[name])
@@ -203,10 +218,14 @@ class KnowledgeDatabase:
         agent_sources: AgentKnowledgeResolver | None = None,
         file_storage: FileStorage | None = None,
         max_file_bytes: int | None = None,
+        auth_store: Any | None = None,
     ) -> None:
         self._collections = collections
         self._embedder = embedder or create_embedding_provider()
         self._agent_sources = agent_sources or MappingAgentKnowledgeResolver()
+        self.api_key_repository = auth_store or getattr(
+            collections, "api_key_repository", None
+        )
 
         source_repository = KnowledgeSourceRepository(collections)
         document_repository = KnowledgeDocumentRepository(collections)
@@ -327,16 +346,19 @@ def create_knowledge_database(
     agent_sources: AgentKnowledgeResolver | None = None,
 ) -> KnowledgeDatabase:
     """Build the production knowledge stack from the service configuration."""
-    return KnowledgeDatabase(
-        collections=MongoKnowledgeCollections(
-            mongodb_url=os.getenv(MONGODB_URL_ENV_VAR, "mongodb://localhost:27017"),
-            database_name=os.getenv(
-                KNOWLEDGE_DATABASE_ENV_VAR, DEFAULT_KNOWLEDGE_DATABASE
-            ),
+    collections = MongoKnowledgeCollections(
+        mongodb_url=os.getenv(MONGODB_URL_ENV_VAR, "mongodb://localhost:27017"),
+        database_name=os.getenv(
+            KNOWLEDGE_DATABASE_ENV_VAR, DEFAULT_KNOWLEDGE_DATABASE
         ),
+        auth_database_name=os.getenv(CORE_DATABASE_ENV_VAR, DEFAULT_CORE_DATABASE),
+    )
+    return KnowledgeDatabase(
+        collections=collections,
         embedder=embedder,
         agent_sources=agent_sources
         or HttpAgentKnowledgeResolver(
             base_url=os.getenv(AGENT_SERVICE_URL_ENV_VAR, DEFAULT_AGENT_SERVICE_URL)
         ),
+        auth_store=collections.api_key_repository,
     )

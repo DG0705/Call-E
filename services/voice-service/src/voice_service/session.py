@@ -26,6 +26,7 @@ from voice_service.models import AudioFormat, VoiceSession
 from voice_service.observability import VOICE_EVENT_LOGGER, log_voice_event
 from voice_service.session_store import VoiceSessionStore
 from voice_service.stt import STTProvider
+from voice_service.text_normalization import normalize_for_speech
 from voice_service.tts import TTSProvider
 
 _AGENT_UNAVAILABLE_MESSAGE = "Agent configuration is unavailable."
@@ -49,6 +50,13 @@ _TURN_TIMEOUT_MESSAGE = (
     "I'm sorry, give me just a moment."
 )
 _TURN_TIMEOUT_CODE = "voice_turn_timeout"
+
+# Short hold phrase played once when the first LLM token is slow (e.g. during
+# provider rate-limit backoff). It is generic and fabricates nothing.
+_FILLER_MESSAGE = "One moment please."
+
+# Sentinel distinguishing "stream exhausted" from a real chunk object.
+_STREAM_END = object()
 
 
 class VoiceTurnResult(BaseModel):
@@ -241,9 +249,10 @@ class VoiceSessionManager:
             )
             return cached
         try:
+            normalized_text = normalize_for_speech(text)
             synthesis = await asyncio.wait_for(
                 self._tts_provider.synthesize(
-                    text=text,
+                    text=normalized_text,
                     voice_id=session.voice_id,
                     language=session.language,
                     output_format=session.output_audio_format,
@@ -740,9 +749,10 @@ class VoiceSessionManager:
                 audio_packets_streamed=frames_sent,
             )
         try:
+            normalized_text = normalize_for_speech(runtime_result.text)
             synthesis = await asyncio.wait_for(
                 self._tts_provider.synthesize(
-                    text=runtime_result.text,
+                    text=normalized_text,
                     voice_id=session.voice_id,
                     language=session.language,
                     output_format=session.output_audio_format,
@@ -942,8 +952,65 @@ class VoiceSessionManager:
             conversation_id=session.conversation_id,
             message=transcription.text,
         )
+
+        async def _next_chunk() -> Any:
+            try:
+                return await stream.__anext__()
+            except StopAsyncIteration:
+                return _STREAM_END
+
+        filler_delay = self._turn_settings.filler_delay
+        filler_spoken = False
+
+        async def _speak_filler() -> None:
+            # Single-shot hold phrase, played only before any real audio, so it
+            # never talks over the customer or the answer. Deliberately kept out
+            # of the response counters/instrumentation so latency metrics still
+            # measure real speech. A filler failure must never fail the turn.
+            try:
+                await self._stream_tts_to_sink(
+                    session=session,
+                    text=_FILLER_MESSAGE,
+                    audio_sink=audio_sink,
+                    request_id=request_id,
+                    tts_start=time.monotonic(),
+                )
+                log_voice_event(
+                    self._logger,
+                    "turn_filler_spoken",
+                    tenant_id=tenant_id,
+                    agent_id=session.agent_id,
+                    session_id=session.session_id,
+                    conversation_id=session.conversation_id,
+                    request_id=request_id,
+                )
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                pass
+
+        pending: asyncio.Task[Any] | None = None
         try:
-            async for chunk in stream:
+            first_chunk = True
+            while True:
+                if first_chunk and filler_delay > 0:
+                    # Race the first token against the filler delay WITHOUT
+                    # cancelling the pending __anext__ (cancelling an async
+                    # generator mid-await would corrupt it); on timeout we play
+                    # one hold phrase, then keep awaiting the same chunk.
+                    pending = asyncio.ensure_future(_next_chunk())
+                    done, _pending = await asyncio.wait(
+                        {pending}, timeout=filler_delay
+                    )
+                    if not done and not filler_spoken:
+                        await _speak_filler()
+                        filler_spoken = True
+                    chunk = await pending
+                else:
+                    chunk = await _next_chunk()
+                first_chunk = False
+                if chunk is _STREAM_END:
+                    break
                 # Support both voice-service RuntimeTextChunk (text_delta, done, result)
                 # and agent-service RuntimeStreamEvent (type, delta, result)
                 text_delta = getattr(chunk, "text_delta", None)
@@ -1032,6 +1099,20 @@ class VoiceSessionManager:
                 error_code=_RUNTIME_ERROR_CODE,
             )
         finally:
+            # Cancel and drain the filler-delay race task first. asyncio.wait()
+            # does NOT cancel the tasks it was given, so on timeout or an outer
+            # cancellation this _next_chunk() task is otherwise orphaned and its
+            # later exception is never retrieved ("Task exception was never
+            # retrieved"). Draining before aclose() also avoids closing the
+            # generator while an __anext__ is still in flight. Cleanup errors are
+            # suppressed so they never mask the turn's real exception.
+            if pending is not None:
+                if not pending.done():
+                    pending.cancel()
+                try:
+                    await pending
+                except (asyncio.CancelledError, Exception):
+                    pass
             aclose = getattr(stream, "aclose", None)
             if aclose is not None:
                 try:
@@ -1223,6 +1304,7 @@ class VoiceSessionManager:
             "error": None,
         }
         buffer = PcmFrameAccumulator()
+        normalized_text = normalize_for_speech(text)
         log_voice_event(
             self._logger,
             "tts_stream_started",
@@ -1231,10 +1313,10 @@ class VoiceSessionManager:
             session_id=session.session_id,
             conversation_id=session.conversation_id,
             request_id=request_id,
-            text_chars=len(text),
+            text_chars=len(normalized_text),
         )
         stream = self._tts_provider.synthesize_stream(
-            text=text, voice_id=session.voice_id, language=session.language
+            text=normalized_text, voice_id=session.voice_id, language=session.language
         )
         try:
             async for fragment in stream:
@@ -1341,9 +1423,10 @@ class VoiceSessionManager:
             text_chars=len(text),
         )
         try:
+            normalized_text = normalize_for_speech(text)
             synthesis = await asyncio.wait_for(
                 self._tts_provider.synthesize(
-                    text=text,
+                    text=normalized_text,
                     voice_id=session.voice_id,
                     language=session.language,
                     output_format=session.output_audio_format,

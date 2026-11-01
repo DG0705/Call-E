@@ -313,6 +313,58 @@ def test_http_transport_accept_inbound_needs_event_stream() -> None:
         )
 
 
+def test_add_channel_maps_not_ready_statuses() -> None:
+    """ARI 400/422 on addChannel means the channel is not bridgeable yet."""
+    import httpx
+
+    from voice_service.telephony.asterisk.transport import AsteriskChannelNotReady
+
+    for status in (400, 422):
+        transport = HttpAsteriskTransport(
+            base_url="http://asterisk:8088",
+            client=httpx.AsyncClient(
+                transport=httpx.MockTransport(
+                    handler=lambda _, _s=status: httpx.Response(_s)
+                )
+            ),
+        )
+        with pytest.raises(AsteriskChannelNotReady):
+            asyncio.run(transport.add_channel_to_bridge("bridge-1", "external-1"))
+
+
+def test_add_channel_success_and_other_errors() -> None:
+    """204 succeeds; a non-readiness error is not retried as not-ready."""
+    import httpx
+
+    from voice_service.telephony.asterisk.transport import AsteriskChannelNotReady
+
+    ok = HttpAsteriskTransport(
+        base_url="http://asterisk:8088",
+        client=httpx.AsyncClient(
+            transport=httpx.MockTransport(handler=lambda _: httpx.Response(204))
+        ),
+    )
+    asyncio.run(ok.add_channel_to_bridge("bridge-1", "external-1"))
+
+    # 409 (e.g. already bridged) is a real failure, not a transient not-ready:
+    # it must surface as an HTTP error and never as AsteriskChannelNotReady, so
+    # the runner's bounded retry does not swallow it.
+    conflict = HttpAsteriskTransport(
+        base_url="http://asterisk:8088",
+        client=httpx.AsyncClient(
+            transport=httpx.MockTransport(handler=lambda _: httpx.Response(409))
+        ),
+    )
+    with pytest.raises(httpx.HTTPStatusError):
+        asyncio.run(conflict.add_channel_to_bridge("bridge-1", "external-1"))
+    try:
+        asyncio.run(conflict.add_channel_to_bridge("bridge-1", "external-1"))
+    except AsteriskChannelNotReady:  # pragma: no cover - guarded by raises above
+        pytest.fail("409 must not be classified as channel-not-ready")
+    except httpx.HTTPStatusError:
+        pass
+
+
 def test_ulaw_encoding_anchors() -> None:
     assert encode_ulaw(AudioChunk(data=b"\x00\x00", format="pcm")) == b"\xff"
     assert encode_ulaw(AudioChunk(data=b"\x08\x00", format="pcm")) == b"\xfe"

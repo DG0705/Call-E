@@ -8,6 +8,7 @@ from agent_service.models import AGENTS_COLLECTION, Agent
 from agent_service.repositories import AgentRepository
 from agent_service.runtime import (
     AgentRuntime,
+    KnowledgeUnavailableError,
     MockLLMProvider,
     RetrievedKnowledge,
     build_knowledge_context,
@@ -167,6 +168,50 @@ def test_runtime_injects_retrieved_knowledge_into_system_instruction() -> None:
     instruction, _ = provider.calls[0]
     assert "Relevant knowledge:" in instruction
     assert "Refunds are available." in instruction
+
+
+class FailingKnowledgeRetriever:
+    """Retriever that simulates a knowledge/embedding outage."""
+
+    def __init__(self, error: KnowledgeUnavailableError) -> None:
+        self._error = error
+        self.calls = 0
+
+    async def retrieve(
+        self, *, tenant_id: str, agent_id: str, query: str, top_k: int = 3
+    ) -> list[RetrievedKnowledge]:
+        self.calls += 1
+        raise self._error
+
+
+def test_runtime_degrades_safely_when_retrieval_unavailable() -> None:
+    """An outage must not break the turn or let the agent answer ungrounded."""
+    retriever = FailingKnowledgeRetriever(
+        KnowledgeUnavailableError(
+            reason="knowledge_search_http_error", status=503, retryable=True
+        )
+    )
+    provider = RecordingProvider()
+    runtime, _ = _runtime(retriever=retriever, provider=provider)
+
+    result = asyncio.run(
+        runtime.respond(
+            tenant_id="tenant-1",
+            agent_id="agent-1",
+            conversation_id="conversation-1",
+            message="What is the price of the DEW 28?",
+        )
+    )
+
+    # The turn still completes (a knowledge outage never fails the call).
+    assert result.text == "Mock response: What is the price of the DEW 28?"
+    assert retriever.calls == 1
+    instruction, _ = provider.calls[0]
+    # No grounding block is injected, and the agent is explicitly told not to
+    # invent catalog facts and to say it cannot verify right now.
+    assert "Relevant knowledge:" not in instruction
+    assert "temporarily unavailable" in instruction
+    assert "Do NOT state or guess any product price" in instruction
 
 
 def test_runtime_does_not_persist_knowledge_in_conversation() -> None:

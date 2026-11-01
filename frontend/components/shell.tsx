@@ -17,6 +17,7 @@ import {
   Plug,
   Search,
   Settings,
+  Stethoscope,
   Users,
   X,
 } from "lucide-react";
@@ -71,6 +72,7 @@ const NAV: { section?: string; items: NavItem[] }[] = [
           { label: "API Docs", href: "/developer/docs" },
         ],
       },
+      { label: "Health Diagnostics", href: "/diagnostics", icon: <Stethoscope size={18} /> },
       { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
     ],
   },
@@ -293,6 +295,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/analytics$/, "Analytics"],
   [/^\/integrations$/, "Integrations"],
   [/^\/developer/, "Developer"],
+  [/^\/diagnostics$/, "Health Diagnostics"],
   [/^\/settings/, "Settings"],
   [/^\/overview$/, "Overview"],
 ];

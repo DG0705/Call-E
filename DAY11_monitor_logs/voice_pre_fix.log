@@ -1,0 +1,207 @@
+INFO:     127.0.0.1:43248 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41068 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47650 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39298 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33646 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40814 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56338 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49104 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39350 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36474 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45362 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37474 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59170 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57964 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60202 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54258 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39508 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58738 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33344 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57870 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36882 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44674 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45626 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50558 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45640 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57574 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43890 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38176 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45598 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43904 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40348 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59410 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37092 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33156 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40318 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47586 - "GET /health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-01T03:09:09.699303+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.created.v1", "request_id": null}
+{"timestamp": "2026-11-01T03:09:09.703438+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.ringing.v1", "request_id": null}
+{"timestamp": "2026-11-01T03:09:09.703615+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_created", "request_id": null}
+{"timestamp": "2026-11-01T03:09:09.703664+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_ringing", "request_id": null}
+{"timestamp": "2026-11-01T03:09:09.707681+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stasis_start", "request_id": null}
+{"timestamp": "2026-11-01T03:09:09.737761+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ingress_bound", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.506674+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: POST http://asterisk:8088/ari/channels/1793502549.0/answer \"HTTP/1.1 204 No Content\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.514807+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.answered.v1", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.514909+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_answered", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.514982+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_channel_established", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.573852+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: POST http://asterisk:8088/ari/channels/externalMedia?app=call-e&external_host=voice-service%3A20000&format=ulaw \"HTTP/1.1 200 OK\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.577153+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "external_media_created", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.586814+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: POST http://asterisk:8088/ari/bridges \"HTTP/1.1 200 OK\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.603350+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: POST http://asterisk:8088/ari/bridges/3cf71159-3840-4201-9725-421e2d75eb59/addChannel?channel=1793502549.0 \"HTTP/1.1 204 No Content\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.777584+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: POST http://asterisk:8088/ari/bridges/3cf71159-3840-4201-9725-421e2d75eb59/addChannel?channel=1793502550.1 \"HTTP/1.1 204 No Content\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.778457+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "bridge_created", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.828764+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_remote_learned egress_host=172.19.0.9 egress_port=10068", "request_id": null}
+{"timestamp": "2026-11-01T03:09:10.828880+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_path_ready", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.194188+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: GET http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.212726+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "session_created", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.214300+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.started.v1", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.214466+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_started", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.214656+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_START", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.235018+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.235455+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_TTS_COMPLETED duration_ms=20", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.235535+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_RTP_START packets=339", "request_id": null}
+{"timestamp": "2026-11-01T03:09:11.235668+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.9 egress_port=10068 audio_format=pcm audio_bytes=108484", "request_id": null}
+{"timestamp": "2026-11-01T03:09:18.042868+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_sent egress_host=172.19.0.9 egress_port=10068 rtp_packets=340 audio_format=pcm audio_sample_rate=8000 audio_channels=1 audio_bytes=108484", "request_id": null}
+{"timestamp": "2026-11-01T03:09:18.042987+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_RTP_COMPLETED duration_ms=6807", "request_id": null}
+{"timestamp": "2026-11-01T03:09:18.043043+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_COMPLETED", "request_id": null}
+{"timestamp": "2026-11-01T03:09:18.043094+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "greeting_delivered", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.035742+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_stream_failed error=StreamingSTTError action=batch_fallback", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.036542+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.036773+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.036980+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.037114+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.037239+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.037371+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.037451+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.037526+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.037602+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.037674+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.037749+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.125751+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: DELETE http://asterisk:8088/ari/channels/1793502549.0 \"HTTP/1.1 404 Not Found\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.150076+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.failed.v1", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.150789+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_failed", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.171634+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: DELETE http://asterisk:8088/ari/channels/1793502550.1 \"HTTP/1.1 204 No Content\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.177518+00:00", "level": "INFO", "logger": "httpx", "service": "voice-service", "message": "HTTP Request: DELETE http://asterisk:8088/ari/bridges/3cf71159-3840-4201-9725-421e2d75eb59 \"HTTP/1.1 204 No Content\"", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.189600+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "live_call_cleanup", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.190043+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.190305+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.190588+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.190872+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.191095+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.191305+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+{"timestamp": "2026-11-01T03:09:32.191548+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+INFO:     127.0.0.1:58476 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43290 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38382 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54428 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46444 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54320 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33584 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56140 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59640 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37578 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51452 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60104 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42666 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42920 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53642 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49590 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45928 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36022 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49832 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59600 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46582 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52924 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45166 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35778 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59270 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52114 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46902 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50838 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48702 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47642 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37414 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42898 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47652 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38298 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60176 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41750 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37734 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33516 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54992 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48800 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34090 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41588 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33720 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34616 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35022 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47158 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42600 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48440 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49144 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35212 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42446 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53940 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40242 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35022 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43934 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49560 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45186 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35060 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54870 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56306 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51290 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44256 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35256 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34772 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54992 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56782 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41016 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44646 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44630 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53004 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39350 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39180 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52926 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58032 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38136 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48642 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40306 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45346 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56058 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52144 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53030 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48984 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37146 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52602 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48962 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33124 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43356 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53564 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58460 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52278 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55846 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37728 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50414 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49024 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55758 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35084 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54150 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40890 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56254 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43082 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55544 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48590 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52400 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35770 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36596 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46546 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+{"timestamp": "2026-11-01T03:28:37.869582+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ari_stream_disconnected", "request_id": null}
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1]

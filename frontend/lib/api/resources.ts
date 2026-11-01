@@ -115,6 +115,100 @@ export interface RetrievedChunk {
   score: number;
 }
 
+/* ---------- Live testing health diagnostics (voice-service) ---------- */
+
+/** Check status exactly as the voice-service diagnostics API emits it. */
+export type CheckStatus =
+  | "pass"
+  | "fail"
+  | "degraded"
+  | "checking"
+  | "not_tested";
+
+export type CheckGroup = "infrastructure" | "knowledge_ai" | "live_call";
+
+export type CauseKind = "confirmed" | "possible";
+
+/** One checklist outcome. Mirrors the backend `CheckResult` shape. */
+export interface CheckResult {
+  id: string;
+  group: CheckGroup;
+  label: string;
+  status: CheckStatus;
+  component: string;
+  last_checked: string | null;
+  duration_ms: number | null;
+  detail: string;
+  impact: string;
+  suggested_action: string;
+  error: string | null;
+  error_code: string | null;
+  log_ref: string | null;
+  cause_kind: CauseKind | null;
+  evidence: string;
+  stale: boolean;
+}
+
+/** One structured call/turn event for the live timeline. */
+export interface DiagnosticEvent {
+  ts: string;
+  tenant_id: string | null;
+  event: string;
+  component: string;
+  status: CheckStatus;
+  call_id: string | null;
+  session_id: string | null;
+  conversation_id: string | null;
+  request_id: string | null;
+  duration_ms: number | null;
+  explanation: string;
+  details: Record<string, unknown>;
+}
+
+export interface HealthSummary {
+  passed: number;
+  failed: number;
+  degraded: number;
+  checking: number;
+  not_tested: number;
+  first_failure: CheckResult | null;
+  generated_at: string;
+}
+
+export interface TestRun {
+  id: string;
+  tenant_id: string;
+  trigger: string;
+  started_at: string;
+  finished_at: string | null;
+  checks: CheckResult[];
+  summary: HealthSummary;
+}
+
+export interface HealthResponse {
+  tenant_id: string;
+  view: string;
+  run: TestRun;
+  stale_after_seconds: number;
+}
+
+export interface CurrentHealthResponse {
+  tenant_id: string;
+  view: string;
+  checks: CheckResult[];
+  summary: HealthSummary;
+  stale_after_seconds: number;
+}
+
+export interface DiagnosticReport {
+  tenant_id: string;
+  generated_at: string;
+  redaction_note: string;
+  current: CurrentHealthResponse;
+  latest_run: TestRun | null;
+  recent_events: DiagnosticEvent[];
+}
+
 function withTenant(path: string, tenantId: string, extra = "") {
   const separator = path.includes("?") ? "&" : "?";
   return `${path}${separator}tenant_id=${encodeURIComponent(tenantId)}${extra}`;
@@ -288,3 +382,56 @@ export const knowledgeApi = {
       token,
     }),
 };
+
+/** Live testing health checklist. All reads run through the same-origin
+ * `/backend/voice/*` proxy, which injects the workspace credential server-side. */
+export const diagnosticsApi = {
+  runHealth: (tenantId: string, token?: string) =>
+    apiRequest<HealthResponse>(
+      VOICE_API,
+      withTenant("/api/v1/diagnostics/health", tenantId, "&trigger=manual"),
+      { token },
+    ),
+  currentHealth: (tenantId: string, token?: string) =>
+    apiRequest<CurrentHealthResponse>(
+      VOICE_API,
+      withTenant("/api/v1/diagnostics/health/current", tenantId),
+      { token },
+    ),
+  latestRun: (tenantId: string, token?: string) =>
+    apiRequest<TestRun | null>(
+      VOICE_API,
+      withTenant("/api/v1/diagnostics/runs/latest", tenantId),
+      { token },
+    ),
+  listEvents: (tenantId: string, limit = 100, token?: string) =>
+    apiRequest<DiagnosticEvent[]>(
+      VOICE_API,
+      withTenant("/api/v1/diagnostics/events", tenantId, `&limit=${limit}`),
+      { token },
+    ),
+  report: (tenantId: string, token?: string) =>
+    apiRequest<DiagnosticReport>(
+      VOICE_API,
+      withTenant("/api/v1/diagnostics/report", tenantId),
+      { token },
+    ),
+  /** Run one on-demand check (currently the catalog retrieval test). */
+  runCheck: (checkId: string, tenantId: string, token?: string) =>
+    apiRequest<CheckResult | null>(
+      VOICE_API,
+      withTenant(
+        `/api/v1/diagnostics/checks/${encodeURIComponent(checkId)}`,
+        tenantId,
+      ),
+      { method: "POST", token },
+    ),
+  /** Same-origin SSE endpoint for the live per-call timeline. */
+  eventStreamUrl: (tenantId: string, callId?: string): string =>
+    withTenant(
+      "/api/v1/diagnostics/events/stream",
+      tenantId,
+      callId ? `&call_id=${encodeURIComponent(callId)}` : "",
+    ),
+};
+

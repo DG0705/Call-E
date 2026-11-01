@@ -64,7 +64,7 @@ class KnowledgeDocument(BaseModel):
     updated_at: datetime
 
 
-DOCUMENT_INTERNAL_FIELDS = {"table_rows", "storage_key", "content_sha256"}
+DOCUMENT_INTERNAL_FIELDS = {"raw_content", "table_rows", "storage_key", "content_sha256"}
 
 
 class KnowledgeChunk(BaseModel):

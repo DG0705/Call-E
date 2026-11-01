@@ -12,6 +12,14 @@ from call_e_shared.request_id import get_request_id
 class JSONFormatter(logging.Formatter):
     """Render log records as compact structured JSON."""
 
+    # Lifecycle events attach their structured detail under a service-specific
+    # ``extra`` key (agent_event/voice_event/telephony_event). Merging whichever
+    # is present into a single ``event_data`` field gives every service one
+    # consistent, queryable schema — previously these details were dropped and
+    # only the event name reached the logs, so failure causes (embedding status,
+    # error_type, latency, chunk counts) were invisible to operators.
+    _STRUCTURED_EVENT_KEYS = ("agent_event", "voice_event", "telephony_event")
+
     def __init__(self, *, service_name: str) -> None:
         super().__init__()
         self.service_name = service_name
@@ -25,6 +33,11 @@ class JSONFormatter(logging.Formatter):
             "message": record.getMessage(),
             "request_id": get_request_id(),
         }
+        for key in self._STRUCTURED_EVENT_KEYS:
+            event_data = getattr(record, key, None)
+            if isinstance(event_data, dict):
+                payload["event_data"] = event_data
+                break
         if record.exc_info:
             payload["exception"] = self.formatException(record.exc_info)
         return json.dumps(payload, default=str)

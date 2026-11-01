@@ -29,6 +29,7 @@ from agent_service.runtime.tools import (
     ToolResult,
     create_development_tool_registry,
 )
+from tests.conftest import auth_header, make_test_key
 
 
 class StaticAgentLoader:
@@ -428,17 +429,19 @@ def test_tool_test_endpoint_executes_mock_tool_flow_and_propagates_request_id() 
         conversation_store=InMemoryConversationStore(),
         tool_registry=create_development_tool_registry(),
     )
+    store, key = make_test_key("tenant-1")
     client = TestClient(
         create_agent_app(
             tenant_service=NoopTenantService(),
             agent_service=NoopAgentService(),
             agent_runtime=runtime,
+            auth_store=store,
         )
     )
 
     response = client.post(
-        "/api/v1/agents/agent-1/runtime/tool-test?tenant_id=tenant-1",
-        headers={"X-Request-ID": "tool-request"},
+        "/api/v1/agents/agent-1/runtime/tool-test",
+        headers={**auth_header(key), "X-Request-ID": "tool-request"},
         json={"conversation_id": "conversation-1", "message": "Use a tool"},
     )
 

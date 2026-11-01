@@ -24,6 +24,7 @@ from voice_service.telephony.asterisk.adapter import AsteriskAdapter
 from voice_service.telephony.asterisk.ari_events import parse_ari_event
 from voice_service.telephony.asterisk.live_call import AsteriskLiveCallRunner
 from voice_service.telephony.asterisk.rtp_ingress import build_rtp_datagram
+from voice_service.telephony.asterisk.transport import AsteriskChannelNotReady
 from voice_service.telephony.dev_routing import DevInboundRouter
 from voice_service.telephony.events import EventPublisher, TelephonyEvent
 from voice_service.telephony.models import TelephonyCall
@@ -228,6 +229,7 @@ class Harness:
         first_packet_timeout_seconds: float = 10.0,
         streaming_stt_provider: object | None = None,
         streaming_stt_timeout_seconds: float = 8.0,
+        stt_tenant_keywords: object | None = None,
         rtp_port_start: int = 43000,
         start_turn_tasks: bool = False,
     ) -> None:
@@ -259,6 +261,7 @@ class Harness:
             ),
             streaming_stt_provider=streaming_stt_provider,  # type: ignore[arg-type]
             streaming_stt_timeout_seconds=streaming_stt_timeout_seconds,
+            stt_tenant_keywords=stt_tenant_keywords,  # type: ignore[arg-type]
             start_turn_tasks=start_turn_tasks,
         )
 
@@ -324,12 +327,77 @@ def test_runner_full_inbound_flow_with_turn_and_cleanup() -> None:
     assert "call.ended.v1" in names
 
 
+def test_runner_retries_external_channel_until_bridgeable() -> None:
+    """A transient not-ready rejection on the externalMedia leg is retried.
+
+    ARI creates externalMedia channels asynchronously, so the first addChannel
+    can be rejected (400/422) before the channel is joinable. The runner must
+    retry until ARI accepts it rather than failing the call.
+    """
+    harness = Harness(rtp_port_start=43100)
+    original = harness.transport.add_channel_to_bridge
+    attempts = {"external-1": 0}
+
+    async def flaky_add(bridge_id: str, channel_id: str) -> None:
+        if channel_id == "external-1":
+            attempts[channel_id] += 1
+            if attempts[channel_id] <= 2:
+                raise AsteriskChannelNotReady("not bridgeable yet")
+        await original(bridge_id, channel_id)
+
+    harness.transport.add_channel_to_bridge = flaky_add  # type: ignore[method-assign]
+    harness.runner._external_ready_timeout = 2.0  # type: ignore[attr-defined]
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 1))
+        await harness.runner.handle_event(stasis_start())
+        # Hang up so the live call releases its bound RTP ingress port and does
+        # not collide with the next test's harness.
+        await harness.runner.handle_event(hangup_event("StasisEnd", "phone-1"))
+
+    asyncio.run(main())
+
+    assert attempts["external-1"] == 3
+    assert ("bridge-1", "external-1") in harness.transport.bridge_adds
+
+
+def test_runner_destroys_bridge_when_external_never_becomes_ready() -> None:
+    """A permanently unbridgeable externalMedia leg fails setup without a leak.
+
+    The bridge is recorded before either addChannel, so when the external join
+    keeps being rejected and setup fails, cleanup must destroy that bridge
+    instead of orphaning an empty one.
+    """
+    harness = Harness(rtp_port_start=43200)
+
+    async def always_not_ready(bridge_id: str, channel_id: str) -> None:
+        if channel_id == "external-1":
+            raise AsteriskChannelNotReady("not bridgeable yet")
+        harness.transport.bridge_adds.append((bridge_id, channel_id))
+
+    harness.transport.add_channel_to_bridge = always_not_ready  # type: ignore[method-assign]
+    harness.runner._external_ready_timeout = 0.15  # type: ignore[attr-defined]
+    harness.runner._poll_interval = 0.02  # type: ignore[attr-defined]
+
+    async def main() -> None:
+        harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 1))
+        await harness.runner.handle_event(stasis_start())
+
+    asyncio.run(main())
+
+    # Caller leg was added, external leg never was, and setup failed cleanly.
+    assert ("bridge-1", "phone-1") in harness.transport.bridge_adds
+    assert ("bridge-1", "external-1") not in harness.transport.bridge_adds
+    assert harness.runner._states == {}  # type: ignore[attr-defined]
+    # The bridge created before the failure was destroyed, not orphaned.
+    assert harness.transport.bridges_destroyed == ["bridge-1"]
+
+
 def test_runner_rejects_unmapped_extension() -> None:
     harness = Harness()
 
     async def main() -> None:
         await harness.runner.handle_event(stasis_start(exten="9999"))
-
     asyncio.run(main())
 
     assert harness.transport.hung_up == ["phone-1"]
@@ -962,6 +1030,89 @@ def test_barge_watch_interrupts_slow_turn() -> None:
     assert interrupts == [("tenant-1", "call-1")]
 
 
+def _barge_state(harness: Harness):  # type: ignore[no-untyped-def]
+    from datetime import UTC, datetime
+
+    from voice_service.telephony.asterisk.live_call import _LiveCallState
+    from voice_service.telephony.models import TelephonyCall
+    from voice_service.utterance import UtteranceAccumulator
+
+    now = datetime.now(UTC)
+    call = TelephonyCall(
+        call_id="call-1",
+        tenant_id="tenant-1",
+        agent_id="agent-1",
+        conversation_id="conv",
+        caller_number="+15550001",
+        destination_number="1000",
+        direction="inbound",
+        metadata={"channel_id": "phone-1"},
+        created_at=now,
+        updated_at=now,
+    )
+    state = _LiveCallState(
+        call=call,
+        request_id="req-1",
+        stop_turns=asyncio.Event(),
+        accumulator=UtteranceAccumulator(
+            config=harness.runner._utterance_config  # type: ignore[attr-defined]
+        ),
+    )
+    harness.ingress.note_remote_addr("phone-1", ("127.0.0.1", 40000))
+    return state
+
+
+def test_barge_watcher_ignores_single_transient_frame() -> None:
+    """One loud frame (echo of the agent's own TTS, a click) is not barge-in.
+
+    Sustained-speech de-bounce requires barge_in_min_speech_frames consecutive
+    above-threshold frames, so an isolated transient never interrupts playout.
+    """
+    harness = Harness()
+    state = _barge_state(harness)
+
+    harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+    assert harness.runner._drain_watching_for_barge(state) is False  # type: ignore[attr-defined]
+    assert state.barge_speech_frames == 1
+
+    # A silence frame resets the run, so bursts separated by silence (echo)
+    # never accumulate toward the threshold.
+    for _ in range(4):
+        harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+    harness.ingress.ingest("phone-1", build_rtp_datagram(silence_frame()))
+    assert harness.runner._drain_watching_for_barge(state) is False  # type: ignore[attr-defined]
+    assert state.barge_speech_frames == 0
+
+
+def test_barge_watcher_requires_sustained_speech_then_dedupes() -> None:
+    """Barge-in fires only after sustained speech, and once per playout."""
+    harness = Harness()
+    state = _barge_state(harness)
+    min_frames = harness.runner._utterance_config.barge_in_min_speech_frames  # type: ignore[attr-defined]
+
+    # One fewer than the threshold is still not barge-in.
+    for _ in range(min_frames - 1):
+        harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+    assert harness.runner._drain_watching_for_barge(state) is False  # type: ignore[attr-defined]
+
+    # Reaching sustained speech triggers exactly one barge-in.
+    harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+    assert harness.runner._drain_watching_for_barge(state) is True  # type: ignore[attr-defined]
+    assert state.barge_peak_rms > 0.0
+
+    # After the runner marks the playout interrupted, further speech is deduped
+    # so the same answer is not chopped repeatedly.
+    state.barge_suppressed = True
+    for _ in range(min_frames):
+        harness.ingress.ingest("phone-1", build_rtp_datagram(voice_frame()))
+    assert harness.runner._drain_watching_for_barge(state) is False  # type: ignore[attr-defined]
+
+    # A new turn clears the de-bounce so genuine barge-in works again.
+    harness.runner._reset_barge_state(state)  # type: ignore[attr-defined]
+    assert state.barge_suppressed is False
+    assert state.barge_speech_frames == 0
+
+
 class FakeStreamingSession:
     """Scripted streaming STT session (no real websocket)."""
 
@@ -974,11 +1125,13 @@ class FakeStreamingSession:
         fail_start: bool = False,
         fail_send: bool = False,
         fail_send_after: int | None = None,
+        start_delay: float = 0.0,
     ) -> None:
         self._events: list[object] = list(events or [])
         self._fail_start = fail_start
         self._fail_send = fail_send
         self._fail_send_after = fail_send_after
+        self._start_delay = start_delay
         self.started = False
         self.closed = False
         self.sent: list[bytes] = []
@@ -986,6 +1139,8 @@ class FakeStreamingSession:
     async def start(self) -> None:
         if self._fail_start:
             raise StreamingSTTError("start failed")
+        if self._start_delay:
+            await asyncio.sleep(self._start_delay)
         self.started = True
 
     async def send(self, audio: AudioChunk) -> None:
@@ -1011,14 +1166,26 @@ class FakeStreamingProvider:
     def __init__(self, session: FakeStreamingSession) -> None:
         self._session = session
         self.opened = 0
+        #: keywords passed to the most recent open_stream call (None => unbiased)
+        self.last_keywords: object = "unset"
 
-    def open_stream(self, *, language: str | None = None) -> FakeStreamingSession:
+    def open_stream(
+        self,
+        *,
+        language: str | None = None,
+        keywords: object = None,
+    ) -> FakeStreamingSession:
         self.opened += 1
+        self.last_keywords = keywords
         return self._session
 
 
 def _stream_state(
-    harness: Harness, session: FakeStreamingSession | None = None, *, streaming: bool = True
+    harness: Harness,
+    session: FakeStreamingSession | None = None,
+    *,
+    streaming: bool = True,
+    tenant_id: str = "tenant-1",
 ):  # type: ignore[no-untyped-def]
     """Build a _LiveCallState directly for streaming unit tests."""
     from voice_service.telephony.asterisk.live_call import _LiveCallState
@@ -1028,7 +1195,7 @@ def _stream_state(
     now = datetime.now(UTC)
     call = TelephonyCall(
         call_id="call-1",
-        tenant_id="tenant-1",
+        tenant_id=tenant_id,
         agent_id="agent-1",
         conversation_id="conv",
         caller_number="+15550001",
@@ -1076,6 +1243,65 @@ def test_open_streaming_stt_failure_keeps_batch_path() -> None:
         await harness.runner._open_streaming_stt(state, "phone-1")  # type: ignore[attr-defined]
         assert state.streaming is False
         assert state.stt_session is None
+
+    asyncio.run(main())
+
+
+def test_open_streaming_stt_timeout_keeps_batch_path() -> None:
+    """A stalled handshake must not block setup: drop to batch within budget.
+
+    Regression for the dead-air defect where a slow Deepgram connect (bounded
+    only by the 10s websocket open_timeout) held the turn loop from starting,
+    so neither streaming nor batch STT listened and the caller heard silence.
+    """
+    harness = Harness()
+    session = FakeStreamingSession(start_delay=5.0)
+    harness.runner._streaming_stt = FakeStreamingProvider(session)  # type: ignore[attr-defined]
+    harness.runner._streaming_stt_open_timeout = 0.05  # type: ignore[attr-defined]
+
+    async def main() -> None:
+        state = _stream_state(harness, streaming=False)
+        # Must not raise and must not wait for the 5s handshake.
+        await harness.runner._open_streaming_stt(state, "phone-1")  # type: ignore[attr-defined]
+        assert state.streaming is False
+        assert state.stt_session is None
+        # The half-open stream is discarded so no socket/receive task leaks.
+        assert session.closed is True
+
+    asyncio.run(main())
+
+
+def test_open_streaming_stt_passes_tenant_keywords() -> None:
+    """The live call's tenant vocabulary is scoped onto its own stream."""
+    provider = FakeStreamingProvider(FakeStreamingSession())
+    harness = Harness(
+        streaming_stt_provider=provider,
+        stt_tenant_keywords={"tenant-1": ("Linea:2.0", "Rosa:1.5")},
+    )
+
+    async def main() -> None:
+        state = _stream_state(harness, streaming=False)
+        await harness.runner._open_streaming_stt(state, "phone-1")  # type: ignore[attr-defined]
+        assert state.streaming is True
+        assert provider.last_keywords == ("Linea:2.0", "Rosa:1.5")
+
+    asyncio.run(main())
+
+
+def test_open_streaming_stt_unconfigured_tenant_stays_unbiased() -> None:
+    """A tenant with no configured vocabulary must not inherit another's terms."""
+    provider = FakeStreamingProvider(FakeStreamingSession())
+    harness = Harness(
+        streaming_stt_provider=provider,
+        stt_tenant_keywords={"tenant-1": ("Linea:2.0",)},
+    )
+
+    async def main() -> None:
+        state = _stream_state(harness, streaming=False, tenant_id="other-tenant")
+        await harness.runner._open_streaming_stt(state, "phone-1")  # type: ignore[attr-defined]
+        assert state.streaming is True
+        # None => provider default (empty global) => no keywords param at all.
+        assert provider.last_keywords is None
 
     asyncio.run(main())
 

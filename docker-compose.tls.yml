@@ -1,0 +1,82 @@
+# Opt-in HTTPS/TLS overlay for Traefik. PREPARED, NOT VERIFIED.
+#
+# Purpose: terminate TLS at the edge and redirect plaintext HTTP to HTTPS,
+# using Let's Encrypt ACME. This file is deliberately an overlay so the base
+# docker-compose.yml (loopback-only, HTTP) stays the safe default for local
+# development and is never silently changed.
+#
+# Usage (only on a real, publicly-resolvable host with ports 80/443 reachable):
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d traefik
+#
+# REQUIRED operator inputs — nothing here invents a domain, certificate, DNS
+# record, or production secret. Both variables use ${VAR:?...} so compose fails
+# loudly if they are unset:
+#   LETSENCRYPT_EMAIL  contact email for the ACME account (expiry notices).
+#   TRAEFIK_HOST       your real public hostname, e.g. voice.example.com.
+#
+# BEFORE THIS WORKS you must also:
+#   1. Point DNS for ${TRAEFIK_HOST} at this host (A/AAAA record). This overlay
+#      does NOT configure DNS; that requires access this repo does not have.
+#   2. Give each public router a Host(`${TRAEFIK_HOST}`) rule and attach the
+#      resolver, otherwise Traefik has no domain to issue a certificate for.
+#      The base routers use PathPrefix rules with no Host(); see the commented
+#      per-service example at the bottom of this file.
+#   3. Open inbound 80/tcp and 443/tcp on the host firewall/security group.
+#
+# The HTTP-01 challenge is used because it needs no DNS provider credentials.
+# If you require DNS-01 (e.g. wildcard certs or a host behind NAT), configure
+# your own provider + credentials out of band — do NOT commit them here.
+
+services:
+  traefik:
+    command:
+      - --api.dashboard=${TRAEFIK_DASHBOARD:-false}
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      # Plaintext entrypoint, redirected to websecure below.
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.web.http.redirections.entrypoint.permanent=true
+      # TLS entrypoint. Entrypoint-level TLS makes every router served here use
+      # the ACME resolver by default, so per-router tls labels are optional.
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls=true
+      - --entrypoints.websecure.http.tls.certresolver=letsencrypt
+      - --entrypoints.traefik.address=:8080
+      # ACME / Let's Encrypt. Storage persists the issued key+cert; the volume
+      # below keeps it across restarts so rate limits are not hit on every boot.
+      - --certificatesresolvers.letsencrypt.acme.email=${LETSENCRYPT_EMAIL:?set LETSENCRYPT_EMAIL to your ACME contact email}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+    ports:
+      # Public edge ports. Unlike the base file these are NOT loopback-bound:
+      # TLS termination is meaningless if only localhost can reach it. Bind to
+      # the host's public interface and rely on the firewall for access control.
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik-letsencrypt:/letsencrypt
+
+volumes:
+  traefik-letsencrypt:
+
+# --- Per-service Host rule example (uncomment + adapt for your real domain) ---
+#
+# The base api-gateway router matches PathPrefix(`/api/v1`) with no Host(), so
+# Traefik cannot derive a certificate domain for it. Add a Host rule bound to
+# ${TRAEFIK_HOST}. Repeat for any other router that must be publicly reachable
+# over TLS (auth-public, etc.). Routers left without a Host rule stay reachable
+# only where no cert is required.
+#
+# services:
+#   api-gateway:
+#     labels:
+#       traefik.enable: "true"
+#       traefik.http.routers.api-gateway.rule: Host(`${TRAEFIK_HOST:?set TRAEFIK_HOST}`) && (PathPrefix(`/api/v1`) || Path(`/health`))
+#       traefik.http.routers.api-gateway.entrypoints: websecure
+#       traefik.http.routers.api-gateway.tls.certresolver: letsencrypt
+#       traefik.http.routers.api-gateway.priority: "100"

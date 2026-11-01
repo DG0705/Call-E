@@ -943,6 +943,92 @@ def test_agent_runtime_http_client_calls_agent_service_contract() -> None:
     assert result.model_name == "mock-agent-runtime-v1"
 
 
+def test_agent_runtime_http_client_sends_service_token_on_every_hop() -> None:
+    """agent-service enforces auth, so each internal hop must carry the token.
+
+    Regression for the security closure sprint: without X-Service-Token these
+    calls are rejected 401 and live-call agent turns break.
+    """
+    seen: list[str | None] = []
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("X-Service-Token"))
+        if request.method == "GET":
+            return httpx.Response(
+                200,
+                json={
+                    "id": "agent-1",
+                    "tenant_id": "tenant-1",
+                    "language": "en",
+                    "voice_id": None,
+                },
+            )
+        if request.url.path.endswith("/runtime/test"):
+            return httpx.Response(
+                200,
+                json={
+                    "conversation_id": "c-1",
+                    "agent_id": "agent-1",
+                    "response": "ok",
+                    "provider": "mock",
+                    "model": "mock-agent-runtime-v1",
+                },
+            )
+        # /runtime/stream
+        return httpx.Response(
+            200,
+            text="event: done\ndata: {\"result\": {\"text\": \"ok\"}}\n\n",
+            headers={"content-type": "text/event-stream"},
+        )
+
+    transport = httpx.MockTransport(handler)
+    client = httpx.AsyncClient(transport=transport, base_url="http://agent-service:8000")
+    runtime = AgentRuntimeHttpClient(
+        base_url="http://agent-service:8000",
+        client=client,
+        service_token="internal-secret-token",
+    )
+
+    async def exercise() -> None:
+        await runtime.get_agent(tenant_id="tenant-1", agent_id="agent-1")
+        await runtime.respond(
+            tenant_id="tenant-1",
+            agent_id="agent-1",
+            conversation_id="c-1",
+            message="Hello",
+        )
+        async for _ in runtime.respond_stream(
+            tenant_id="tenant-1",
+            agent_id="agent-1",
+            conversation_id="c-1",
+            message="Hello",
+        ):
+            pass
+
+    asyncio.run(exercise())
+    assert seen == ["internal-secret-token"] * 3
+
+
+def test_agent_runtime_http_client_omits_header_when_no_token_configured() -> None:
+    """An unconfigured deployment sends no empty token; the edge rejects it."""
+    seen: list[str | None] = []
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("X-Service-Token"))
+        return httpx.Response(
+            200,
+            json={"id": "agent-1", "tenant_id": "tenant-1", "language": "en"},
+        )
+
+    transport = httpx.MockTransport(handler)
+    client = httpx.AsyncClient(transport=transport, base_url="http://agent-service:8000")
+    runtime = AgentRuntimeHttpClient(
+        base_url="http://agent-service:8000", client=client
+    )
+    asyncio.run(runtime.get_agent(tenant_id="tenant-1", agent_id="agent-1"))
+    assert seen == [None]
+
+
 # --- Streaming TTS turn pipeline ---
 
 
@@ -1590,3 +1676,348 @@ def test_stt_timeout_retries_once_then_recovers(
     assert any(
         record.voice_event["event"] == "stt_retry" for record in caplog.records
     )
+
+
+# --- caller-facing hold/filler during slow first LLM token ------------------
+
+from types import SimpleNamespace  # noqa: E402
+
+from voice_service.session import (  # noqa: E402
+    _FILLER_MESSAGE,
+    _RUNTIME_FALLBACK_MESSAGE,
+    normalize_for_speech,
+)
+
+_RESPONSE_TEXT = "The Linea Rosa planter comes in several sizes."
+
+
+class StreamingRuntime:
+    """Runtime with ``respond_stream``; can delay the first/mid tokens."""
+
+    def __init__(
+        self, *, first_token_delay: float = 0.0, mid_delay: float = 0.0
+    ) -> None:
+        self._first_token_delay = first_token_delay
+        self._mid_delay = mid_delay
+
+    async def get_agent(self, **kwargs: object) -> AgentConfiguration:
+        return AgentConfiguration(
+            id="agent-1", tenant_id="tenant-1", language="en", voice_id="v"
+        )
+
+    async def respond_stream(
+        self, *, tenant_id: str, agent_id: str, conversation_id: str, message: str
+    ) -> AsyncIterator[object]:
+        if self._first_token_delay:
+            await asyncio.sleep(self._first_token_delay)
+        mid = len(_RESPONSE_TEXT) // 2
+        yield SimpleNamespace(text_delta=_RESPONSE_TEXT[:mid], done=False, result=None)
+        if self._mid_delay:
+            await asyncio.sleep(self._mid_delay)
+        yield SimpleNamespace(text_delta=_RESPONSE_TEXT[mid:], done=False, result=None)
+        yield SimpleNamespace(
+            text_delta="",
+            done=True,
+            result=RuntimeResult(
+                text=_RESPONSE_TEXT,
+                provider_name="mock",
+                model_name="m",
+                conversation_id=conversation_id,
+                agent_id=agent_id,
+            ),
+        )
+
+
+class RecordingTTSProvider:
+    """Records the text of every synthesis so filler vs response is visible."""
+
+    provider_name = "mock-rec"
+
+    def __init__(self) -> None:
+        self.texts: list[str] = []
+
+    async def synthesize(self, **kwargs: object) -> TTSResult:
+        return TTSResult(
+            audio=AudioChunk(data=b"\x00" * 640, format="pcm"),
+            provider=self.provider_name,
+            content_type="audio/pcm",
+        )
+
+    def synthesize_stream(self, **kwargs: object) -> AsyncIterator[AudioChunk]:
+        self.texts.append(str(kwargs.get("text", "")))
+        return self._gen()
+
+    async def _gen(self) -> AsyncIterator[AudioChunk]:
+        yield AudioChunk(data=b"\x01" * 640, format="pcm")
+
+
+def _run_streaming_manager(
+    runtime: object, tts: object, *, filler_delay: float
+) -> tuple[object, list[AudioChunk]]:
+    from voice_service.config import TurnSettings
+
+    manager = build_manager(runtime=runtime, tts=tts)
+    manager._turn_settings = TurnSettings(  # type: ignore[attr-defined]
+        turn_timeout=5.0,
+        stt_timeout=5.0,
+        runtime_timeout=5.0,
+        tts_timeout=5.0,
+        filler_delay=filler_delay,
+    )
+    frames: list[AudioChunk] = []
+
+    async def main() -> object:
+        session = await manager.create_session(
+            tenant_id="tenant-1", agent_id="agent-1", conversation_id="conversation-1"
+        )
+
+        async def _sink(frame: AudioChunk) -> None:
+            frames.append(frame)
+
+        return await manager.process_audio_input(
+            tenant_id="tenant-1",
+            session_id=session.session_id,
+            audio=AudioChunk(data=b"audio", format="pcm"),
+            audio_sink=_sink,
+        )
+
+    return asyncio.run(main()), frames
+
+
+def test_filler_spoken_once_when_first_token_is_slow(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO, logger="voice_service.events")
+    tts = RecordingTTSProvider()
+    runtime = StreamingRuntime(first_token_delay=0.3)
+
+    result, frames = _run_streaming_manager(runtime, tts, filler_delay=0.05)
+
+    filler_normalized = normalize_for_speech(_FILLER_MESSAGE)
+    assert tts.texts.count(filler_normalized) == 1
+    # Filler is synthesized before the real response sentence.
+    assert tts.texts.index(filler_normalized) < tts.texts.index(
+        normalize_for_speech(_RESPONSE_TEXT)
+    )
+    # The real answer is still delivered intact (filler does not replace it).
+    assert result.response_text == _RESPONSE_TEXT
+    assert frames
+    filler_events = [
+        record.voice_event
+        for record in caplog.records
+        if record.voice_event["event"] == "turn_filler_spoken"
+    ]
+    assert len(filler_events) == 1
+
+
+def test_no_filler_when_first_token_is_fast() -> None:
+    tts = RecordingTTSProvider()
+    runtime = StreamingRuntime(first_token_delay=0.0)
+
+    result, _frames = _run_streaming_manager(runtime, tts, filler_delay=0.5)
+
+    assert normalize_for_speech(_FILLER_MESSAGE) not in tts.texts
+    assert result.response_text == _RESPONSE_TEXT
+
+
+def test_no_filler_when_disabled() -> None:
+    tts = RecordingTTSProvider()
+    runtime = StreamingRuntime(first_token_delay=0.3)
+
+    result, _frames = _run_streaming_manager(runtime, tts, filler_delay=0.0)
+
+    assert normalize_for_speech(_FILLER_MESSAGE) not in tts.texts
+    assert result.response_text == _RESPONSE_TEXT
+
+
+def test_filler_is_single_shot_not_repeated(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO, logger="voice_service.events")
+    tts = RecordingTTSProvider()
+    # Slow first token AND a slow gap mid-response: still only one filler,
+    # because the hold phrase guards the first token only.
+    runtime = StreamingRuntime(first_token_delay=0.2, mid_delay=0.2)
+
+    result, _frames = _run_streaming_manager(runtime, tts, filler_delay=0.05)
+
+    filler_events = [
+        record.voice_event
+        for record in caplog.records
+        if record.voice_event["event"] == "turn_filler_spoken"
+    ]
+    assert len(filler_events) == 1
+    assert tts.texts.count(normalize_for_speech(_FILLER_MESSAGE)) == 1
+    assert result.response_text == _RESPONSE_TEXT
+
+
+class RecoveringStreamingRuntime:
+    """Streaming runtime that fails the first turn with a structured stream
+    error (never a bare ``{}``) and streams a normal answer afterwards."""
+
+    def __init__(self, *, fail_first: bool = True) -> None:
+        self._fail_first = fail_first
+        self._calls = 0
+
+    async def get_agent(self, **kwargs: object) -> AgentConfiguration:
+        return AgentConfiguration(
+            id="agent-1", tenant_id="tenant-1", language="en", voice_id="v"
+        )
+
+    async def respond_stream(
+        self, *, tenant_id: str, agent_id: str, conversation_id: str, message: str
+    ) -> AsyncIterator[object]:
+        self._calls += 1
+        if self._fail_first and self._calls == 1:
+            raise RuntimeError(
+                "Runtime stream error: status=503 retryable=True (knowledge_search)"
+            )
+        mid = len(_RESPONSE_TEXT) // 2
+        yield SimpleNamespace(text_delta=_RESPONSE_TEXT[:mid], done=False, result=None)
+        yield SimpleNamespace(text_delta=_RESPONSE_TEXT[mid:], done=False, result=None)
+        yield SimpleNamespace(
+            text_delta="",
+            done=True,
+            result=RuntimeResult(
+                text=_RESPONSE_TEXT,
+                provider_name="mock",
+                model_name="m",
+                conversation_id=conversation_id,
+                agent_id=agent_id,
+            ),
+        )
+
+
+class HangingStreamRuntime:
+    """Streaming runtime whose first chunk never resolves, so the filler-delay
+    race leaves a ``_next_chunk()`` task in flight. Used to prove cancellation
+    drains that task instead of orphaning it."""
+
+    def __init__(self) -> None:
+        self._release = asyncio.Event()
+
+    async def get_agent(self, **kwargs: object) -> AgentConfiguration:
+        return AgentConfiguration(
+            id="agent-1", tenant_id="tenant-1", language="en", voice_id="v"
+        )
+
+    async def respond_stream(
+        self, *, tenant_id: str, agent_id: str, conversation_id: str, message: str
+    ) -> AsyncIterator[object]:
+        await self._release.wait()
+        yield SimpleNamespace(text_delta="", done=True, result=None)
+
+
+def test_streaming_runtime_error_yields_spoken_fallback_then_recovers() -> None:
+    """A genuine mid-turn agent stream error must be spoken as one short
+    recovery sentence (never the raw ``{}``), keep the session active, and must
+    not poison the following turn."""
+    from voice_service.config import TurnSettings
+
+    runtime = RecoveringStreamingRuntime(fail_first=True)
+    tts = RecordingTTSProvider()
+    manager = build_manager(runtime=runtime, tts=tts)
+    manager._turn_settings = TurnSettings(  # type: ignore[attr-defined]
+        turn_timeout=5.0,
+        stt_timeout=5.0,
+        runtime_timeout=5.0,
+        tts_timeout=5.0,
+        filler_delay=0.0,
+    )
+
+    async def main() -> tuple[object, object, object]:
+        session = await manager.create_session(
+            tenant_id="tenant-1", agent_id="agent-1", conversation_id="conversation-1"
+        )
+        frames: list[AudioChunk] = []
+
+        async def _sink(frame: AudioChunk) -> None:
+            frames.append(frame)
+
+        first = await manager.process_audio_input(
+            tenant_id="tenant-1",
+            session_id=session.session_id,
+            audio=AudioChunk(data=b"audio", format="pcm"),
+            audio_sink=_sink,
+        )
+        second = await manager.process_audio_input(
+            tenant_id="tenant-1",
+            session_id=session.session_id,
+            audio=AudioChunk(data=b"audio", format="pcm"),
+            audio_sink=_sink,
+        )
+        current = await manager.get_session(
+            tenant_id="tenant-1", session_id=session.session_id
+        )
+        return first, second, current
+
+    first, second, current = asyncio.run(main())
+
+    # Caller hears one short natural recovery sentence, not a raw error frame.
+    assert first.response_text == _RUNTIME_FALLBACK_MESSAGE
+    assert "{}" not in first.response_text
+    assert first.runtime_provider == "fallback"
+    # The failed turn did not end or poison the session.
+    assert current.status == "active"
+    # The very next turn succeeds with the real answer.
+    assert second.response_text == _RESPONSE_TEXT
+
+
+def test_stream_cancellation_drains_pending_chunk_task(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Cancelling a streaming turn while the filler-delay race task is in
+    flight must cancel+drain that ``_next_chunk()`` task. asyncio.wait() does
+    not cancel its arguments, so without the finally-block cleanup the task is
+    orphaned (leaked, or its later exception is 'never retrieved')."""
+    import contextlib
+
+    from voice_service.config import TurnSettings
+
+    caplog.set_level(logging.WARNING)
+    runtime = HangingStreamRuntime()
+    tts = RecordingTTSProvider()
+    manager = build_manager(runtime=runtime, tts=tts)
+    manager._turn_settings = TurnSettings(  # type: ignore[attr-defined]
+        turn_timeout=5.0,
+        stt_timeout=5.0,
+        runtime_timeout=5.0,
+        tts_timeout=5.0,
+        filler_delay=0.01,
+    )
+
+    async def main() -> list[asyncio.Task]:
+        session = await manager.create_session(
+            tenant_id="tenant-1", agent_id="agent-1", conversation_id="conversation-1"
+        )
+
+        async def _sink(frame: AudioChunk) -> None:
+            return None
+
+        turn = asyncio.ensure_future(
+            manager.process_audio_input(
+                tenant_id="tenant-1",
+                session_id=session.session_id,
+                audio=AudioChunk(data=b"audio", format="pcm"),
+                audio_sink=_sink,
+            )
+        )
+        # Let STT finish, the streaming turn start, and the filler-delay race
+        # create+block on its pending _next_chunk() task.
+        await asyncio.sleep(0.1)
+        turn.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await turn
+        await asyncio.sleep(0)
+        return [
+            task
+            for task in asyncio.all_tasks()
+            if "_next_chunk" in (task.get_coro().__qualname__ or "")
+            and not task.done()
+        ]
+
+    leftovers = asyncio.run(main())
+
+    assert leftovers == []
+    assert not any("never retrieved" in record.getMessage() for record in caplog.records)
+

@@ -1,0 +1,4241 @@
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjb859d8ac2b6c4577a30ceb93a5a9330c
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f8c5c6af5faa4f43b792ad6e90a9f84c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 34f647dce86749239cc8c0a70afda7a2
+CSeq: 11201 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjb859d8ac2b6c4577a30ceb93a5a9330c
+Call-ID: 34f647dce86749239cc8c0a70afda7a2
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f8c5c6af5faa4f43b792ad6e90a9f84c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjb859d8ac2b6c4577a30ceb93a5a9330c
+CSeq: 11201 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502289/8c2f2bff7243b9366ff1026503413c95",opaque="662a3cae39c17240",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjbfbc5d54a9e24ee09d88bbbf399950a2
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f8c5c6af5faa4f43b792ad6e90a9f84c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 34f647dce86749239cc8c0a70afda7a2
+CSeq: 11202 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502289/8c2f2bff7243b9366ff1026503413c95", uri="sip:127.0.0.1", response="d1afde80f3cf3c6355a8e64671cf7df1", algorithm=MD5, cnonce="96c53631b9a7412fa7c16104e917006d", opaque="662a3cae39c17240", qop=auth, nc=00000001
+Content-Length:  0
+
+
+[1;30m    -- [0mAdded contact 'sip:dev-phone@10.46.141.171:61322;ob' to AOR 'dev-phone' with expiration of 300 seconds
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjbfbc5d54a9e24ee09d88bbbf399950a2
+Call-ID: 34f647dce86749239cc8c0a70afda7a2
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f8c5c6af5faa4f43b792ad6e90a9f84c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjbfbc5d54a9e24ee09d88bbbf399950a2
+CSeq: 11202 REGISTER
+Date: Sun, 01 Nov 2026 03:04:49 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m  == [0mEndpoint dev-phone is now Reachable
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (458 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj88c7e043f7ae4facb9b6fc7b931ad356
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=81ce4e7ffef949b8821572aa47397877
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 34f647dce86749239cc8c0a70afda7a2
+CSeq: 11203 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 0
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj88c7e043f7ae4facb9b6fc7b931ad356
+Call-ID: 34f647dce86749239cc8c0a70afda7a2
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=81ce4e7ffef949b8821572aa47397877
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj88c7e043f7ae4facb9b6fc7b931ad356
+CSeq: 11203 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502377/f92e5860958122e5c89b2caf8896edbe",opaque="79faf1f2412a66cc",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (747 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj1063b1a06cbf4001ab9a625edcda6ecc
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=81ce4e7ffef949b8821572aa47397877
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 34f647dce86749239cc8c0a70afda7a2
+CSeq: 11204 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 0
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502377/f92e5860958122e5c89b2caf8896edbe", uri="sip:127.0.0.1", response="9a4752d2707094a98aedd190f15b965f", algorithm=MD5, cnonce="96c53631b9a7412fa7c16104e917006d", opaque="79faf1f2412a66cc", qop=auth, nc=00000001
+Content-Length:  0
+
+
+[1;30m    -- [0mRemoved contact 'sip:dev-phone@10.46.141.171:61322;ob' from AOR 'dev-phone' due to request
+<--- Transmitting SIP response (487 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj1063b1a06cbf4001ab9a625edcda6ecc
+Call-ID: 34f647dce86749239cc8c0a70afda7a2
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=81ce4e7ffef949b8821572aa47397877
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj1063b1a06cbf4001ab9a625edcda6ecc
+CSeq: 11204 REGISTER
+Date: Sun, 01 Nov 2026 03:06:17 GMT
+Expires: 0
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m  == [0mContact dev-phone/sip:dev-phone@10.46.141.171:61322;ob has been deleted
+[1;30m  == [0mEndpoint dev-phone is now Unreachable
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj58cf0e3a0ff24388a17e1d095d0c73e8
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=981b2d52eb0240a39b509aa9733f0c64
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19544 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj58cf0e3a0ff24388a17e1d095d0c73e8
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=981b2d52eb0240a39b509aa9733f0c64
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj58cf0e3a0ff24388a17e1d095d0c73e8
+CSeq: 19544 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502377/f92e5860958122e5c89b2caf8896edbe",opaque="403f9c5847de80d2",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjda4a65b7042c4bc8a4fe843d6be24136
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=981b2d52eb0240a39b509aa9733f0c64
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19545 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502377/f92e5860958122e5c89b2caf8896edbe", uri="sip:127.0.0.1", response="d923778ed7ac99975c45e5864b68369b", algorithm=MD5, cnonce="d9eea2e1f36a491394a36473d7032add", opaque="403f9c5847de80d2", qop=auth, nc=00000001
+Content-Length:  0
+
+
+[1;30m    -- [0mAdded contact 'sip:dev-phone@10.46.141.171:61322;ob' to AOR 'dev-phone' with expiration of 300 seconds
+[1;30m  == [0mEndpoint dev-phone is now Reachable
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjda4a65b7042c4bc8a4fe843d6be24136
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=981b2d52eb0240a39b509aa9733f0c64
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjda4a65b7042c4bc8a4fe843d6be24136
+CSeq: 19545 REGISTER
+Date: Sun, 01 Nov 2026 03:06:17 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj1b739e78fe6a4226af6ed66419cf0ade
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=88e8ab8789654f4da83277036e91522b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 361759e26e674772849d8a5a7c514381
+CSeq: 14938 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj30073a3cde90494e9c4206920e65a73b">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:06:17.581Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj1b739e78fe6a4226af6ed66419cf0ade
+Call-ID: 361759e26e674772849d8a5a7c514381
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=88e8ab8789654f4da83277036e91522b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj1b739e78fe6a4226af6ed66419cf0ade
+CSeq: 14938 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502377/f92e5860958122e5c89b2caf8896edbe",opaque="04facc550f94eb68",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj673ff6e27d5945928963a10daa20244b
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=88e8ab8789654f4da83277036e91522b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 361759e26e674772849d8a5a7c514381
+CSeq: 14939 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502377/f92e5860958122e5c89b2caf8896edbe", uri="sip:dev-phone@127.0.0.1", response="023450aaf3edb92d0be2975a078fcb8a", algorithm=MD5, cnonce="f161e280c3cb4687bf2f65ec5346d023", opaque="04facc550f94eb68", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj30073a3cde90494e9c4206920e65a73b">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:06:17.581Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:06:17] [1;31mWARNING[0m[749]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj673ff6e27d5945928963a10daa20244b
+Call-ID: 361759e26e674772849d8a5a7c514381
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=88e8ab8789654f4da83277036e91522b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj673ff6e27d5945928963a10daa20244b
+CSeq: 14939 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (987 bytes) from UDP:172.19.0.1:37655 --->
+INVITE sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjb9622b5a4c55491385b65960c6011f5d
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+CSeq: 18681 INVITE
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Supported: replaces, 100rel, timer, norefersub
+Session-Expires: 1800
+Min-SE: 90
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/sdp
+Content-Length:   342
+
+v=0
+o=- 4002511149 4002511149 IN IP4 10.46.141.171
+s=pjmedia
+b=AS:84
+t=0 0
+a=X-nat:0
+m=audio 4000 RTP/AVP 8 0 101
+c=IN IP4 10.46.141.171
+b=TIAS:64000
+a=rtcp:4001 IN IP4 10.46.141.171
+a=sendrecv
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ssrc:625756539 cname:646449ad32a702a6
+
+<--- Transmitting SIP response (575 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjb9622b5a4c55491385b65960c6011f5d
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>;tag=z9hG4bKPjb9622b5a4c55491385b65960c6011f5d
+CSeq: 18681 INVITE
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502549/dc7054833b85d1e80ca2eae7847373c3",opaque="39137f26310e4da3",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (379 bytes) from UDP:172.19.0.1:37655 --->
+ACK sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjb9622b5a4c55491385b65960c6011f5d
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>;tag=z9hG4bKPjb9622b5a4c55491385b65960c6011f5d
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+CSeq: 18681 ACK
+Content-Length:  0
+
+
+<--- Received SIP request (1281 bytes) from UDP:172.19.0.1:37655 --->
+INVITE sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPja7cef1250c5140b4aefeb6201bf20724
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+CSeq: 18682 INVITE
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Supported: replaces, 100rel, timer, norefersub
+Session-Expires: 1800
+Min-SE: 90
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502549/dc7054833b85d1e80ca2eae7847373c3", uri="sip:1000@127.0.0.1", response="a656416cc2f433502835579c80c4725d", algorithm=MD5, cnonce="b49ba020b65f4863a1c0300c53bfd9d6", opaque="39137f26310e4da3", qop=auth, nc=00000001
+Content-Type: application/sdp
+Content-Length:   342
+
+v=0
+o=- 4002511149 4002511149 IN IP4 10.46.141.171
+s=pjmedia
+b=AS:84
+t=0 0
+a=X-nat:0
+m=audio 4000 RTP/AVP 8 0 101
+c=IN IP4 10.46.141.171
+b=TIAS:64000
+a=rtcp:4001 IN IP4 10.46.141.171
+a=sendrecv
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ssrc:625756539 cname:646449ad32a702a6
+
+<--- Transmitting SIP response (377 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 100 Trying
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPja7cef1250c5140b4aefeb6201bf20724
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>
+CSeq: 18682 INVITE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[Nov  1 03:09:09] [1;33mNOTICE[0m[869]: [1;37mres_pjsip_geolocation.c[0m:[1;37m194[0m [1;37mhandle_incoming_request[0m:  PJSIP/dev-phone-00000000: Endpoint has no geoloc_incoming_call_profile. Done.
+[1;30m    -- [0mExecuting [1000@call-e-inbound:1] [1;36mNoOp[0m("[1;35mPJSIP/dev-phone-00000000[0m", "[1;35mCall-E inbound channel accepted for extension 1000[0m") in new stack
+[1;30m    -- [0mExecuting [1000@call-e-inbound:2] [1;36mStasis[0m("[1;35mPJSIP/dev-phone-00000000[0m", "[1;35mcall-e[0m") in new stack
+<--- Transmitting SIP response (922 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPja7cef1250c5140b4aefeb6201bf20724
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>;tag=f47d6d96-8b02-423f-bf0d-66d784104126
+CSeq: 18682 INVITE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Contact: <sip:127.0.0.1:5060>
+Allow: OPTIONS, REGISTER, SUBSCRIBE, NOTIFY, PUBLISH, INVITE, ACK, BYE, CANCEL, UPDATE, PRACK, REFER, MESSAGE
+Supported: 100rel, timer, replaces, norefersub
+Session-Expires: 1800;refresher=uac
+Require: timer
+Content-Type: application/sdp
+Content-Length:   231
+
+v=0
+o=- 4002511149 4002511151 IN IP4 127.0.0.1
+s=Asterisk
+c=IN IP4 127.0.0.1
+t=0 0
+m=audio 10046 RTP/AVP 0 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ptime:20
+a=maxptime:150
+a=sendrecv
+
+<--- Received SIP request (374 bytes) from UDP:172.19.0.1:37655 --->
+ACK sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjd6242f2f7e1f4dbfba6e482a912e9df1
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>;tag=f47d6d96-8b02-423f-bf0d-66d784104126
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+CSeq: 18682 ACK
+Content-Length:  0
+
+
+[1;30m    -- [0mCalled voice-service:20000
+[1;30m    -- [0mUnicastRTP/voice-service-0x7d18f023c900 answered
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000000 joined 'simple_bridge' stasis-bridge <3cf71159-3840-4201-9725-421e2d75eb59>
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d18f023c900 joined 'simple_bridge' stasis-bridge <3cf71159-3840-4201-9725-421e2d75eb59>
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (404 bytes) from UDP:172.19.0.1:37655 --->
+BYE sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj22301373c80b41199dcc81325e20413a
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>;tag=f47d6d96-8b02-423f-bf0d-66d784104126
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+CSeq: 18683 BYE
+User-Agent: MicroSIP/3.22.16
+Content-Length:  0
+
+
+<--- Transmitting SIP response (411 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj22301373c80b41199dcc81325e20413a
+Call-ID: f1a7a9d0f0ca45ca9b5cd86d91e2477d
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2357f1861017446c9f6172a3fe4a2bd3
+To: <sip:1000@127.0.0.1>;tag=f47d6d96-8b02-423f-bf0d-66d784104126
+CSeq: 18683 BYE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000000 left 'simple_bridge' stasis-bridge <3cf71159-3840-4201-9725-421e2d75eb59>
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d18f023c900 left 'simple_bridge' stasis-bridge <3cf71159-3840-4201-9725-421e2d75eb59>
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj3a127140150248b7a1e10afbeed95e1c
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=e4613223d74b40d0b1c6ead65fe36f70
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: f235333a017143bb956d1c9147a1b737
+CSeq: 49384 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj3940cfa41edc48e4a5dbf7dcf5179496">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:09:49.775Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj3a127140150248b7a1e10afbeed95e1c
+Call-ID: f235333a017143bb956d1c9147a1b737
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=e4613223d74b40d0b1c6ead65fe36f70
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj3a127140150248b7a1e10afbeed95e1c
+CSeq: 49384 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502589/a5b69d891831535de44a645ead979204",opaque="62b96a8b11285d6b",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjed3464cda1b8434cbd67e9303a4ddaf2
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=e4613223d74b40d0b1c6ead65fe36f70
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: f235333a017143bb956d1c9147a1b737
+CSeq: 49385 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502589/a5b69d891831535de44a645ead979204", uri="sip:dev-phone@127.0.0.1", response="24141d1749c6e83d224cb17a6b0f7c0a", algorithm=MD5, cnonce="372fbd9b14c645058dfca1f081d30981", opaque="62b96a8b11285d6b", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj3940cfa41edc48e4a5dbf7dcf5179496">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:09:49.775Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:09:49] [1;31mWARNING[0m[869]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjed3464cda1b8434cbd67e9303a4ddaf2
+Call-ID: f235333a017143bb956d1c9147a1b737
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=e4613223d74b40d0b1c6ead65fe36f70
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjed3464cda1b8434cbd67e9303a4ddaf2
+CSeq: 49385 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj6ba2c135469f4c55bd3dad8871145dd1
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fb06deaad0fe422d8a6288875d20df32
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19546 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj6ba2c135469f4c55bd3dad8871145dd1
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fb06deaad0fe422d8a6288875d20df32
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj6ba2c135469f4c55bd3dad8871145dd1
+CSeq: 19546 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502671/145a64538d96e86b1c4c9f94e1f2ebeb",opaque="4b7b01c56848d90b",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj38450d87ab5e4c21aeb615f9b8c1d7c0
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fb06deaad0fe422d8a6288875d20df32
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19547 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502671/145a64538d96e86b1c4c9f94e1f2ebeb", uri="sip:127.0.0.1", response="9bc7618dfa21f54e35de5aaf8284b0e4", algorithm=MD5, cnonce="d9eea2e1f36a491394a36473d7032add", opaque="4b7b01c56848d90b", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj38450d87ab5e4c21aeb615f9b8c1d7c0
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fb06deaad0fe422d8a6288875d20df32
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj38450d87ab5e4c21aeb615f9b8c1d7c0
+CSeq: 19547 REGISTER
+Date: Sun, 01 Nov 2026 03:11:11 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjdd192e6c48484c2984254ae2ccfe6b86
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=8c5385314f604cd08f05fc167da5b365
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 08936389a481494e979c5a1033469c28
+CSeq: 16284 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj27916a9451ba41e9ac2f79c43881718f">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:11:11.609Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjdd192e6c48484c2984254ae2ccfe6b86
+Call-ID: 08936389a481494e979c5a1033469c28
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=8c5385314f604cd08f05fc167da5b365
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjdd192e6c48484c2984254ae2ccfe6b86
+CSeq: 16284 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502671/145a64538d96e86b1c4c9f94e1f2ebeb",opaque="1acce6c850b221eb",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjfe1ed14f00e443ff91028fa93eb2b5fe
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=8c5385314f604cd08f05fc167da5b365
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 08936389a481494e979c5a1033469c28
+CSeq: 16285 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502671/145a64538d96e86b1c4c9f94e1f2ebeb", uri="sip:dev-phone@127.0.0.1", response="54ced994de42e936934f79023b8f9c3a", algorithm=MD5, cnonce="d8db500f97da4119b091103cc31e429e", opaque="1acce6c850b221eb", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj27916a9451ba41e9ac2f79c43881718f">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:11:11.609Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:11:11] [1;31mWARNING[0m[956]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjfe1ed14f00e443ff91028fa93eb2b5fe
+Call-ID: 08936389a481494e979c5a1033469c28
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=8c5385314f604cd08f05fc167da5b365
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjfe1ed14f00e443ff91028fa93eb2b5fe
+CSeq: 16285 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjda87af3e58ec470ca85d653eafec8471
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=205ba9bc6f83465ba3d3710eed3e018c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: e395aa60a014424e9acb1b8c100a011b
+CSeq: 27745 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj876b4eddb69f4efea6041df815bf94dd">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:14:49.786Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjda87af3e58ec470ca85d653eafec8471
+Call-ID: e395aa60a014424e9acb1b8c100a011b
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=205ba9bc6f83465ba3d3710eed3e018c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjda87af3e58ec470ca85d653eafec8471
+CSeq: 27745 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502889/f21d955429f2cc74f88d250c0a890b33",opaque="47f6bacc149e0ea8",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj8a57be03764d42dbaa8e115a9b90142e
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=205ba9bc6f83465ba3d3710eed3e018c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: e395aa60a014424e9acb1b8c100a011b
+CSeq: 27746 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502889/f21d955429f2cc74f88d250c0a890b33", uri="sip:dev-phone@127.0.0.1", response="89e57586964e095a931420c2261eb695", algorithm=MD5, cnonce="7489036ba92a4a369cdef429ef1c9b9a", opaque="47f6bacc149e0ea8", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj876b4eddb69f4efea6041df815bf94dd">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:14:49.786Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:14:49] [1;31mWARNING[0m[1097]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj8a57be03764d42dbaa8e115a9b90142e
+Call-ID: e395aa60a014424e9acb1b8c100a011b
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=205ba9bc6f83465ba3d3710eed3e018c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj8a57be03764d42dbaa8e115a9b90142e
+CSeq: 27746 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj023f51f269fd451c8e90bb190ae09d25
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=0096db9d83f84518bcb589a4975b7c60
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19548 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj023f51f269fd451c8e90bb190ae09d25
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=0096db9d83f84518bcb589a4975b7c60
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj023f51f269fd451c8e90bb190ae09d25
+CSeq: 19548 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502965/05fd4307f61916cbb4ea15961fca94fd",opaque="67a795385cd915db",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj6d6615ad3bb141939f4a7644100f6d7c
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=0096db9d83f84518bcb589a4975b7c60
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19549 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502965/05fd4307f61916cbb4ea15961fca94fd", uri="sip:127.0.0.1", response="98107b93b4e3be97e70076bb52bc4ecc", algorithm=MD5, cnonce="d9eea2e1f36a491394a36473d7032add", opaque="67a795385cd915db", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj6d6615ad3bb141939f4a7644100f6d7c
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=0096db9d83f84518bcb589a4975b7c60
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj6d6615ad3bb141939f4a7644100f6d7c
+CSeq: 19549 REGISTER
+Date: Sun, 01 Nov 2026 03:16:05 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj23bba1696b114ad8907a84448af5fc90
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=3169a9761abd4f69a625a138918ec894
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 5c54ca06b2eb408786b1a7d351084110
+CSeq: 33492 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj0b835f816c5e406989455875fe7cf633">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:16:05.630Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj23bba1696b114ad8907a84448af5fc90
+Call-ID: 5c54ca06b2eb408786b1a7d351084110
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=3169a9761abd4f69a625a138918ec894
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj23bba1696b114ad8907a84448af5fc90
+CSeq: 33492 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793502965/05fd4307f61916cbb4ea15961fca94fd",opaque="4ee3d65f49f09cce",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj6c6d42a712b0488e85272b67d5ba4d4d
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=3169a9761abd4f69a625a138918ec894
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 5c54ca06b2eb408786b1a7d351084110
+CSeq: 33493 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793502965/05fd4307f61916cbb4ea15961fca94fd", uri="sip:dev-phone@127.0.0.1", response="9d5e6914bef62411bb98ef5f9ed51572", algorithm=MD5, cnonce="feaebf3832554bd092ab3fd99df8d19f", opaque="4ee3d65f49f09cce", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj0b835f816c5e406989455875fe7cf633">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:16:05.630Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:16:05] [1;31mWARNING[0m[1138]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj6c6d42a712b0488e85272b67d5ba4d4d
+Call-ID: 5c54ca06b2eb408786b1a7d351084110
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=3169a9761abd4f69a625a138918ec894
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj6c6d42a712b0488e85272b67d5ba4d4d
+CSeq: 33493 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj2988ab6816844d8997a254f81ccbfc14
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=6b18dce36f7f446c9b24f4b29c508883
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 59b7f25d25e54ea1a030be8756482377
+CSeq: 47132 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj8e98bbbf16ea4b9cbed0f47c11bb45df">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:19:49.800Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj2988ab6816844d8997a254f81ccbfc14
+Call-ID: 59b7f25d25e54ea1a030be8756482377
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=6b18dce36f7f446c9b24f4b29c508883
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj2988ab6816844d8997a254f81ccbfc14
+CSeq: 47132 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503189/d3703d7107c0cf178ceac83ebbb17a00",opaque="78b61fc04d0ffc33",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj2f2c736b1efa40b69c9e3150de87df1c
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=6b18dce36f7f446c9b24f4b29c508883
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 59b7f25d25e54ea1a030be8756482377
+CSeq: 47133 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503189/d3703d7107c0cf178ceac83ebbb17a00", uri="sip:dev-phone@127.0.0.1", response="d7457ea2fc6a6a3e9081bb5893fec671", algorithm=MD5, cnonce="e38e8c06be9d474881baab8a4476185c", opaque="78b61fc04d0ffc33", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj8e98bbbf16ea4b9cbed0f47c11bb45df">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:19:49.800Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:19:49] [1;31mWARNING[0m[1280]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj2f2c736b1efa40b69c9e3150de87df1c
+Call-ID: 59b7f25d25e54ea1a030be8756482377
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=6b18dce36f7f446c9b24f4b29c508883
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj2f2c736b1efa40b69c9e3150de87df1c
+CSeq: 47133 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPje354cbfa51254caa9ed2c487f6cef7df
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2fe16df2529740d2ad6c7443d0483409
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19550 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPje354cbfa51254caa9ed2c487f6cef7df
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2fe16df2529740d2ad6c7443d0483409
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPje354cbfa51254caa9ed2c487f6cef7df
+CSeq: 19550 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503259/64f43369cb8d87b5b905002b0cc25d3c",opaque="3b555a703ac13eb9",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjd5dc2325d30143328dd43f0f69188617
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2fe16df2529740d2ad6c7443d0483409
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19551 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503259/64f43369cb8d87b5b905002b0cc25d3c", uri="sip:127.0.0.1", response="e83301142ff019762fa3281581c26923", algorithm=MD5, cnonce="d9eea2e1f36a491394a36473d7032add", opaque="3b555a703ac13eb9", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjd5dc2325d30143328dd43f0f69188617
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=2fe16df2529740d2ad6c7443d0483409
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjd5dc2325d30143328dd43f0f69188617
+CSeq: 19551 REGISTER
+Date: Sun, 01 Nov 2026 03:20:59 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj7aad6fbb0b0a408590dfac382de9ab01
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c55fa8c60f214afb8147ea6deefc714c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 65dc592435fd49c18f069b1e16d1e068
+CSeq: 48076 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj38dbe79280484535bfaa912a6c0cf6b1">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:20:59.656Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj7aad6fbb0b0a408590dfac382de9ab01
+Call-ID: 65dc592435fd49c18f069b1e16d1e068
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c55fa8c60f214afb8147ea6deefc714c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj7aad6fbb0b0a408590dfac382de9ab01
+CSeq: 48076 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503259/64f43369cb8d87b5b905002b0cc25d3c",opaque="0b68dbbb6cd11b73",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj1fcdbc589a534970874e8add646acfdd
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c55fa8c60f214afb8147ea6deefc714c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 65dc592435fd49c18f069b1e16d1e068
+CSeq: 48077 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503259/64f43369cb8d87b5b905002b0cc25d3c", uri="sip:dev-phone@127.0.0.1", response="03a7107f6f077259cfc078a04c258ef5", algorithm=MD5, cnonce="008f4664e83747b88a3105ecf33f4e10", opaque="0b68dbbb6cd11b73", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj38dbe79280484535bfaa912a6c0cf6b1">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:20:59.656Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:20:59] [1;31mWARNING[0m[1330]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj1fcdbc589a534970874e8add646acfdd
+Call-ID: 65dc592435fd49c18f069b1e16d1e068
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c55fa8c60f214afb8147ea6deefc714c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj1fcdbc589a534970874e8add646acfdd
+CSeq: 48077 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjff8c51e7d5c8424eba297a68af2a05e3
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=3e9faccc3b3c4a37b59c062e426cab3b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 7ef809e90d024a619dc6a33f82645073
+CSeq: 47848 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj2e6d28a25b0e47eab517d9570104f2c6">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:24:49.815Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjff8c51e7d5c8424eba297a68af2a05e3
+Call-ID: 7ef809e90d024a619dc6a33f82645073
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=3e9faccc3b3c4a37b59c062e426cab3b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjff8c51e7d5c8424eba297a68af2a05e3
+CSeq: 47848 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503489/a5801a08e9402871f7118a295b132e37",opaque="74ac9c5244bbad2b",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj2534f3eda8664b6f8fa3fd9a4da2380e
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=3e9faccc3b3c4a37b59c062e426cab3b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 7ef809e90d024a619dc6a33f82645073
+CSeq: 47849 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503489/a5801a08e9402871f7118a295b132e37", uri="sip:dev-phone@127.0.0.1", response="199845739b2793b415d334dfab648135", algorithm=MD5, cnonce="3029ab0cf801410bbc097eee7ae88424", opaque="74ac9c5244bbad2b", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj2e6d28a25b0e47eab517d9570104f2c6">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:24:49.815Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:24:49] [1;31mWARNING[0m[1471]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj2534f3eda8664b6f8fa3fd9a4da2380e
+Call-ID: 7ef809e90d024a619dc6a33f82645073
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=3e9faccc3b3c4a37b59c062e426cab3b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj2534f3eda8664b6f8fa3fd9a4da2380e
+CSeq: 47849 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjde2c4dbe972a4a859a9f5f06e0bbf3b6
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cf47b5e4ecad4ce9a5c279ca62186928
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19552 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjde2c4dbe972a4a859a9f5f06e0bbf3b6
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cf47b5e4ecad4ce9a5c279ca62186928
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjde2c4dbe972a4a859a9f5f06e0bbf3b6
+CSeq: 19552 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503553/92e8ec2947a3d88325bacdbc6b217b0e",opaque="4eccd9582f252b50",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjb7749b2a53f349daa73afe2eda643a82
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cf47b5e4ecad4ce9a5c279ca62186928
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19553 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503553/92e8ec2947a3d88325bacdbc6b217b0e", uri="sip:127.0.0.1", response="f4ded7a1217f0fa1ab654a2e511952fc", algorithm=MD5, cnonce="d9eea2e1f36a491394a36473d7032add", opaque="4eccd9582f252b50", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjb7749b2a53f349daa73afe2eda643a82
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cf47b5e4ecad4ce9a5c279ca62186928
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjb7749b2a53f349daa73afe2eda643a82
+CSeq: 19553 REGISTER
+Date: Sun, 01 Nov 2026 03:25:53 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjc7535ae5cb994615a7774834aa8223e8
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=96788e61d9d2499b84717c26f1681ed3
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: a5a6cf8238c841a2b5e0d8fdad461164
+CSeq: 31249 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj54a06117ef874e54a2c14f9e2385f4df">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:25:53.695Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjc7535ae5cb994615a7774834aa8223e8
+Call-ID: a5a6cf8238c841a2b5e0d8fdad461164
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=96788e61d9d2499b84717c26f1681ed3
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjc7535ae5cb994615a7774834aa8223e8
+CSeq: 31249 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503553/92e8ec2947a3d88325bacdbc6b217b0e",opaque="2b6b70b578871871",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj0712663b8fd1439583b803c1ceb72505
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=96788e61d9d2499b84717c26f1681ed3
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: a5a6cf8238c841a2b5e0d8fdad461164
+CSeq: 31250 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503553/92e8ec2947a3d88325bacdbc6b217b0e", uri="sip:dev-phone@127.0.0.1", response="cbc3c478972d155385f42e231bb1faf2", algorithm=MD5, cnonce="09d512b7161d4afca3ea87924eba6598", opaque="2b6b70b578871871", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj54a06117ef874e54a2c14f9e2385f4df">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:25:53.695Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:25:53] [1;31mWARNING[0m[1512]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj0712663b8fd1439583b803c1ceb72505
+Call-ID: a5a6cf8238c841a2b5e0d8fdad461164
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=96788e61d9d2499b84717c26f1681ed3
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj0712663b8fd1439583b803c1ceb72505
+CSeq: 31250 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[Nov  1 03:28:38] [1;31mWARNING[0m[101]: [1;37mres_http_websocket.c[0m:[1;37m559[0m [1;37mws_safe_read[0m: Web socket closed abruptly
+[Nov  1 03:28:38] [1;31mWARNING[0m[101]: [1;37mari/ari_websockets.c[0m:[1;37m126[0m [1;37mast_ari_websocket_session_read[0m: WebSocket read error: Success
+[1;30m [0mDeactivating Stasis app 'call-e'
+[1;30m [0mShutting down application 'call-e'
+[1;30m [0mDestroying Stasis app call-e
+[1;30m  == [0mWebSocket connection from '172.19.0.6:48414' closed
+[1;30m    -- [0mRemove stasis-call-e/h/1, registrar=res_stasis; con=stasis-call-e(0x7d181c013170); con->root=0x7d181c013590
+[1;30m    -- [0mRemove stasis-call-e/_./1, registrar=res_stasis; con=stasis-call-e(0x7d181c013170); con->root=0x7d181c013590
+[1;30m [0mCreating Stasis app 'call-e'
+[1;30m  == [0mWebSocket connection from '172.19.0.6:55080' for protocol '' accepted using version '13'
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj64db007e6fea4c7b81388be625246002
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=74742f4e905e47a8912c076cac81912c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 952439f5ea1b4edfb5397b681f744eb6
+CSeq: 52375 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj79760646548d4a24a79fedb004be2f0e">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:29:49.828Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj64db007e6fea4c7b81388be625246002
+Call-ID: 952439f5ea1b4edfb5397b681f744eb6
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=74742f4e905e47a8912c076cac81912c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj64db007e6fea4c7b81388be625246002
+CSeq: 52375 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503789/f4d6927a970c5d3d63101689a6e83233",opaque="3052ee7e57aad2e3",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj7e2a4154b7184cc3bc048fec8e0eabb6
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=74742f4e905e47a8912c076cac81912c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 952439f5ea1b4edfb5397b681f744eb6
+CSeq: 52376 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503789/f4d6927a970c5d3d63101689a6e83233", uri="sip:dev-phone@127.0.0.1", response="04644481382d56053d14911cfe4619bd", algorithm=MD5, cnonce="c0024f3c3bb342ccbc39f0d858dc45c6", opaque="3052ee7e57aad2e3", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj79760646548d4a24a79fedb004be2f0e">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:29:49.828Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:29:49] [1;31mWARNING[0m[1674]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj7e2a4154b7184cc3bc048fec8e0eabb6
+Call-ID: 952439f5ea1b4edfb5397b681f744eb6
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=74742f4e905e47a8912c076cac81912c
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj7e2a4154b7184cc3bc048fec8e0eabb6
+CSeq: 52376 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj01f0d109b23a471186b84b55d56ba696
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=41ee5562f75d4b45ad6c5d4309816b63
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19554 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj01f0d109b23a471186b84b55d56ba696
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=41ee5562f75d4b45ad6c5d4309816b63
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj01f0d109b23a471186b84b55d56ba696
+CSeq: 19554 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503847/7c7c48b1eab219b1a3c588a806978de2",opaque="14c6e6196d5ccc50",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj17939876c5cf427ba8b4e5393e464b6d
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=41ee5562f75d4b45ad6c5d4309816b63
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19555 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503847/7c7c48b1eab219b1a3c588a806978de2", uri="sip:127.0.0.1", response="e4ee22a5542f027ab3b411d4f3225d4c", algorithm=MD5, cnonce="d9eea2e1f36a491394a36473d7032add", opaque="14c6e6196d5ccc50", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj17939876c5cf427ba8b4e5393e464b6d
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=41ee5562f75d4b45ad6c5d4309816b63
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj17939876c5cf427ba8b4e5393e464b6d
+CSeq: 19555 REGISTER
+Date: Sun, 01 Nov 2026 03:30:47 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj8d77afe0f97c4bf29b5889979e05154a
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=0f85d10c0bcb478d94776d7b00fd2b53
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 5a11dbfa79de497895dc70871336b6ac
+CSeq: 19984 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj61c336d29a2b496dafdfcf5eae6427d6">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:30:47.710Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj8d77afe0f97c4bf29b5889979e05154a
+Call-ID: 5a11dbfa79de497895dc70871336b6ac
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=0f85d10c0bcb478d94776d7b00fd2b53
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj8d77afe0f97c4bf29b5889979e05154a
+CSeq: 19984 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503847/7c7c48b1eab219b1a3c588a806978de2",opaque="3e9254775b18c77e",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjfcfa9a1b0c874b2cb94ce897332ce8ae
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=0f85d10c0bcb478d94776d7b00fd2b53
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 5a11dbfa79de497895dc70871336b6ac
+CSeq: 19985 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503847/7c7c48b1eab219b1a3c588a806978de2", uri="sip:dev-phone@127.0.0.1", response="e886ac71c8b514b0fa0e7ddcbbeca93e", algorithm=MD5, cnonce="651ab293de0d4434808b96e49699ed95", opaque="3e9254775b18c77e", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj61c336d29a2b496dafdfcf5eae6427d6">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:30:47.710Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:30:47] [1;31mWARNING[0m[1674]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjfcfa9a1b0c874b2cb94ce897332ce8ae
+Call-ID: 5a11dbfa79de497895dc70871336b6ac
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=0f85d10c0bcb478d94776d7b00fd2b53
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjfcfa9a1b0c874b2cb94ce897332ce8ae
+CSeq: 19985 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (987 bytes) from UDP:172.19.0.1:37655 --->
+INVITE sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjb9c11a7dc9244e5087fb9967888046dc
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+CSeq: 9457 INVITE
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Supported: replaces, 100rel, timer, norefersub
+Session-Expires: 1800
+Min-SE: 90
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/sdp
+Content-Length:   343
+
+v=0
+o=- 4002512470 4002512470 IN IP4 10.46.141.171
+s=pjmedia
+b=AS:84
+t=0 0
+a=X-nat:0
+m=audio 4002 RTP/AVP 8 0 101
+c=IN IP4 10.46.141.171
+b=TIAS:64000
+a=rtcp:4003 IN IP4 10.46.141.171
+a=sendrecv
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ssrc:1399802504 cname:035e76d109606eec
+
+<--- Transmitting SIP response (574 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjb9c11a7dc9244e5087fb9967888046dc
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>;tag=z9hG4bKPjb9c11a7dc9244e5087fb9967888046dc
+CSeq: 9457 INVITE
+WWW-Authenticate: Digest realm="asterisk",nonce="1793503870/124b49f26ba8a041122bcb466974815c",opaque="4b8f1cfa203beb2f",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (378 bytes) from UDP:172.19.0.1:37655 --->
+ACK sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjb9c11a7dc9244e5087fb9967888046dc
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>;tag=z9hG4bKPjb9c11a7dc9244e5087fb9967888046dc
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+CSeq: 9457 ACK
+Content-Length:  0
+
+
+<--- Received SIP request (1281 bytes) from UDP:172.19.0.1:37655 --->
+INVITE sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj09ff3d75694f40ed8d5109005008105d
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+CSeq: 9458 INVITE
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Supported: replaces, 100rel, timer, norefersub
+Session-Expires: 1800
+Min-SE: 90
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793503870/124b49f26ba8a041122bcb466974815c", uri="sip:1000@127.0.0.1", response="4c8ac953134f5bfb139c8e6d856b5578", algorithm=MD5, cnonce="1a2244e45309496997d89160c6e2da6c", opaque="4b8f1cfa203beb2f", qop=auth, nc=00000001
+Content-Type: application/sdp
+Content-Length:   343
+
+v=0
+o=- 4002512470 4002512470 IN IP4 10.46.141.171
+s=pjmedia
+b=AS:84
+t=0 0
+a=X-nat:0
+m=audio 4002 RTP/AVP 8 0 101
+c=IN IP4 10.46.141.171
+b=TIAS:64000
+a=rtcp:4003 IN IP4 10.46.141.171
+a=sendrecv
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ssrc:1399802504 cname:035e76d109606eec
+
+<--- Transmitting SIP response (376 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 100 Trying
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj09ff3d75694f40ed8d5109005008105d
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>
+CSeq: 9458 INVITE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[Nov  1 03:31:10] [1;33mNOTICE[0m[1674]: [1;37mres_pjsip_geolocation.c[0m:[1;37m194[0m [1;37mhandle_incoming_request[0m:  PJSIP/dev-phone-00000001: Endpoint has no geoloc_incoming_call_profile. Done.
+[1;30m    -- [0mExecuting [1000@call-e-inbound:1] [1;36mNoOp[0m("[1;35mPJSIP/dev-phone-00000001[0m", "[1;35mCall-E inbound channel accepted for extension 1000[0m") in new stack
+[1;30m    -- [0mExecuting [1000@call-e-inbound:2] [1;36mStasis[0m("[1;35mPJSIP/dev-phone-00000001[0m", "[1;35mcall-e[0m") in new stack
+<--- Transmitting SIP response (921 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj09ff3d75694f40ed8d5109005008105d
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>;tag=3868cc56-d324-4c15-b56f-2180663244f9
+CSeq: 9458 INVITE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Contact: <sip:127.0.0.1:5060>
+Allow: OPTIONS, REGISTER, SUBSCRIBE, NOTIFY, PUBLISH, INVITE, ACK, BYE, CANCEL, UPDATE, PRACK, REFER, MESSAGE
+Supported: 100rel, timer, replaces, norefersub
+Session-Expires: 1800;refresher=uac
+Require: timer
+Content-Type: application/sdp
+Content-Length:   231
+
+v=0
+o=- 4002512470 4002512472 IN IP4 127.0.0.1
+s=Asterisk
+c=IN IP4 127.0.0.1
+t=0 0
+m=audio 10094 RTP/AVP 0 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ptime:20
+a=maxptime:150
+a=sendrecv
+
+<--- Received SIP request (373 bytes) from UDP:172.19.0.1:37655 --->
+ACK sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjb33fccafa9d5471aa8b6dd8a86ad3471
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>;tag=3868cc56-d324-4c15-b56f-2180663244f9
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+CSeq: 9458 ACK
+Content-Length:  0
+
+
+[1;30m    -- [0mCalled voice-service:20000
+[1;30m    -- [0mUnicastRTP/voice-service-0x7d18e4001f00 answered
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000001 joined 'simple_bridge' stasis-bridge <076c8aca-29cb-44c0-8395-6a7e3ec1366c>
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d18e4001f00 joined 'simple_bridge' stasis-bridge <076c8aca-29cb-44c0-8395-6a7e3ec1366c>
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (403 bytes) from UDP:172.19.0.1:37655 --->
+BYE sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjded2ac1e852a423893aa288d058ee0b9
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>;tag=3868cc56-d324-4c15-b56f-2180663244f9
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+CSeq: 9459 BYE
+User-Agent: MicroSIP/3.22.16
+Content-Length:  0
+
+
+<--- Transmitting SIP response (410 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjded2ac1e852a423893aa288d058ee0b9
+Call-ID: 29e0c04b84c04bc4ba472b6504e51dbd
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=35fbe39762ab497f8d3f92cec97c5d30
+To: <sip:1000@127.0.0.1>;tag=3868cc56-d324-4c15-b56f-2180663244f9
+CSeq: 9459 BYE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000001 left 'simple_bridge' stasis-bridge <076c8aca-29cb-44c0-8395-6a7e3ec1366c>
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d18e4001f00 left 'simple_bridge' stasis-bridge <076c8aca-29cb-44c0-8395-6a7e3ec1366c>
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj7cb8dce08b1e4c409e4eb9a8e3cdaef2
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=166d22c14998482ba26deecd9cef8116
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: bd4fd8e118034ce18186c4029bfdb133
+CSeq: 13828 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj28c6cf545ea947da8c7c97490fe76926">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:34:49.830Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj7cb8dce08b1e4c409e4eb9a8e3cdaef2
+Call-ID: bd4fd8e118034ce18186c4029bfdb133
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=166d22c14998482ba26deecd9cef8116
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj7cb8dce08b1e4c409e4eb9a8e3cdaef2
+CSeq: 13828 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793504089/d44d8f74ed19aa14310fb2b97ff5374c",opaque="0458d0ed04970384",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj4e8bc7769e3d4dae841983e1cfe81e3d
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=166d22c14998482ba26deecd9cef8116
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: bd4fd8e118034ce18186c4029bfdb133
+CSeq: 13829 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793504089/d44d8f74ed19aa14310fb2b97ff5374c", uri="sip:dev-phone@127.0.0.1", response="bdf6ef3880a82932ec8ad36fb14a58c1", algorithm=MD5, cnonce="81d422b737a945d488b606daad8a6a37", opaque="0458d0ed04970384", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj28c6cf545ea947da8c7c97490fe76926">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:34:49.830Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:34:49] [1;31mWARNING[0m[1869]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj4e8bc7769e3d4dae841983e1cfe81e3d
+Call-ID: bd4fd8e118034ce18186c4029bfdb133
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=166d22c14998482ba26deecd9cef8116
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj4e8bc7769e3d4dae841983e1cfe81e3d
+CSeq: 13829 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjc3a06f52a6e640538385c8c9c8826448
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cdb5c0ca2d0f482fa0af72370a4b1548
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19556 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjc3a06f52a6e640538385c8c9c8826448
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cdb5c0ca2d0f482fa0af72370a4b1548
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjc3a06f52a6e640538385c8c9c8826448
+CSeq: 19556 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793504141/66d9bf753fd36adb70ea5e0e00f53633",opaque="36b4616b75d942f7",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj7f1d5f08f8b24cf49a66f7307815d167
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cdb5c0ca2d0f482fa0af72370a4b1548
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19557 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793504141/66d9bf753fd36adb70ea5e0e00f53633", uri="sip:127.0.0.1", response="6458206456e4f7db10b6892a985a4aa7", algorithm=MD5, cnonce="d9eea2e1f36a491394a36473d7032add", opaque="36b4616b75d942f7", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj7f1d5f08f8b24cf49a66f7307815d167
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cdb5c0ca2d0f482fa0af72370a4b1548
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj7f1d5f08f8b24cf49a66f7307815d167
+CSeq: 19557 REGISTER
+Date: Sun, 01 Nov 2026 03:35:41 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj8d48e04698e441c2877732ac331410bb
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=efb0552f30094b809ec17d4cd267c4d8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 510d5f8848744926814aa2abc7c3cf09
+CSeq: 35785 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj8ce05ca8d34045e9ab96fd13e4832b23">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:35:41.739Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj8d48e04698e441c2877732ac331410bb
+Call-ID: 510d5f8848744926814aa2abc7c3cf09
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=efb0552f30094b809ec17d4cd267c4d8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj8d48e04698e441c2877732ac331410bb
+CSeq: 35785 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793504141/66d9bf753fd36adb70ea5e0e00f53633",opaque="0ed3a77c12ce21b8",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj2c39bdfde1954ed7bd8d074c555c8e87
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=efb0552f30094b809ec17d4cd267c4d8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 510d5f8848744926814aa2abc7c3cf09
+CSeq: 35786 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793504141/66d9bf753fd36adb70ea5e0e00f53633", uri="sip:dev-phone@127.0.0.1", response="8a0f8f17e53da1b570bb3efd6ee832ba", algorithm=MD5, cnonce="5edc267f10794441b372b71a42c80dd7", opaque="0ed3a77c12ce21b8", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj8ce05ca8d34045e9ab96fd13e4832b23">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:35:41.739Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:35:41] [1;31mWARNING[0m[1869]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj2c39bdfde1954ed7bd8d074c555c8e87
+Call-ID: 510d5f8848744926814aa2abc7c3cf09
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=efb0552f30094b809ec17d4cd267c4d8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj2c39bdfde1954ed7bd8d074c555c8e87
+CSeq: 35786 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (987 bytes) from UDP:172.19.0.1:37655 --->
+INVITE sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj37cf779d4ecc49759536569f2be60489
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Call-ID: 269a284891f34c61911d868a36f33163
+CSeq: 3517 INVITE
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Supported: replaces, 100rel, timer, norefersub
+Session-Expires: 1800
+Min-SE: 90
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/sdp
+Content-Length:   343
+
+v=0
+o=- 4002512980 4002512980 IN IP4 10.46.141.171
+s=pjmedia
+b=AS:84
+t=0 0
+a=X-nat:0
+m=audio 4004 RTP/AVP 8 0 101
+c=IN IP4 10.46.141.171
+b=TIAS:64000
+a=rtcp:4005 IN IP4 10.46.141.171
+a=sendrecv
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ssrc:1926120311 cname:659c77602f3d2e9c
+
+<--- Transmitting SIP response (574 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj37cf779d4ecc49759536569f2be60489
+Call-ID: 269a284891f34c61911d868a36f33163
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>;tag=z9hG4bKPj37cf779d4ecc49759536569f2be60489
+CSeq: 3517 INVITE
+WWW-Authenticate: Digest realm="asterisk",nonce="1793504380/5e2ea8a94d3459c710d8fe13c0cfccfd",opaque="522d83e77de84fc4",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (378 bytes) from UDP:172.19.0.1:37655 --->
+ACK sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj37cf779d4ecc49759536569f2be60489
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>;tag=z9hG4bKPj37cf779d4ecc49759536569f2be60489
+Call-ID: 269a284891f34c61911d868a36f33163
+CSeq: 3517 ACK
+Content-Length:  0
+
+
+<--- Received SIP request (1281 bytes) from UDP:172.19.0.1:37655 --->
+INVITE sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj17030809b66045b3a26fdbdef27ee575
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Call-ID: 269a284891f34c61911d868a36f33163
+CSeq: 3518 INVITE
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Supported: replaces, 100rel, timer, norefersub
+Session-Expires: 1800
+Min-SE: 90
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793504380/5e2ea8a94d3459c710d8fe13c0cfccfd", uri="sip:1000@127.0.0.1", response="8285a4c781f18fbbbc29f29418181a00", algorithm=MD5, cnonce="582afee52be347779612178d4180f100", opaque="522d83e77de84fc4", qop=auth, nc=00000001
+Content-Type: application/sdp
+Content-Length:   343
+
+v=0
+o=- 4002512980 4002512980 IN IP4 10.46.141.171
+s=pjmedia
+b=AS:84
+t=0 0
+a=X-nat:0
+m=audio 4004 RTP/AVP 8 0 101
+c=IN IP4 10.46.141.171
+b=TIAS:64000
+a=rtcp:4005 IN IP4 10.46.141.171
+a=sendrecv
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ssrc:1926120311 cname:659c77602f3d2e9c
+
+<--- Transmitting SIP response (376 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 100 Trying
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj17030809b66045b3a26fdbdef27ee575
+Call-ID: 269a284891f34c61911d868a36f33163
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>
+CSeq: 3518 INVITE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[Nov  1 03:39:40] [1;33mNOTICE[0m[2104]: [1;37mres_pjsip_geolocation.c[0m:[1;37m194[0m [1;37mhandle_incoming_request[0m:  PJSIP/dev-phone-00000002: Endpoint has no geoloc_incoming_call_profile. Done.
+[1;30m    -- [0mExecuting [1000@call-e-inbound:1] [1;36mNoOp[0m("[1;35mPJSIP/dev-phone-00000002[0m", "[1;35mCall-E inbound channel accepted for extension 1000[0m") in new stack
+[1;30m    -- [0mExecuting [1000@call-e-inbound:2] [1;36mStasis[0m("[1;35mPJSIP/dev-phone-00000002[0m", "[1;35mcall-e[0m") in new stack
+<--- Transmitting SIP response (921 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj17030809b66045b3a26fdbdef27ee575
+Call-ID: 269a284891f34c61911d868a36f33163
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>;tag=8ae5fb56-8ee2-416e-bbb5-d8cf72348344
+CSeq: 3518 INVITE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Contact: <sip:127.0.0.1:5060>
+Allow: OPTIONS, REGISTER, SUBSCRIBE, NOTIFY, PUBLISH, INVITE, ACK, BYE, CANCEL, UPDATE, PRACK, REFER, MESSAGE
+Supported: 100rel, timer, replaces, norefersub
+Session-Expires: 1800;refresher=uac
+Require: timer
+Content-Type: application/sdp
+Content-Length:   231
+
+v=0
+o=- 4002512980 4002512982 IN IP4 127.0.0.1
+s=Asterisk
+c=IN IP4 127.0.0.1
+t=0 0
+m=audio 10050 RTP/AVP 0 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ptime:20
+a=maxptime:150
+a=sendrecv
+
+<--- Received SIP request (373 bytes) from UDP:172.19.0.1:37655 --->
+ACK sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjadc1d53bdb60425ab21034d97e44b996
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>;tag=8ae5fb56-8ee2-416e-bbb5-d8cf72348344
+Call-ID: 269a284891f34c61911d868a36f33163
+CSeq: 3518 ACK
+Content-Length:  0
+
+
+[1;30m    -- [0mCalled voice-service:20001
+[1;30m    -- [0mUnicastRTP/voice-service-0x7d1860001210 answered
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000002 joined 'simple_bridge' stasis-bridge <f690b274-4d6d-49e5-8e7c-414bd4f63893>
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d1860001210 joined 'simple_bridge' stasis-bridge <f690b274-4d6d-49e5-8e7c-414bd4f63893>
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj3c39bd45a7394cfa992cd6801487b3c6
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=4499871124514baf8c823b9fac22baf4
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: ca27768e595e401c99709cc115d3eec2
+CSeq: 19836 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pjd1296523f3a44f5982ad8851ef2f62fd">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:39:49.830Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj3c39bd45a7394cfa992cd6801487b3c6
+Call-ID: ca27768e595e401c99709cc115d3eec2
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=4499871124514baf8c823b9fac22baf4
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj3c39bd45a7394cfa992cd6801487b3c6
+CSeq: 19836 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793504389/c4b0c0667981cc00c90977b39c8fa0d7",opaque="4b10a32350c265aa",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjc77753fe103a4d4cb6aeedb14c164aa4
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=4499871124514baf8c823b9fac22baf4
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: ca27768e595e401c99709cc115d3eec2
+CSeq: 19837 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793504389/c4b0c0667981cc00c90977b39c8fa0d7", uri="sip:dev-phone@127.0.0.1", response="2846703d37eb5c82564ff3f556e2dda0", algorithm=MD5, cnonce="021b7e067ce04c09bb49f5f9e99b3bcd", opaque="4b10a32350c265aa", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pjd1296523f3a44f5982ad8851ef2f62fd">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:39:49.830Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:39:49] [1;31mWARNING[0m[2104]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjc77753fe103a4d4cb6aeedb14c164aa4
+Call-ID: ca27768e595e401c99709cc115d3eec2
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=4499871124514baf8c823b9fac22baf4
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjc77753fe103a4d4cb6aeedb14c164aa4
+CSeq: 19837 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (403 bytes) from UDP:172.19.0.1:37655 --->
+BYE sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj661564815fb14f0b8580f50efddddc3e
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>;tag=8ae5fb56-8ee2-416e-bbb5-d8cf72348344
+Call-ID: 269a284891f34c61911d868a36f33163
+CSeq: 3519 BYE
+User-Agent: MicroSIP/3.22.16
+Content-Length:  0
+
+
+<--- Transmitting SIP response (410 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj661564815fb14f0b8580f50efddddc3e
+Call-ID: 269a284891f34c61911d868a36f33163
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=925c930022184cad864804132e1ec8e0
+To: <sip:1000@127.0.0.1>;tag=8ae5fb56-8ee2-416e-bbb5-d8cf72348344
+CSeq: 3519 BYE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000002 left 'simple_bridge' stasis-bridge <f690b274-4d6d-49e5-8e7c-414bd4f63893>
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d1860001210 left 'simple_bridge' stasis-bridge <f690b274-4d6d-49e5-8e7c-414bd4f63893>
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjfd93382fbe744bb0b1c21a72c0f9b25e
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=22e9625d953f492e9944b531631c41f1
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19558 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjfd93382fbe744bb0b1c21a72c0f9b25e
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=22e9625d953f492e9944b531631c41f1
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjfd93382fbe744bb0b1c21a72c0f9b25e
+CSeq: 19558 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793504435/2a60960fc5045afcfb563359b62d9fac",opaque="0fd71b7544daf33d",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:37655 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj66a3f966398a43efab2b7a682170c3f1
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=22e9625d953f492e9944b531631c41f1
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+CSeq: 19559 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:61322;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793504435/2a60960fc5045afcfb563359b62d9fac", uri="sip:127.0.0.1", response="f851c8cfca09863175061505e4c8026c", algorithm=MD5, cnonce="d9eea2e1f36a491394a36473d7032add", opaque="0fd71b7544daf33d", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj66a3f966398a43efab2b7a682170c3f1
+Call-ID: 2ec34d7de51745e183a6f7df6276d171
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=22e9625d953f492e9944b531631c41f1
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj66a3f966398a43efab2b7a682170c3f1
+CSeq: 19559 REGISTER
+Date: Sun, 01 Nov 2026 03:40:35 GMT
+Contact: <sip:dev-phone@10.46.141.171:61322;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPjdda388b1eff7446e8e51808600bd5b1a
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c586eb26bc6541fe9fccda9d75b415c8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 5ac95421e3a54d0ebaf69fe16484bab3
+CSeq: 28253 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj469933e0c312464abcae9b90ec49dddc">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:40:35.797Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPjdda388b1eff7446e8e51808600bd5b1a
+Call-ID: 5ac95421e3a54d0ebaf69fe16484bab3
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c586eb26bc6541fe9fccda9d75b415c8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjdda388b1eff7446e8e51808600bd5b1a
+CSeq: 28253 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793504435/2a60960fc5045afcfb563359b62d9fac",opaque="7a96471f4b0e2c78",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:37655 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport;branch=z9hG4bKPj15656a64c0b548b4bb836ac5f9c53809
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c586eb26bc6541fe9fccda9d75b415c8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 5ac95421e3a54d0ebaf69fe16484bab3
+CSeq: 28254 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793504435/2a60960fc5045afcfb563359b62d9fac", uri="sip:dev-phone@127.0.0.1", response="33dd265f85e7bb5b8dee1ae6a90dc2d4", algorithm=MD5, cnonce="e2a3da57b9394c01955dcb3ee707f62b", opaque="7a96471f4b0e2c78", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj469933e0c312464abcae9b90ec49dddc">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T03:40:35.797Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 03:40:35] [1;31mWARNING[0m[2104]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:37655 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:61322;rport=37655;received=172.19.0.1;branch=z9hG4bKPj15656a64c0b548b4bb836ac5f9c53809
+Call-ID: 5ac95421e3a54d0ebaf69fe16484bab3
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c586eb26bc6541fe9fccda9d75b415c8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj15656a64c0b548b4bb836ac5f9c53809
+CSeq: 28254 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (404 bytes) from UDP:172.19.0.1:46423 --->
+BYE sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj1f65050507b548e4babf5193e5055dd6
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cdeef2a8d13342c994bc56e12571c515
+To: <sip:1000@127.0.0.1>;tag=28b96b90-7b74-44b1-a969-8a3686cfc139
+Call-ID: 1b12a0b459ba47d59225d5189633b88b
+CSeq: 11794 BYE
+User-Agent: MicroSIP/3.22.16
+Content-Length:  0
+
+
+<--- Transmitting SIP response (411 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj1f65050507b548e4babf5193e5055dd6
+Call-ID: 1b12a0b459ba47d59225d5189633b88b
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=cdeef2a8d13342c994bc56e12571c515
+To: <sip:1000@127.0.0.1>;tag=28b96b90-7b74-44b1-a969-8a3686cfc139
+CSeq: 11794 BYE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000004 left 'simple_bridge' stasis-bridge <b4084aa4-286d-4b80-a0b9-44dc7e56e48d>
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d1810003100 left 'simple_bridge' stasis-bridge <b4084aa4-286d-4b80-a0b9-44dc7e56e48d>
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (987 bytes) from UDP:172.19.0.1:46423 --->
+INVITE sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjf4018771108e48ac9b6dbab23cb1ae1c
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+CSeq: 4726 INVITE
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Supported: replaces, 100rel, timer, norefersub
+Session-Expires: 1800
+Min-SE: 90
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/sdp
+Content-Length:   343
+
+v=0
+o=- 4002515064 4002515064 IN IP4 10.46.141.171
+s=pjmedia
+b=AS:84
+t=0 0
+a=X-nat:0
+m=audio 4000 RTP/AVP 8 0 101
+c=IN IP4 10.46.141.171
+b=TIAS:64000
+a=rtcp:4001 IN IP4 10.46.141.171
+a=sendrecv
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ssrc:1613366495 cname:01805fd839f6185b
+
+<--- Transmitting SIP response (574 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjf4018771108e48ac9b6dbab23cb1ae1c
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>;tag=z9hG4bKPjf4018771108e48ac9b6dbab23cb1ae1c
+CSeq: 4726 INVITE
+WWW-Authenticate: Digest realm="asterisk",nonce="1793506464/b83897597633f4c6c734f26f6760a412",opaque="0e572c6c43d32eec",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (378 bytes) from UDP:172.19.0.1:46423 --->
+ACK sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjf4018771108e48ac9b6dbab23cb1ae1c
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>;tag=z9hG4bKPjf4018771108e48ac9b6dbab23cb1ae1c
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+CSeq: 4726 ACK
+Content-Length:  0
+
+
+<--- Received SIP request (1281 bytes) from UDP:172.19.0.1:46423 --->
+INVITE sip:1000@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj34e848b7d3ff414dba29c3dce74a90a1
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+CSeq: 4727 INVITE
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Supported: replaces, 100rel, timer, norefersub
+Session-Expires: 1800
+Min-SE: 90
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793506464/b83897597633f4c6c734f26f6760a412", uri="sip:1000@127.0.0.1", response="290fce2fab210418ab10de3d7fc62cd8", algorithm=MD5, cnonce="7b0795eefbde404eaee5db0a2e4c9a0f", opaque="0e572c6c43d32eec", qop=auth, nc=00000001
+Content-Type: application/sdp
+Content-Length:   343
+
+v=0
+o=- 4002515064 4002515064 IN IP4 10.46.141.171
+s=pjmedia
+b=AS:84
+t=0 0
+a=X-nat:0
+m=audio 4000 RTP/AVP 8 0 101
+c=IN IP4 10.46.141.171
+b=TIAS:64000
+a=rtcp:4001 IN IP4 10.46.141.171
+a=sendrecv
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ssrc:1613366495 cname:01805fd839f6185b
+
+<--- Transmitting SIP response (376 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 100 Trying
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj34e848b7d3ff414dba29c3dce74a90a1
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>
+CSeq: 4727 INVITE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[Nov  1 04:14:24] [1;33mNOTICE[0m[3505]: [1;37mres_pjsip_geolocation.c[0m:[1;37m194[0m [1;37mhandle_incoming_request[0m:  PJSIP/dev-phone-00000005: Endpoint has no geoloc_incoming_call_profile. Done.
+[1;30m    -- [0mExecuting [1000@call-e-inbound:1] [1;36mNoOp[0m("[1;35mPJSIP/dev-phone-00000005[0m", "[1;35mCall-E inbound channel accepted for extension 1000[0m") in new stack
+[1;30m    -- [0mExecuting [1000@call-e-inbound:2] [1;36mStasis[0m("[1;35mPJSIP/dev-phone-00000005[0m", "[1;35mcall-e[0m") in new stack
+<--- Transmitting SIP response (921 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj34e848b7d3ff414dba29c3dce74a90a1
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>;tag=25deb453-8491-47fe-be23-f6dd9fa44f42
+CSeq: 4727 INVITE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Contact: <sip:127.0.0.1:5060>
+Allow: OPTIONS, REGISTER, SUBSCRIBE, NOTIFY, PUBLISH, INVITE, ACK, BYE, CANCEL, UPDATE, PRACK, REFER, MESSAGE
+Supported: 100rel, timer, replaces, norefersub
+Session-Expires: 1800;refresher=uac
+Require: timer
+Content-Type: application/sdp
+Content-Length:   231
+
+v=0
+o=- 4002515064 4002515066 IN IP4 127.0.0.1
+s=Asterisk
+c=IN IP4 127.0.0.1
+t=0 0
+m=audio 10048 RTP/AVP 0 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=fmtp:101 0-16
+a=ptime:20
+a=maxptime:150
+a=sendrecv
+
+<--- Received SIP request (373 bytes) from UDP:172.19.0.1:46423 --->
+ACK sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjb283b6a92aa542b0844a5cb3bf22ae27
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>;tag=25deb453-8491-47fe-be23-f6dd9fa44f42
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+CSeq: 4727 ACK
+Content-Length:  0
+
+
+[1;30m    -- [0mCalled voice-service:20004
+[1;30m    -- [0mUnicastRTP/voice-service-0x7d186c007b50 answered
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000005 joined 'simple_bridge' stasis-bridge <7fbf8f5a-6be7-4fbb-8162-af0b07052118>
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d186c007b50 joined 'simple_bridge' stasis-bridge <7fbf8f5a-6be7-4fbb-8162-af0b07052118>
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjbc5e8cd274e14f81ae393de662ce09dd
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=042badf744ff4a318693c2b74fcca9a0
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33984 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjbc5e8cd274e14f81ae393de662ce09dd
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=042badf744ff4a318693c2b74fcca9a0
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjbc5e8cd274e14f81ae393de662ce09dd
+CSeq: 33984 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793506523/0cdb5da29bd4cc48a56d932cce4e5abf",opaque="15021c6f27570a6f",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj936f2bcc5b2e4f68b486ef3b04eaa9b9
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=042badf744ff4a318693c2b74fcca9a0
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33985 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793506523/0cdb5da29bd4cc48a56d932cce4e5abf", uri="sip:127.0.0.1", response="50a5ac8e3f984e7310c5f9258eb14e92", algorithm=MD5, cnonce="9ac8d51f1d9e47079cf9b852dd86f32c", opaque="15021c6f27570a6f", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj936f2bcc5b2e4f68b486ef3b04eaa9b9
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=042badf744ff4a318693c2b74fcca9a0
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj936f2bcc5b2e4f68b486ef3b04eaa9b9
+CSeq: 33985 REGISTER
+Date: Sun, 01 Nov 2026 04:15:23 GMT
+Contact: <sip:dev-phone@10.46.141.171:51534;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjc72a7dc093b04b599758314ee1b0b4cd
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f68e7b0b1ab44561b278ffe9fc1d2075
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 414e464df6c24d26a161579b53b7bb68
+CSeq: 34468 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pjf2479238484f42b4a1beb1d96f1f0066">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:15:23.421Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjc72a7dc093b04b599758314ee1b0b4cd
+Call-ID: 414e464df6c24d26a161579b53b7bb68
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f68e7b0b1ab44561b278ffe9fc1d2075
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjc72a7dc093b04b599758314ee1b0b4cd
+CSeq: 34468 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793506523/0cdb5da29bd4cc48a56d932cce4e5abf",opaque="284020a036514cfb",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjf18a2e3d48714fbf863841069bd43b97
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f68e7b0b1ab44561b278ffe9fc1d2075
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 414e464df6c24d26a161579b53b7bb68
+CSeq: 34469 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793506523/0cdb5da29bd4cc48a56d932cce4e5abf", uri="sip:dev-phone@127.0.0.1", response="cb2cd4e1c5b6a3fdce18bc7eaa351930", algorithm=MD5, cnonce="fb4e9a92801a437ba9e07c0c745cebc9", opaque="284020a036514cfb", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pjf2479238484f42b4a1beb1d96f1f0066">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:15:23.421Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:15:23] [1;31mWARNING[0m[3505]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjf18a2e3d48714fbf863841069bd43b97
+Call-ID: 414e464df6c24d26a161579b53b7bb68
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f68e7b0b1ab44561b278ffe9fc1d2075
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjf18a2e3d48714fbf863841069bd43b97
+CSeq: 34469 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj79edbc3f2bed486bab04428b2313df3e
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=70e23b48c2b1416fb334cbf026c5cfa0
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 42ee62d957de4d8fbf1d4dc83db27509
+CSeq: 40765 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj34e80e7f27724930a893121b99a62a10">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:15:53.931Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj79edbc3f2bed486bab04428b2313df3e
+Call-ID: 42ee62d957de4d8fbf1d4dc83db27509
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=70e23b48c2b1416fb334cbf026c5cfa0
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj79edbc3f2bed486bab04428b2313df3e
+CSeq: 40765 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793506553/6b2b8d048b3e5ab31da2c996e8255419",opaque="4f0f1f231150d9f6",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj54c3d8071d2a40ebbd0d4cadd81808c2
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=70e23b48c2b1416fb334cbf026c5cfa0
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 42ee62d957de4d8fbf1d4dc83db27509
+CSeq: 40766 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793506553/6b2b8d048b3e5ab31da2c996e8255419", uri="sip:dev-phone@127.0.0.1", response="602c82af4c360e301871fd074cc9e6cc", algorithm=MD5, cnonce="1b7aa9fa073d48b58263dfd296f59865", opaque="4f0f1f231150d9f6", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj34e80e7f27724930a893121b99a62a10">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:15:53.931Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:15:53] [1;31mWARNING[0m[3505]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj54c3d8071d2a40ebbd0d4cadd81808c2
+Call-ID: 42ee62d957de4d8fbf1d4dc83db27509
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=70e23b48c2b1416fb334cbf026c5cfa0
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj54c3d8071d2a40ebbd0d4cadd81808c2
+CSeq: 40766 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (403 bytes) from UDP:172.19.0.1:46423 --->
+BYE sip:127.0.0.1:5060 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj056905bcba3c496e9badca9a67dfb3df
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>;tag=25deb453-8491-47fe-be23-f6dd9fa44f42
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+CSeq: 4728 BYE
+User-Agent: MicroSIP/3.22.16
+Content-Length:  0
+
+
+<--- Transmitting SIP response (410 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj056905bcba3c496e9badca9a67dfb3df
+Call-ID: 44bf92a0f36f4355ad6bbbe3916b04c4
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=dcc46698503a4ec6a017757beb7cff17
+To: <sip:1000@127.0.0.1>;tag=25deb453-8491-47fe-be23-f6dd9fa44f42
+CSeq: 4728 BYE
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mChannel PJSIP/dev-phone-00000005 left 'simple_bridge' stasis-bridge <7fbf8f5a-6be7-4fbb-8162-af0b07052118>
+[1;30m    -- [0mChannel UnicastRTP/voice-service-0x7d186c007b50 left 'simple_bridge' stasis-bridge <7fbf8f5a-6be7-4fbb-8162-af0b07052118>
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj8f3e9c3a22b5445291d890999287114e
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=79af81bc39bb418c96a79ac4415379ef
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33986 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj8f3e9c3a22b5445291d890999287114e
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=79af81bc39bb418c96a79ac4415379ef
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj8f3e9c3a22b5445291d890999287114e
+CSeq: 33986 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793506817/16766c4ec0fe4a3a20caf89769e4f70a",opaque="0506517818a08804",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj1fd2705a740f4b508db5a94a259acd81
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=79af81bc39bb418c96a79ac4415379ef
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33987 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793506817/16766c4ec0fe4a3a20caf89769e4f70a", uri="sip:127.0.0.1", response="3578ed710acc61812a04e119526caf1e", algorithm=MD5, cnonce="9ac8d51f1d9e47079cf9b852dd86f32c", opaque="0506517818a08804", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj1fd2705a740f4b508db5a94a259acd81
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=79af81bc39bb418c96a79ac4415379ef
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj1fd2705a740f4b508db5a94a259acd81
+CSeq: 33987 REGISTER
+Date: Sun, 01 Nov 2026 04:20:17 GMT
+Contact: <sip:dev-phone@10.46.141.171:51534;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj775025d1e32145fcb173db50e797f9f3
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=035c5a61d08848f9ad7a255c88828a2d
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c44ecca2511a4530a554fbaa27a16ee5
+CSeq: 55665 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj2f1c70ed1c614de284e3ae5d450bc56f">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:20:17.540Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj775025d1e32145fcb173db50e797f9f3
+Call-ID: c44ecca2511a4530a554fbaa27a16ee5
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=035c5a61d08848f9ad7a255c88828a2d
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj775025d1e32145fcb173db50e797f9f3
+CSeq: 55665 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793506817/16766c4ec0fe4a3a20caf89769e4f70a",opaque="0f9d25e7451315c3",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj4b09776fb2eb4aa6920c3726e1653eaf
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=035c5a61d08848f9ad7a255c88828a2d
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c44ecca2511a4530a554fbaa27a16ee5
+CSeq: 55666 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793506817/16766c4ec0fe4a3a20caf89769e4f70a", uri="sip:dev-phone@127.0.0.1", response="4fb98a9c05d534cb00e923474341462d", algorithm=MD5, cnonce="9f3cfade994645f085eed3d32324c93e", opaque="0f9d25e7451315c3", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj2f1c70ed1c614de284e3ae5d450bc56f">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:20:17.540Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:20:17] [1;31mWARNING[0m[3708]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj4b09776fb2eb4aa6920c3726e1653eaf
+Call-ID: c44ecca2511a4530a554fbaa27a16ee5
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=035c5a61d08848f9ad7a255c88828a2d
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj4b09776fb2eb4aa6920c3726e1653eaf
+CSeq: 55666 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj0674a4ba9811481a88fd64c9cb082c66
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=5e66c1f313d64ed483784d0c6d6c249d
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 084b3e90218a45aa92b6e3527ca5b886
+CSeq: 32497 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pja82d6cc8d09b44ceb833a1fab597e505">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:20:53.938Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj0674a4ba9811481a88fd64c9cb082c66
+Call-ID: 084b3e90218a45aa92b6e3527ca5b886
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=5e66c1f313d64ed483784d0c6d6c249d
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj0674a4ba9811481a88fd64c9cb082c66
+CSeq: 32497 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793506853/d66a2cce594a7dbb5decb2ac23cfd35e",opaque="49e96ee872cd2442",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj0dc91f8d19be40d491cad4e3022158e3
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=5e66c1f313d64ed483784d0c6d6c249d
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 084b3e90218a45aa92b6e3527ca5b886
+CSeq: 32498 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793506853/d66a2cce594a7dbb5decb2ac23cfd35e", uri="sip:dev-phone@127.0.0.1", response="2c8b7d6b58b208590809d1835979f6de", algorithm=MD5, cnonce="2e72bf7af63c44238c87219dd9bd87f0", opaque="49e96ee872cd2442", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pja82d6cc8d09b44ceb833a1fab597e505">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:20:53.938Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:20:53] [1;31mWARNING[0m[3708]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj0dc91f8d19be40d491cad4e3022158e3
+Call-ID: 084b3e90218a45aa92b6e3527ca5b886
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=5e66c1f313d64ed483784d0c6d6c249d
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj0dc91f8d19be40d491cad4e3022158e3
+CSeq: 32498 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj6015cad6b8474edf9ff1118e74c32e88
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f6d5641472154028abb2fbce10e2c533
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33988 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj6015cad6b8474edf9ff1118e74c32e88
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f6d5641472154028abb2fbce10e2c533
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj6015cad6b8474edf9ff1118e74c32e88
+CSeq: 33988 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507111/5291af0c1ea5f5e0301c2463e8a87975",opaque="7ec7d0d67c630690",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj0bbb485923914e2fadd134d6dd29673d
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f6d5641472154028abb2fbce10e2c533
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33989 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507111/5291af0c1ea5f5e0301c2463e8a87975", uri="sip:127.0.0.1", response="10c4dfe70350241c28c88ca72bbb668f", algorithm=MD5, cnonce="9ac8d51f1d9e47079cf9b852dd86f32c", opaque="7ec7d0d67c630690", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj0bbb485923914e2fadd134d6dd29673d
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=f6d5641472154028abb2fbce10e2c533
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj0bbb485923914e2fadd134d6dd29673d
+CSeq: 33989 REGISTER
+Date: Sun, 01 Nov 2026 04:25:11 GMT
+Contact: <sip:dev-phone@10.46.141.171:51534;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj96ff79896cc5471da222ac93db7b9473
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c992f58aca8740019179660cc1e9f321
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 9ebcf8affb5d4c76af4695bf16a8c60c
+CSeq: 58436 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj73f68bd445aa4e4580dda623e09cb530">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:25:11.583Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj96ff79896cc5471da222ac93db7b9473
+Call-ID: 9ebcf8affb5d4c76af4695bf16a8c60c
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c992f58aca8740019179660cc1e9f321
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj96ff79896cc5471da222ac93db7b9473
+CSeq: 58436 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507111/5291af0c1ea5f5e0301c2463e8a87975",opaque="7200792a2a728e0a",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPje5a4ba8f946641d8b46da183a3c975cf
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c992f58aca8740019179660cc1e9f321
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 9ebcf8affb5d4c76af4695bf16a8c60c
+CSeq: 58437 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507111/5291af0c1ea5f5e0301c2463e8a87975", uri="sip:dev-phone@127.0.0.1", response="b056c5a3ba30fc112777fd9564cf67b8", algorithm=MD5, cnonce="a536a9ddb38b4cd190ad12d956b7f7c2", opaque="7200792a2a728e0a", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj73f68bd445aa4e4580dda623e09cb530">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:25:11.583Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:25:11] [1;31mWARNING[0m[3924]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPje5a4ba8f946641d8b46da183a3c975cf
+Call-ID: 9ebcf8affb5d4c76af4695bf16a8c60c
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c992f58aca8740019179660cc1e9f321
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPje5a4ba8f946641d8b46da183a3c975cf
+CSeq: 58437 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj78db3f7adc0441caa38c5e199d9c801e
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=17d25e60867242b58fa59387f5055bee
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 45669dcc442045d7b7bf8df04f46cb5e
+CSeq: 48509 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pjc32d5942537d401aac6057fe21924b1d">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:25:53.943Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj78db3f7adc0441caa38c5e199d9c801e
+Call-ID: 45669dcc442045d7b7bf8df04f46cb5e
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=17d25e60867242b58fa59387f5055bee
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj78db3f7adc0441caa38c5e199d9c801e
+CSeq: 48509 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507153/1ef4ad314ca747c3a20a4cd5ea096614",opaque="18028c0556b81960",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj167675ca26de44f4870f528c91457022
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=17d25e60867242b58fa59387f5055bee
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 45669dcc442045d7b7bf8df04f46cb5e
+CSeq: 48510 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507153/1ef4ad314ca747c3a20a4cd5ea096614", uri="sip:dev-phone@127.0.0.1", response="046da62f00032adc2ecc986eb570dd30", algorithm=MD5, cnonce="8a09ef9353b84befb4ed3a864332201d", opaque="18028c0556b81960", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pjc32d5942537d401aac6057fe21924b1d">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:25:53.943Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:25:53] [1;31mWARNING[0m[3924]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj167675ca26de44f4870f528c91457022
+Call-ID: 45669dcc442045d7b7bf8df04f46cb5e
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=17d25e60867242b58fa59387f5055bee
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj167675ca26de44f4870f528c91457022
+CSeq: 48510 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj48b2e998e8d64e0cb19815f010a9852f
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c8797c8eb32d4383b1132a2058fa10f5
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33990 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj48b2e998e8d64e0cb19815f010a9852f
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c8797c8eb32d4383b1132a2058fa10f5
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj48b2e998e8d64e0cb19815f010a9852f
+CSeq: 33990 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507405/8ec817a9fb350cafe4d7fe9d6f218176",opaque="6f9e76b34f61fb0e",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj3f35c3229d694d05b226810f696f6da5
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c8797c8eb32d4383b1132a2058fa10f5
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33991 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507405/8ec817a9fb350cafe4d7fe9d6f218176", uri="sip:127.0.0.1", response="cbe2b193d7039458a81a3521fd2da4d4", algorithm=MD5, cnonce="9ac8d51f1d9e47079cf9b852dd86f32c", opaque="6f9e76b34f61fb0e", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj3f35c3229d694d05b226810f696f6da5
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c8797c8eb32d4383b1132a2058fa10f5
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj3f35c3229d694d05b226810f696f6da5
+CSeq: 33991 REGISTER
+Date: Sun, 01 Nov 2026 04:30:05 GMT
+Contact: <sip:dev-phone@10.46.141.171:51534;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj4571a00acc6b4f93a7c7a8d9e03f5280
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=6121a75d32c64a90ad56c256b30a4862
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c8c9132080b7442cb1409ebbc617ff82
+CSeq: 52486 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj6dca860baf5540deb6705bc020e5f21e">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:30:05.615Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj4571a00acc6b4f93a7c7a8d9e03f5280
+Call-ID: c8c9132080b7442cb1409ebbc617ff82
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=6121a75d32c64a90ad56c256b30a4862
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj4571a00acc6b4f93a7c7a8d9e03f5280
+CSeq: 52486 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507405/8ec817a9fb350cafe4d7fe9d6f218176",opaque="33b0526e6dc78924",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj324a1b3ba6e148feba177202c738fcf6
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=6121a75d32c64a90ad56c256b30a4862
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c8c9132080b7442cb1409ebbc617ff82
+CSeq: 52487 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507405/8ec817a9fb350cafe4d7fe9d6f218176", uri="sip:dev-phone@127.0.0.1", response="8652505e89f2c2faa90bb58895126131", algorithm=MD5, cnonce="4b4ad7065d614f6e9e13bbe9e51118a3", opaque="33b0526e6dc78924", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj6dca860baf5540deb6705bc020e5f21e">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:30:05.615Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:30:05] [1;31mWARNING[0m[4100]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj324a1b3ba6e148feba177202c738fcf6
+Call-ID: c8c9132080b7442cb1409ebbc617ff82
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=6121a75d32c64a90ad56c256b30a4862
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj324a1b3ba6e148feba177202c738fcf6
+CSeq: 52487 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj4a9d0933bf12488f8e0fb2ccd6eac12c
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=9d61e869ab9b461cb303372cd2b56c79
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 7cdc2f13c7ef491594d00a297dd993fe
+CSeq: 24969 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj96e90ece4a5645ee85326ba97172dc03">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:30:54.120Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj4a9d0933bf12488f8e0fb2ccd6eac12c
+Call-ID: 7cdc2f13c7ef491594d00a297dd993fe
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=9d61e869ab9b461cb303372cd2b56c79
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj4a9d0933bf12488f8e0fb2ccd6eac12c
+CSeq: 24969 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507454/cf825190a499292d5af81868bb97c5d8",opaque="0e509b16635d7c34",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPja5143c11da8b4d0ea75606a9ef72b47f
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=9d61e869ab9b461cb303372cd2b56c79
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 7cdc2f13c7ef491594d00a297dd993fe
+CSeq: 24970 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507454/cf825190a499292d5af81868bb97c5d8", uri="sip:dev-phone@127.0.0.1", response="c62d263b0336511f86a0fd7f8b697709", algorithm=MD5, cnonce="a2e478a545f7413b871f3976dcd9c36e", opaque="0e509b16635d7c34", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj96e90ece4a5645ee85326ba97172dc03">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:30:54.120Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:30:54] [1;31mWARNING[0m[4100]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPja5143c11da8b4d0ea75606a9ef72b47f
+Call-ID: 7cdc2f13c7ef491594d00a297dd993fe
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=9d61e869ab9b461cb303372cd2b56c79
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPja5143c11da8b4d0ea75606a9ef72b47f
+CSeq: 24970 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj10b063d368024123a3c9d0f1058c82d4
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=294e6b1071544d2a975c35954c4fc956
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33992 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj10b063d368024123a3c9d0f1058c82d4
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=294e6b1071544d2a975c35954c4fc956
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33992 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj10b063d368024123a3c9d0f1058c82d4
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=294e6b1071544d2a975c35954c4fc956
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj10b063d368024123a3c9d0f1058c82d4
+CSeq: 33992 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507700/00bcbcebdb9752b1de264f2f524130a6",opaque="6971b1794af93332",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj10b063d368024123a3c9d0f1058c82d4
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=294e6b1071544d2a975c35954c4fc956
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj10b063d368024123a3c9d0f1058c82d4
+CSeq: 33992 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507700/00bcbcebdb9752b1de264f2f524130a6",opaque="4617c12073fd6100",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjb0273187c1ff4155af0d3758f81bb2c7
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=294e6b1071544d2a975c35954c4fc956
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33993 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507700/00bcbcebdb9752b1de264f2f524130a6", uri="sip:127.0.0.1", response="a197d740351eda6a3c2b025f0793351e", algorithm=MD5, cnonce="9ac8d51f1d9e47079cf9b852dd86f32c", opaque="6971b1794af93332", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjb0273187c1ff4155af0d3758f81bb2c7
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=294e6b1071544d2a975c35954c4fc956
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjb0273187c1ff4155af0d3758f81bb2c7
+CSeq: 33993 REGISTER
+Date: Sun, 01 Nov 2026 04:35:00 GMT
+Contact: <sip:dev-phone@10.46.141.171:51534;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj0486f4f0f88240cebe081bf304c42691
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=03954971ea72407ea0764e6c2153d709
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2dc58f36bebe4627b3f08f07a20b2382
+CSeq: 36537 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj6fd4a9615a174bdfb16c1c9cb6411dc9">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:35:00.806Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj0486f4f0f88240cebe081bf304c42691
+Call-ID: 2dc58f36bebe4627b3f08f07a20b2382
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=03954971ea72407ea0764e6c2153d709
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj0486f4f0f88240cebe081bf304c42691
+CSeq: 36537 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507700/00bcbcebdb9752b1de264f2f524130a6",opaque="234d5ade06b2328a",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj15832aabc8c84a19b14bacefe46f5769
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=03954971ea72407ea0764e6c2153d709
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 2dc58f36bebe4627b3f08f07a20b2382
+CSeq: 36538 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507700/00bcbcebdb9752b1de264f2f524130a6", uri="sip:dev-phone@127.0.0.1", response="8d0220d308bf85f689f0b621d79a6c3b", algorithm=MD5, cnonce="5fc5dca1549c483d947b7aaab640d46d", opaque="234d5ade06b2328a", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj6fd4a9615a174bdfb16c1c9cb6411dc9">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:35:00.806Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:35:00] [1;31mWARNING[0m[4277]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj15832aabc8c84a19b14bacefe46f5769
+Call-ID: 2dc58f36bebe4627b3f08f07a20b2382
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=03954971ea72407ea0764e6c2153d709
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj15832aabc8c84a19b14bacefe46f5769
+CSeq: 36538 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjce53584c9e3d4bf0aeaf5189a7155f7b
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=a77e396690a34b38b706d4f55370e3e8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: a6f0d4b6e1db485e956281330f8ca349
+CSeq: 21682 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj3a5551b0435f40b0b37760b67aac0636">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:35:54.123Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjce53584c9e3d4bf0aeaf5189a7155f7b
+Call-ID: a6f0d4b6e1db485e956281330f8ca349
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=a77e396690a34b38b706d4f55370e3e8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjce53584c9e3d4bf0aeaf5189a7155f7b
+CSeq: 21682 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507754/fe7dfbb832e8b932de701c04b89ec5d5",opaque="3a74c5ce1a528d2a",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjf59aaf86a3364e3fb69f931279390e21
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=a77e396690a34b38b706d4f55370e3e8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: a6f0d4b6e1db485e956281330f8ca349
+CSeq: 21683 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507754/fe7dfbb832e8b932de701c04b89ec5d5", uri="sip:dev-phone@127.0.0.1", response="e69c2de73e902db43d5b726cd77a1880", algorithm=MD5, cnonce="eb46eb7d3f6742f280a137d38b8b1751", opaque="3a74c5ce1a528d2a", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj3a5551b0435f40b0b37760b67aac0636">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:35:54.123Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:35:54] [1;31mWARNING[0m[4277]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjf59aaf86a3364e3fb69f931279390e21
+Call-ID: a6f0d4b6e1db485e956281330f8ca349
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=a77e396690a34b38b706d4f55370e3e8
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjf59aaf86a3364e3fb69f931279390e21
+CSeq: 21683 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (558 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjd353788aa395424884b9406a0d025b85
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fc5efcfb7d06411a99dcda2cdf7e0551
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33994 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Content-Length:  0
+
+
+<--- Transmitting SIP response (594 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjd353788aa395424884b9406a0d025b85
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fc5efcfb7d06411a99dcda2cdf7e0551
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjd353788aa395424884b9406a0d025b85
+CSeq: 33994 REGISTER
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507994/e2147b97c639016ef26e5b05b3e2c8b3",opaque="480d59da57b0f9cf",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (847 bytes) from UDP:172.19.0.1:46423 --->
+REGISTER sip:127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj787b61dc127543b0af4f8226d006c3f4
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fc5efcfb7d06411a99dcda2cdf7e0551
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+CSeq: 33995 REGISTER
+User-Agent: MicroSIP/3.22.16
+Contact: "dev-phone" <sip:dev-phone@10.46.141.171:51534;ob>
+Expires: 300
+Allow: PRACK, INVITE, ACK, BYE, CANCEL, UPDATE, INFO, SUBSCRIBE, NOTIFY, REFER, MESSAGE, OPTIONS
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507994/e2147b97c639016ef26e5b05b3e2c8b3", uri="sip:127.0.0.1", response="efb71df324de910963437a699ce374bf", algorithm=MD5, cnonce="9ac8d51f1d9e47079cf9b852dd86f32c", opaque="480d59da57b0f9cf", qop=auth, nc=00000001
+Content-Length:  0
+
+
+<--- Transmitting SIP response (550 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj787b61dc127543b0af4f8226d006c3f4
+Call-ID: c5f0f69440434bddb6590bd37a201a85
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fc5efcfb7d06411a99dcda2cdf7e0551
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj787b61dc127543b0af4f8226d006c3f4
+CSeq: 33995 REGISTER
+Date: Sun, 01 Nov 2026 04:39:54 GMT
+Contact: <sip:dev-phone@10.46.141.171:51534;ob>;expires=299
+Expires: 300
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPjbf9f4ddf659342c78722e1af29bda5ea
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fc2465b37a6249539fcd879d331fd71b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 71d7048e9bde405ab90c2ba42a8dd06d
+CSeq: 48553 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj0414edbdb5364667b23eb80a83942414">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:39:54.850Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPjbf9f4ddf659342c78722e1af29bda5ea
+Call-ID: 71d7048e9bde405ab90c2ba42a8dd06d
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fc2465b37a6249539fcd879d331fd71b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPjbf9f4ddf659342c78722e1af29bda5ea
+CSeq: 48553 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793507994/e2147b97c639016ef26e5b05b3e2c8b3",opaque="2d484d29240c9eb5",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj8f93bc45618949cbad8ff7692a6dde0a
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fc2465b37a6249539fcd879d331fd71b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: 71d7048e9bde405ab90c2ba42a8dd06d
+CSeq: 48554 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793507994/e2147b97c639016ef26e5b05b3e2c8b3", uri="sip:dev-phone@127.0.0.1", response="17587b57712187dc7b5042c63ccfecdb", algorithm=MD5, cnonce="895815d7aaf247c0a18ac0dcbfaa8aa6", opaque="2d484d29240c9eb5", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pj0414edbdb5364667b23eb80a83942414">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:39:54.850Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:39:54] [1;31mWARNING[0m[4465]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj8f93bc45618949cbad8ff7692a6dde0a
+Call-ID: 71d7048e9bde405ab90c2ba42a8dd06d
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=fc2465b37a6249539fcd879d331fd71b
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj8f93bc45618949cbad8ff7692a6dde0a
+CSeq: 48554 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+<--- Received SIP request (755 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj765f57e1525449b29013da0afae36d8d
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c0f145027dab4041a67e0d669b7ba9e6
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: af79e4817ade4fd09414a68e5d0b5d8c
+CSeq: 33319 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pjba4ce784380a4739813c41736496d588">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:40:54.237Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+<--- Transmitting SIP response (593 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj765f57e1525449b29013da0afae36d8d
+Call-ID: af79e4817ade4fd09414a68e5d0b5d8c
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c0f145027dab4041a67e0d669b7ba9e6
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj765f57e1525449b29013da0afae36d8d
+CSeq: 33319 PUBLISH
+WWW-Authenticate: Digest realm="asterisk",nonce="1793508054/9ab073504f46d5749787e69dec96fac3",opaque="41d0614b703fc007",algorithm=MD5,qop="auth"
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+<--- Received SIP request (1054 bytes) from UDP:172.19.0.1:46423 --->
+PUBLISH sip:dev-phone@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport;branch=z9hG4bKPj1cd4339880e548fb87d5c1b1da5cd721
+Max-Forwards: 70
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c0f145027dab4041a67e0d669b7ba9e6
+To: "dev-phone" <sip:dev-phone@127.0.0.1>
+Call-ID: af79e4817ade4fd09414a68e5d0b5d8c
+CSeq: 33320 PUBLISH
+Event: presence
+User-Agent: MicroSIP/3.22.16
+Authorization: Digest username="dev-phone", realm="asterisk", nonce="1793508054/9ab073504f46d5749787e69dec96fac3", uri="sip:dev-phone@127.0.0.1", response="d112540c82f5c5f3d425b672b9fac4a7", algorithm=MD5, cnonce="5c067a1988674511bfd32aed11abf7b3", opaque="41d0614b703fc007", qop=auth, nc=00000001
+Content-Type: application/pidf+xml
+Content-Length:   306
+
+<?xml version="1.0" encoding="UTF-8"?>
+<presence entity="sip:dev-phone@127.0.0.1" xmlns="urn:ietf:params:xml:ns:pidf">
+ <tuple id="pjba4ce784380a4739813c41736496d588">
+  <status>
+   <basic>open</basic>
+  </status>
+  <timestamp>2026-11-01T04:40:54.237Z</timestamp>
+  <note>Idle</note>
+ </tuple>
+</presence>
+
+[Nov  1 04:40:54] [1;31mWARNING[0m[4465]: [1;37mres_pjsip_pubsub.c[0m:[1;37m3394[0m [1;37mpubsub_on_rx_publish_request[0m: No registered publish handler for event presence from dev-phone
+<--- Transmitting SIP response (444 bytes) to UDP:172.19.0.1:46423 --->
+SIP/2.0 489 Bad Event
+Via: SIP/2.0/UDP 10.46.141.171:51534;rport=46423;received=172.19.0.1;branch=z9hG4bKPj1cd4339880e548fb87d5c1b1da5cd721
+Call-ID: af79e4817ade4fd09414a68e5d0b5d8c
+From: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=c0f145027dab4041a67e0d669b7ba9e6
+To: "dev-phone" <sip:dev-phone@127.0.0.1>;tag=z9hG4bKPj1cd4339880e548fb87d5c1b1da5cd721
+CSeq: 33320 PUBLISH
+Server: Asterisk PBX 16.28.0~dfsg-0+deb11u4
+Content-Length:  0
+
+
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected
+[1;30m    -- [0mRemote UNIX connection
+[1;30m    -- [0mRemote UNIX connection disconnected

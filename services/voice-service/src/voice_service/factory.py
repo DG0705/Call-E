@@ -36,6 +36,7 @@ class STTProviderFactory:
             api_key=settings.deepgram_api_key,
             model=settings.deepgram_model or "nova-2",
             default_language=settings.deepgram_language or "en",
+            keywords=settings.deepgram_keywords,
         )
 
     @staticmethod
@@ -58,6 +59,7 @@ class STTProviderFactory:
             model=settings.deepgram_model or "nova-2",
             default_language=settings.deepgram_language or "en",
             endpointing_ms=endpointing_ms,
+            keywords=settings.deepgram_keywords,
         )
 
 

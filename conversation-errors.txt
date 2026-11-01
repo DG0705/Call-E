@@ -1,0 +1,834 @@
+﻿
+  knowledge-service-1  | 2026-11-01T10:23:23.780804716Z INFO:     Started server process [1]
+  knowledge-service-1  | 2026-11-01T10:23:23.784398609Z INFO:     Waiting for application startup.
+> knowledge-service-1  | 2026-11-01T10:23:24.685298599Z {"timestamp": "2026-11-01T10:23:24.684944+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": null}
+> knowledge-service-1  | 2026-11-01T10:23:24.699870046Z {"timestamp": "2026-11-01T10:23:24.685442+00:00", "level": "WARNING", "logger": 
+"knowledge_service.readiness", "service": "knowledge-service", "message": "EMBEDDING_NOT_READY attempt=1/1 cause=EmbeddingError", 
+"request_id": null}
+> knowledge-service-1  | 2026-11-01T10:23:24.699915158Z {"timestamp": "2026-11-01T10:23:24.685830+00:00", "level": "ERROR", "logger": 
+"knowledge_service.readiness", "service": "knowledge-service", "message": "EMBEDDING_READINESS_FAILED provider=openai_compatible \u2014 
+RAG retrieval is unavailable; /ready reports 503 until an embedding request succeeds.", "request_id": null}
+  knowledge-service-1  | 2026-11-01T10:23:24.699923138Z INFO:     Application startup complete.
+  knowledge-service-1  | 2026-11-01T10:23:24.701934519Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+> knowledge-service-1  | 2026-11-01T10:23:28.332708429Z {"timestamp": "2026-11-01T10:23:28.330535+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "95b774a8-1e2a-410b-90e3-8e0590726f85"}
+  knowledge-service-1  | 2026-11-01T10:23:28.333198368Z INFO:     127.0.0.1:34302 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:23:34.166576722Z {"timestamp": "2026-11-01T10:23:34.166243+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "210bc5c9-59c9-4fd3-93f9-61d98b167167"}
+  knowledge-service-1  | 2026-11-01T10:23:34.167067060Z INFO:     127.0.0.1:57026 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:23:39.875827025Z {"timestamp": "2026-11-01T10:23:39.875531+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "28ef76e7-0c13-492e-b42d-e0f5eb8180fe"}
+  knowledge-service-1  | 2026-11-01T10:23:39.876259599Z INFO:     127.0.0.1:48894 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:23:45.362134618Z {"timestamp": "2026-11-01T10:23:45.361790+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "2fbca254-bfaa-4364-a083-ed756ca2accf"}
+  knowledge-service-1  | 2026-11-01T10:23:45.362490332Z INFO:     127.0.0.1:48962 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:23:50.892347422Z {"timestamp": "2026-11-01T10:23:50.892075+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "a3b2cfd8-7180-43fc-b858-116fdd239d9f"}
+  knowledge-service-1  | 2026-11-01T10:23:50.892659876Z INFO:     127.0.0.1:40948 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:23:56.263716787Z {"timestamp": "2026-11-01T10:23:56.263440+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "8f34c0b9-7e81-4a0e-9f3d-2bb2977196c7"}
+  knowledge-service-1  | 2026-11-01T10:23:56.263976992Z INFO:     127.0.0.1:41026 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:01.636551254Z {"timestamp": "2026-11-01T10:24:01.636314+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "c441d924-1a8e-4946-ab16-b3f37c99c9df"}
+  knowledge-service-1  | 2026-11-01T10:24:01.636808494Z INFO:     127.0.0.1:50344 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:07.054155805Z {"timestamp": "2026-11-01T10:24:07.053444+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "bad874cb-07a4-41ff-8bc8-f719c76f19cb"}
+  knowledge-service-1  | 2026-11-01T10:24:07.054701266Z INFO:     127.0.0.1:50422 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:13.394908087Z {"timestamp": "2026-11-01T10:24:13.394107+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "56fded4d-8dde-4e5b-8c98-58251a4c8655"}
+> knowledge-service-1  | 2026-11-01T10:24:13.398942976Z INFO:     127.0.0.1:41946 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:19.552670843Z {"timestamp": "2026-11-01T10:24:19.550712+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "374d3a62-5b82-4c7c-8e79-df6db2a3b516"}
+  knowledge-service-1  | 2026-11-01T10:24:19.558978877Z INFO:     127.0.0.1:49058 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:26.425270921Z {"timestamp": "2026-11-01T10:24:26.418118+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "8a49487f-f723-434f-ad79-319113639893"}
+  knowledge-service-1  | 2026-11-01T10:24:26.426113366Z INFO:     127.0.0.1:49120 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:32.153218546Z {"timestamp": "2026-11-01T10:24:32.152687+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "e8d998a8-949f-41ce-af91-339aef403100"}
+  knowledge-service-1  | 2026-11-01T10:24:32.154643833Z INFO:     127.0.0.1:52466 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:38.817838935Z {"timestamp": "2026-11-01T10:24:38.816008+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "6c61177f-96ed-4ba3-8d65-790809373398"}
+  knowledge-service-1  | 2026-11-01T10:24:38.851590419Z INFO:     127.0.0.1:52562 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:45.687640894Z {"timestamp": "2026-11-01T10:24:45.685793+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "e4048e49-c4b4-4eb5-ade7-0c9d94653331"}
+  knowledge-service-1  | 2026-11-01T10:24:45.691843475Z INFO:     127.0.0.1:53556 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:51.548443016Z {"timestamp": "2026-11-01T10:24:51.547692+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "2b553f01-199e-44a3-b251-72d7652803cd"}
+  knowledge-service-1  | 2026-11-01T10:24:51.550996990Z INFO:     127.0.0.1:40102 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:24:57.752358798Z {"timestamp": "2026-11-01T10:24:57.751821+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "a5dc553e-1a20-4f30-9e50-c3485e5f0f25"}
+  knowledge-service-1  | 2026-11-01T10:24:57.753054232Z INFO:     127.0.0.1:40148 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:25:03.537120078Z {"timestamp": "2026-11-01T10:25:03.536871+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "29723cdb-6c72-4461-b574-67620fc990be"}
+  knowledge-service-1  | 2026-11-01T10:25:03.537513578Z INFO:     127.0.0.1:53010 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:25:34.267720759Z {"timestamp": "2026-11-01T10:25:34.267072+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "6d50ab89-dbfe-4228-807b-78d4224aa68e"}
+  knowledge-service-1  | 2026-11-01T10:25:34.270002024Z INFO:     127.0.0.1:36208 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:26:04.762143007Z {"timestamp": "2026-11-01T10:26:04.761822+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "a00ecaf1-d6e7-46ba-80d8-b84cce5dfc5f"}
+  knowledge-service-1  | 2026-11-01T10:26:04.762650104Z INFO:     127.0.0.1:59880 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:26:35.082982787Z {"timestamp": "2026-11-01T10:26:35.082742+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "27e51d3b-7e20-4a14-a650-0ffd101a2849"}
+  knowledge-service-1  | 2026-11-01T10:26:35.083222133Z INFO:     127.0.0.1:39088 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:27:05.360982491Z {"timestamp": "2026-11-01T10:27:05.360753+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "691e69a4-3caa-4a4f-be50-a0ffeeb2caa1"}
+  knowledge-service-1  | 2026-11-01T10:27:05.361666994Z INFO:     127.0.0.1:35938 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:27:36.094044160Z {"timestamp": "2026-11-01T10:27:36.093724+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "26f80253-5226-484a-805e-b3d5c4f11a13"}
+  knowledge-service-1  | 2026-11-01T10:27:36.094587055Z INFO:     127.0.0.1:32886 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:28:06.414042571Z {"timestamp": "2026-11-01T10:28:06.413482+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "e49bb44c-ae4d-4891-9f6a-3824786c1047"}
+  knowledge-service-1  | 2026-11-01T10:28:06.414363272Z INFO:     127.0.0.1:52776 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:28:36.769369478Z {"timestamp": "2026-11-01T10:28:36.769109+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "d2cc0534-3151-487e-b074-7ef04e845fec"}
+  knowledge-service-1  | 2026-11-01T10:28:36.769687993Z INFO:     127.0.0.1:60930 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:29:07.082595862Z {"timestamp": "2026-11-01T10:29:07.081756+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "c61de51b-0560-4ef7-b793-789cfad2f29e"}
+  knowledge-service-1  | 2026-11-01T10:29:07.082944121Z INFO:     127.0.0.1:40026 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:29:37.439484366Z {"timestamp": "2026-11-01T10:29:37.438826+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "2ccf8caa-0952-42a7-ad83-b7879ac1fae1"}
+  knowledge-service-1  | 2026-11-01T10:29:37.441228630Z INFO:     127.0.0.1:48974 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:30:08.425259212Z {"timestamp": "2026-11-01T10:30:08.423129+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "36c2a7ca-efac-4eba-b92e-39da5cbb1b6f"}
+  knowledge-service-1  | 2026-11-01T10:30:08.432831980Z INFO:     127.0.0.1:55644 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:30:38.972531776Z {"timestamp": "2026-11-01T10:30:38.971530+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "266608e5-2859-4be0-a0db-e63517a8436a"}
+  knowledge-service-1  | 2026-11-01T10:30:38.977253917Z INFO:     127.0.0.1:39776 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:31:09.368576930Z {"timestamp": "2026-11-01T10:31:09.367638+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "4cdb4d3d-4c6e-4c4b-9bbb-6b37adab1a6a"}
+  knowledge-service-1  | 2026-11-01T10:31:09.372430373Z INFO:     127.0.0.1:54752 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:31:39.821810020Z {"timestamp": "2026-11-01T10:31:39.820868+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "335233f0-d8de-45df-a608-3ed231b650e8"}
+  knowledge-service-1  | 2026-11-01T10:31:39.826219536Z INFO:     127.0.0.1:48742 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:32:11.164817101Z {"timestamp": "2026-11-01T10:32:11.163590+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "fcbda630-77dd-41cd-bf4b-f9d0c07319bf"}
+  knowledge-service-1  | 2026-11-01T10:32:11.169834322Z INFO:     127.0.0.1:40786 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:32:41.773415993Z {"timestamp": "2026-11-01T10:32:41.771935+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "e45383df-197a-4ffd-91cf-c29dcb158d3c"}
+  knowledge-service-1  | 2026-11-01T10:32:41.780042144Z INFO:     127.0.0.1:47620 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:33:12.197188106Z {"timestamp": "2026-11-01T10:33:12.196544+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "dab199cb-d7ae-4674-a1e2-411af60ce786"}
+  knowledge-service-1  | 2026-11-01T10:33:12.200090869Z INFO:     127.0.0.1:54508 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:33:42.628963852Z {"timestamp": "2026-11-01T10:33:42.627867+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "fc131f80-9f71-4424-957d-e47afc6cf04d"}
+  knowledge-service-1  | 2026-11-01T10:33:42.633113368Z INFO:     127.0.0.1:46308 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:34:13.169703442Z {"timestamp": "2026-11-01T10:34:13.168494+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "050ea098-6fe8-4a7a-a3f6-1dc095780628"}
+  knowledge-service-1  | 2026-11-01T10:34:13.176226512Z INFO:     127.0.0.1:48348 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:34:43.567443423Z {"timestamp": "2026-11-01T10:34:43.566597+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "0bb0045a-82d9-4e4d-8be4-2de75cf503f1"}
+  knowledge-service-1  | 2026-11-01T10:34:43.570892526Z INFO:     127.0.0.1:47458 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:35:18.821510073Z {"timestamp": "2026-11-01T10:35:18.725341+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "f443a1b0-1401-423b-88e7-8a55367a0274"}
+  knowledge-service-1  | 2026-11-01T10:35:18.823451655Z INFO:     127.0.0.1:58014 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:35:49.276165898Z {"timestamp": "2026-11-01T10:35:49.275364+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "e857b064-d156-4b42-a4bb-f495adbe61dd"}
+  knowledge-service-1  | 2026-11-01T10:35:49.279019035Z INFO:     127.0.0.1:37244 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:36:19.597984763Z {"timestamp": "2026-11-01T10:36:19.597701+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "1f78a926-a86c-47be-b32f-a678efbffd03"}
+  knowledge-service-1  | 2026-11-01T10:36:19.598264810Z INFO:     127.0.0.1:48860 - "GET /ready HTTP/1.1" 503 Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:36:29.414631647Z {"timestamp": "2026-11-01T10:36:29.414364+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"47c89bb5-2b87-4449-99a3-7572905ea266"}
+> knowledge-service-1  | 2026-11-01T10:36:29.495379187Z {"timestamp": "2026-11-01T10:36:29.495046+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "47c89bb5-2b87-4449-99a3-7572905ea266"}
+  knowledge-service-1  | 2026-11-01T10:36:29.504364017Z INFO:     172.19.0.13:54468 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:36:35.041086486Z {"timestamp": "2026-11-01T10:36:35.040820+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"937361d6-e7dd-474a-b62e-eb824aa46068"}
+> knowledge-service-1  | 2026-11-01T10:36:35.048815679Z {"timestamp": "2026-11-01T10:36:35.048534+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "937361d6-e7dd-474a-b62e-eb824aa46068"}
+  knowledge-service-1  | 2026-11-01T10:36:35.049155330Z INFO:     172.19.0.13:54470 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:36:42.222417612Z {"timestamp": "2026-11-01T10:36:42.222209+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"cfdaf6ee-c0ee-4d3c-9ca7-9552b6ff79d3"}
+> knowledge-service-1  | 2026-11-01T10:36:42.247397608Z {"timestamp": "2026-11-01T10:36:42.247125+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "cfdaf6ee-c0ee-4d3c-9ca7-9552b6ff79d3"}
+  knowledge-service-1  | 2026-11-01T10:36:42.247878125Z INFO:     172.19.0.13:34782 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:36:48.742227037Z {"timestamp": "2026-11-01T10:36:48.740359+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"4f761984-e3d7-4ba2-bf4f-bc0fb9780106"}
+> knowledge-service-1  | 2026-11-01T10:36:48.840361391Z {"timestamp": "2026-11-01T10:36:48.840057+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "4f761984-e3d7-4ba2-bf4f-bc0fb9780106"}
+  knowledge-service-1  | 2026-11-01T10:36:48.840968963Z INFO:     172.19.0.13:48606 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:36:50.219428620Z {"timestamp": "2026-11-01T10:36:50.219044+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "ec574dad-ad6d-45ec-b42c-e2159099b176"}
+  knowledge-service-1  | 2026-11-01T10:36:50.219705303Z INFO:     127.0.0.1:49506 - "GET /ready HTTP/1.1" 503 Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:36:53.565049342Z {"timestamp": "2026-11-01T10:36:53.564084+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"f8296dbe-b579-4e56-9d94-ae7f42ef5765"}
+> knowledge-service-1  | 2026-11-01T10:36:53.575518288Z {"timestamp": "2026-11-01T10:36:53.575108+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "f8296dbe-b579-4e56-9d94-ae7f42ef5765"}
+  knowledge-service-1  | 2026-11-01T10:36:53.576052187Z INFO:     172.19.0.13:48606 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:37:10.496846098Z {"timestamp": "2026-11-01T10:37:10.496673+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"81ccb346-bdb5-411d-b27f-1e5b6bc67709"}
+> knowledge-service-1  | 2026-11-01T10:37:10.700873532Z {"timestamp": "2026-11-01T10:37:10.700627+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "81ccb346-bdb5-411d-b27f-1e5b6bc67709"}
+  knowledge-service-1  | 2026-11-01T10:37:10.701208286Z INFO:     172.19.0.13:46356 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:37:20.905383856Z {"timestamp": "2026-11-01T10:37:20.904950+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "cc25d39b-bf66-417d-acc0-ae8c2bad81a0"}
+  knowledge-service-1  | 2026-11-01T10:37:20.907074952Z INFO:     127.0.0.1:59486 - "GET /ready HTTP/1.1" 503 Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:37:30.159597674Z {"timestamp": "2026-11-01T10:37:30.142095+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"5acfa836-ba61-4f83-930f-e9376e902ba2"}
+> knowledge-service-1  | 2026-11-01T10:37:30.519959645Z {"timestamp": "2026-11-01T10:37:30.514865+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "5acfa836-ba61-4f83-930f-e9376e902ba2"}
+  knowledge-service-1  | 2026-11-01T10:37:30.657734756Z INFO:     172.19.0.13:45178 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:37:49.131614041Z {"timestamp": "2026-11-01T10:37:49.127262+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"5446e1ee-4c67-417c-8187-39c1ff292eef"}
+> knowledge-service-1  | 2026-11-01T10:37:49.290904891Z {"timestamp": "2026-11-01T10:37:49.290492+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "5446e1ee-4c67-417c-8187-39c1ff292eef"}
+  knowledge-service-1  | 2026-11-01T10:37:49.320408457Z INFO:     172.19.0.13:39956 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:37:52.846830833Z {"timestamp": "2026-11-01T10:37:52.839502+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "33fe262a-2840-4721-bf5b-7d4788cc52eb"}
+  knowledge-service-1  | 2026-11-01T10:37:52.846926627Z INFO:     127.0.0.1:45288 - "GET /ready HTTP/1.1" 503 Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:38:10.989423004Z {"timestamp": "2026-11-01T10:38:10.988623+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"9042ebed-bf36-4c1d-a33c-a5d3076f8020"}
+> knowledge-service-1  | 2026-11-01T10:38:11.055246973Z {"timestamp": "2026-11-01T10:38:11.054749+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "9042ebed-bf36-4c1d-a33c-a5d3076f8020"}
+  knowledge-service-1  | 2026-11-01T10:38:11.058369575Z INFO:     172.19.0.13:46572 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:38:25.400424637Z {"timestamp": "2026-11-01T10:38:25.397513+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "4f0af4fc-d0f2-4ee1-bc13-599b097127a3"}
+  knowledge-service-1  | 2026-11-01T10:38:25.417478225Z INFO:     127.0.0.1:40694 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:38:32.429229330Z {"timestamp": "2026-11-01T10:38:32.427580+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"fcd85ac6-e4ce-4051-8332-4fea3973bede"}
+> knowledge-service-1  | 2026-11-01T10:38:32.596851409Z {"timestamp": "2026-11-01T10:38:32.596467+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "fcd85ac6-e4ce-4051-8332-4fea3973bede"}
+  knowledge-service-1  | 2026-11-01T10:38:32.657293559Z INFO:     172.19.0.13:41478 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:38:47.839478761Z {"timestamp": "2026-11-01T10:38:47.839232+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"0d1d02e8-6a73-4625-98b6-fbf293d3a076"}
+> knowledge-service-1  | 2026-11-01T10:38:47.846889220Z {"timestamp": "2026-11-01T10:38:47.846638+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "0d1d02e8-6a73-4625-98b6-fbf293d3a076"}
+  knowledge-service-1  | 2026-11-01T10:38:47.847185299Z INFO:     172.19.0.13:58722 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:38:55.996095706Z {"timestamp": "2026-11-01T10:38:55.995631+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "d0f27220-f73f-40d8-b911-a3436c2b7973"}
+  knowledge-service-1  | 2026-11-01T10:38:55.996391738Z INFO:     127.0.0.1:46266 - "GET /ready HTTP/1.1" 503 Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:39:08.275508716Z {"timestamp": "2026-11-01T10:39:08.275277+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"b57f6c86-647e-4aa7-a962-42bc2863065b"}
+> knowledge-service-1  | 2026-11-01T10:39:08.282918363Z {"timestamp": "2026-11-01T10:39:08.282688+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "b57f6c86-647e-4aa7-a962-42bc2863065b"}
+  knowledge-service-1  | 2026-11-01T10:39:08.283177581Z INFO:     172.19.0.13:55560 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:39:17.843334125Z {"timestamp": "2026-11-01T10:39:17.843126+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"40082aba-6c05-4222-97a0-ca419d53c416"}
+> knowledge-service-1  | 2026-11-01T10:39:17.850539021Z {"timestamp": "2026-11-01T10:39:17.850317+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "40082aba-6c05-4222-97a0-ca419d53c416"}
+  knowledge-service-1  | 2026-11-01T10:39:17.850946215Z INFO:     172.19.0.13:33130 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:39:26.417521678Z {"timestamp": "2026-11-01T10:39:26.417204+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "547cf675-c51d-4191-b709-061ba135eb83"}
+  knowledge-service-1  | 2026-11-01T10:39:26.418118259Z INFO:     127.0.0.1:49316 - "GET /ready HTTP/1.1" 503 Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:39:35.830807271Z {"timestamp": "2026-11-01T10:39:35.830418+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"319ff405-2a03-42cc-a5f1-548cb768660a"}
+> knowledge-service-1  | 2026-11-01T10:39:35.842553386Z {"timestamp": "2026-11-01T10:39:35.842191+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "319ff405-2a03-42cc-a5f1-548cb768660a"}
+  knowledge-service-1  | 2026-11-01T10:39:35.846889545Z INFO:     172.19.0.13:49804 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:39:47.467192277Z {"timestamp": "2026-11-01T10:39:47.466901+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"e7b31f49-1c8e-4d46-8bdd-44c7cd9e811c"}
+> knowledge-service-1  | 2026-11-01T10:39:47.483305612Z {"timestamp": "2026-11-01T10:39:47.481832+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "e7b31f49-1c8e-4d46-8bdd-44c7cd9e811c"}
+  knowledge-service-1  | 2026-11-01T10:39:47.483339014Z INFO:     172.19.0.13:33238 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:39:57.123687329Z {"timestamp": "2026-11-01T10:39:57.123196+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "eb09166d-b554-4815-8465-c14fd56f8e4a"}
+  knowledge-service-1  | 2026-11-01T10:39:57.124445803Z INFO:     127.0.0.1:41188 - "GET /ready HTTP/1.1" 503 Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:40:24.928674486Z {"timestamp": "2026-11-01T10:40:24.928336+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: GET 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+"0c7184ea-1c77-4b28-bd34-e07785a56e77"}
+> knowledge-service-1  | 2026-11-01T10:40:24.941185722Z {"timestamp": "2026-11-01T10:40:24.940900+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "0c7184ea-1c77-4b28-bd34-e07785a56e77"}
+  knowledge-service-1  | 2026-11-01T10:40:24.941698595Z INFO:     172.19.0.13:51804 - "POST /api/v1/knowledge/search HTTP/1.1" 503 
+Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:40:27.547689125Z {"timestamp": "2026-11-01T10:40:27.547458+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "84412563-453e-4b56-83c1-aa72474e3eef"}
+  knowledge-service-1  | 2026-11-01T10:40:27.547978312Z INFO:     127.0.0.1:47926 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:40:57.861122849Z {"timestamp": "2026-11-01T10:40:57.860818+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "93141112-9cec-4647-9f49-7f54c501c0ee"}
+  knowledge-service-1  | 2026-11-01T10:40:57.861775493Z INFO:     127.0.0.1:57588 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:41:28.163562850Z {"timestamp": "2026-11-01T10:41:28.163350+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "71404d24-3b5c-4bcd-82be-c43cbfab4f37"}
+  knowledge-service-1  | 2026-11-01T10:41:28.163881675Z INFO:     127.0.0.1:60242 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:41:58.468409842Z {"timestamp": "2026-11-01T10:41:58.468095+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "53f72d55-2605-46d6-9adc-006d4c095530"}
+  knowledge-service-1  | 2026-11-01T10:41:58.468693105Z INFO:     127.0.0.1:52882 - "GET /ready HTTP/1.1" 503 Service Unavailable
+> knowledge-service-1  | 2026-11-01T10:42:28.903915767Z {"timestamp": "2026-11-01T10:42:28.903468+00:00", "level": "WARNING", "logger": 
+"knowledge_service.embeddings", "service": "knowledge-service", "message": "EMBEDDING_PROVIDER_FAILED cause=ConnectError", 
+"request_id": "834f0686-6966-481f-800f-ef14528e74f0"}
+  knowledge-service-1  | 2026-11-01T10:42:28.905075372Z INFO:     127.0.0.1:42280 - "GET /ready HTTP/1.1" 503 Service Unavailable
+  knowledge-service-1  | 2026-11-01T10:43:00.111626014Z {"timestamp": "2026-11-01T10:43:00.109270+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 
+OK\"", "request_id": "77705859-e5f6-4fc9-aa5f-854e2012a668"}
+  knowledge-service-1  | 2026-11-01T10:43:00.126191005Z INFO:     127.0.0.1:49248 - "GET /ready HTTP/1.1" 200 OK
+  knowledge-service-1  | 2026-11-01T10:43:31.659876949Z {"timestamp": "2026-11-01T10:43:31.650101+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 
+OK\"", "request_id": "fd60217d-86c4-4829-980e-cfe409a72baa"}
+  knowledge-service-1  | 2026-11-01T10:43:31.699897634Z INFO:     127.0.0.1:40038 - "GET /ready HTTP/1.1" 200 OK
+  knowledge-service-1  | 2026-11-01T10:44:02.248136882Z {"timestamp": "2026-11-01T10:44:02.247291+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 
+OK\"", "request_id": "1e7b5f7a-014d-4d95-9e44-3ff8cbbda761"}
+  knowledge-service-1  | 2026-11-01T10:44:02.255911276Z INFO:     127.0.0.1:45902 - "GET /ready HTTP/1.1" 200 OK
+  knowledge-service-1  | 2026-11-01T10:44:29.854971320Z {"timestamp": "2026-11-01T10:44:29.854621+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 
+OK\"", "request_id": "a5c72ff8-93a0-4043-b9fd-63344a2515fb"}
+  knowledge-service-1  | 2026-11-01T10:44:29.856646342Z INFO:     127.0.0.1:42730 - "GET /ready HTTP/1.1" 200 OK
+  knowledge-service-1  | 2026-11-01T10:44:33.263610247Z {"timestamp": "2026-11-01T10:44:33.263355+00:00", "level": "INFO", "logger": 
+"httpx", "service": "knowledge-service", "message": "HTTP Request: POST http://host.docker.internal:11434/v1/embeddings \"HTTP/1.1 200 
+OK\"", "request_id": "30d3d953-b7ad-4a4b-93bd-adf270bf03fb"}
+  voice-service-1      | 2026-11-01T10:25:33.236295370Z INFO:     127.0.0.1:36172 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:25:43.995511228Z INFO:     127.0.0.1:57218 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:25:54.359339183Z INFO:     127.0.0.1:59722 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:26:04.778354578Z INFO:     127.0.0.1:59896 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:26:15.114949189Z INFO:     127.0.0.1:47538 - "GET /health HTTP/1.1" 200 OK
+> voice-service-1      | 2026-11-01T10:26:25.429646031Z INFO:     127.0.0.1:49086 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:26:35.772588758Z INFO:     127.0.0.1:39114 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:26:46.144976190Z INFO:     127.0.0.1:49678 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:26:56.480461255Z INFO:     127.0.0.1:45708 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:27:06.786082653Z INFO:     127.0.0.1:35952 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:27:17.248249438Z INFO:     127.0.0.1:38786 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:27:27.575608215Z INFO:     127.0.0.1:48760 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:27:37.914179514Z INFO:     127.0.0.1:32924 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:27:48.276695772Z INFO:     127.0.0.1:51654 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:27:58.669594014Z INFO:     127.0.0.1:52740 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:28:09.096056476Z INFO:     127.0.0.1:54856 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:36:29.163790452Z {"timestamp": "2026-11-01T10:36:29.163599+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:29.168790183Z {"timestamp": "2026-11-01T10:36:29.168550+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:29.168830099Z {"timestamp": "2026-11-01T10:36:29.168652+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:29.169285484Z {"timestamp": "2026-11-01T10:36:29.169127+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:29.196454453Z {"timestamp": "2026-11-01T10:36:29.196252+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent/runtime/stream?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+null}
+> voice-service-1      | 2026-11-01T10:36:30.942933272Z {"timestamp": "2026-11-01T10:36:30.942676+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:31.146785051Z {"timestamp": "2026-11-01T10:36:31.146509+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:31.150109344Z {"timestamp": "2026-11-01T10:36:31.149905+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:32.294404386Z {"timestamp": "2026-11-01T10:36:32.294017+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=4 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:32.294932412Z {"timestamp": "2026-11-01T10:36:32.294594+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:32.296691624Z {"timestamp": "2026-11-01T10:36:32.296362+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:32.456208975Z INFO:     127.0.0.1:51394 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:36:35.017837399Z {"timestamp": "2026-11-01T10:36:35.017588+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:35.017888267Z {"timestamp": "2026-11-01T10:36:35.017680+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:35.020418672Z {"timestamp": "2026-11-01T10:36:35.020235+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "runtime_response_generated", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:35.020439174Z {"timestamp": "2026-11-01T10:36:35.020318+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "synthesis_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:50.630366805Z {"timestamp": "2026-11-01T10:36:50.630278+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=4 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:53.517085817Z INFO:     127.0.0.1:49558 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:36:53.534328980Z {"timestamp": "2026-11-01T10:36:53.533696+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:53.534378866Z {"timestamp": "2026-11-01T10:36:53.534197+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=5 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:53.536915477Z {"timestamp": "2026-11-01T10:36:53.536533+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+> voice-service-1      | 2026-11-01T10:36:53.542974437Z {"timestamp": "2026-11-01T10:36:53.540104+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:53.543027214Z {"timestamp": "2026-11-01T10:36:53.540261+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:53.543031656Z {"timestamp": "2026-11-01T10:36:53.540487+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:53.552823756Z {"timestamp": "2026-11-01T10:36:53.552448+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+http://agent-service:8000/api/v1/agents/kaari-sales-agent/runtime/stream?tenant_id=kaari-planters \"HTTP/1.1 200 OK\"", "request_id": 
+null}
+> voice-service-1      | 2026-11-01T10:36:55.071226267Z {"timestamp": "2026-11-01T10:36:55.071016+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:55.071256550Z {"timestamp": "2026-11-01T10:36:55.071102+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:55.785103205Z {"timestamp": "2026-11-01T10:36:55.784718+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:56.038762871Z {"timestamp": "2026-11-01T10:36:56.038463+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:56.038824319Z {"timestamp": "2026-11-01T10:36:56.038684+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:56.038828235Z {"timestamp": "2026-11-01T10:36:56.038755+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:36:56.039002647Z {"timestamp": "2026-11-01T10:36:56.038841+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=89164", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:01.613875762Z {"timestamp": "2026-11-01T10:37:01.613534+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_sent egress_host=172.19.0.14 egress_port=10008 
+rtp_packets=279 audio_format=pcm audio_sample_rate=8000 audio_channels=1 audio_bytes=89164", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:01.613925723Z {"timestamp": "2026-11-01T10:37:01.613619+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:01.613931053Z {"timestamp": "2026-11-01T10:37:01.613664+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=5 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:04.092137609Z INFO:     127.0.0.1:52048 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:37:15.082094507Z {"timestamp": "2026-11-01T10:37:15.081722+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:15.082173380Z {"timestamp": "2026-11-01T10:37:15.081956+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "barge_in_sustained path=streaming frames=7 peak_rms=809.4", 
+"request_id": null}
+  voice-service-1      | 2026-11-01T10:37:15.106995587Z {"timestamp": "2026-11-01T10:37:15.106605+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:15.110844135Z {"timestamp": "2026-11-01T10:37:15.110295+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:15.719365349Z INFO:     127.0.0.1:33182 - "GET /health HTTP/1.1" 200 OK
+> voice-service-1      | 2026-11-01T10:37:21.109614001Z {"timestamp": "2026-11-01T10:37:21.109227+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:21.110125046Z {"timestamp": "2026-11-01T10:37:21.109838+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:21.849282237Z {"timestamp": "2026-11-01T10:37:21.847759+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:22.030645573Z {"timestamp": "2026-11-01T10:37:22.030212+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:22.031033584Z {"timestamp": "2026-11-01T10:37:22.030757+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:22.031110070Z {"timestamp": "2026-11-01T10:37:22.030880+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:22.031119068Z {"timestamp": "2026-11-01T10:37:22.031023+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=89164", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:22.081374311Z {"timestamp": "2026-11-01T10:37:22.081015+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_interrupted", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:22.081448541Z {"timestamp": "2026-11-01T10:37:22.081240+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:22.081841353Z {"timestamp": "2026-11-01T10:37:22.081573+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=6 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:27.899249282Z INFO:     127.0.0.1:59568 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:37:53.469721561Z {"timestamp": "2026-11-01T10:37:53.442743+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "barge_in_sustained path=streaming frames=5 peak_rms=26500.2", 
+"request_id": null}
+  voice-service-1      | 2026-11-01T10:37:53.470541264Z {"timestamp": "2026-11-01T10:37:53.470167+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:53.473018400Z {"timestamp": "2026-11-01T10:37:53.470423+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:56.627260017Z {"timestamp": "2026-11-01T10:37:56.626560+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+  voice-service-1      | 2026-11-01T10:37:57.935809499Z INFO:     127.0.0.1:45356 - "GET /health HTTP/1.1" 200 OK
+> voice-service-1      | 2026-11-01T10:38:08.290818653Z {"timestamp": "2026-11-01T10:38:08.282946+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:08.313976680Z {"timestamp": "2026-11-01T10:38:08.294800+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:09.433090488Z {"timestamp": "2026-11-01T10:38:09.421196+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:10.390565507Z {"timestamp": "2026-11-01T10:38:10.390185+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:10.393045394Z {"timestamp": "2026-11-01T10:38:10.390913+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:10.394637023Z {"timestamp": "2026-11-01T10:38:10.391125+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:10.404522617Z {"timestamp": "2026-11-01T10:38:10.397848+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=87678", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:10.606980328Z {"timestamp": "2026-11-01T10:38:10.606613+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_interrupted", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:10.617423397Z {"timestamp": "2026-11-01T10:38:10.607888+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:10.623555638Z {"timestamp": "2026-11-01T10:38:10.621088+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=8 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:10.623590793Z {"timestamp": "2026-11-01T10:38:10.622348+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=9 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:22.580058287Z {"timestamp": "2026-11-01T10:38:22.579911+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:23.269836032Z INFO:     127.0.0.1:40690 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:38:26.916545849Z {"timestamp": "2026-11-01T10:38:26.914564+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=4 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:26.918624715Z {"timestamp": "2026-11-01T10:38:26.918255+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:26.919561895Z {"timestamp": "2026-11-01T10:38:26.919241+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+> voice-service-1      | 2026-11-01T10:38:26.920037451Z {"timestamp": "2026-11-01T10:38:26.919811+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:26.926160441Z {"timestamp": "2026-11-01T10:38:26.923204+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:31.585549582Z {"timestamp": "2026-11-01T10:38:31.585139+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:32.023084246Z {"timestamp": "2026-11-01T10:38:32.022679+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:32.025272822Z {"timestamp": "2026-11-01T10:38:32.024694+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:32.025303370Z {"timestamp": "2026-11-01T10:38:32.024886+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:32.025804542Z {"timestamp": "2026-11-01T10:38:32.025472+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=95108", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:32.064693097Z {"timestamp": "2026-11-01T10:38:32.064245+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_interrupted", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:32.065173449Z {"timestamp": "2026-11-01T10:38:32.064815+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:32.065439465Z {"timestamp": "2026-11-01T10:38:32.065196+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=9 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:32.065842683Z {"timestamp": "2026-11-01T10:38:32.065588+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=10 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:40.826987484Z {"timestamp": "2026-11-01T10:38:40.826578+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:40.830202469Z {"timestamp": "2026-11-01T10:38:40.826976+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:44.631834311Z {"timestamp": "2026-11-01T10:38:44.629541+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=4 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:44.631966684Z {"timestamp": "2026-11-01T10:38:44.629994+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:44.631976666Z {"timestamp": "2026-11-01T10:38:44.630193+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+> voice-service-1      | 2026-11-01T10:38:44.631983125Z {"timestamp": "2026-11-01T10:38:44.630336+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:44.632009405Z {"timestamp": "2026-11-01T10:38:44.630407+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:45.006830886Z {"timestamp": "2026-11-01T10:38:45.006333+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:45.215398625Z INFO:     127.0.0.1:49074 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:38:47.605346355Z {"timestamp": "2026-11-01T10:38:47.605045+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:47.799104428Z {"timestamp": "2026-11-01T10:38:47.798803+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:47.800066713Z {"timestamp": "2026-11-01T10:38:47.799866+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:47.800097558Z {"timestamp": "2026-11-01T10:38:47.799988+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:47.800185043Z {"timestamp": "2026-11-01T10:38:47.800082+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=98824", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:47.817701922Z {"timestamp": "2026-11-01T10:38:47.817262+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_interrupted", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:47.817758707Z {"timestamp": "2026-11-01T10:38:47.817540+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:53.452230069Z {"timestamp": "2026-11-01T10:38:53.451936+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=4 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:53.499013779Z {"timestamp": "2026-11-01T10:38:53.498662+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:54.700087202Z {"timestamp": "2026-11-01T10:38:54.699848+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:54.700127300Z {"timestamp": "2026-11-01T10:38:54.699930+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+  voice-service-1      | 2026-11-01T10:38:55.629030350Z INFO:     127.0.0.1:46254 - "GET /health HTTP/1.1" 200 OK
+> voice-service-1      | 2026-11-01T10:39:01.094346027Z {"timestamp": "2026-11-01T10:39:01.094029+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:01.094388624Z {"timestamp": "2026-11-01T10:39:01.094207+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:01.915664567Z {"timestamp": "2026-11-01T10:39:01.915120+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:02.274682809Z {"timestamp": "2026-11-01T10:39:02.274170+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:02.274739827Z {"timestamp": "2026-11-01T10:39:02.274486+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:02.274775276Z {"timestamp": "2026-11-01T10:39:02.274619+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:02.274903685Z {"timestamp": "2026-11-01T10:39:02.274701+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=94366", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:06.021529171Z INFO:     127.0.0.1:42210 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:39:08.256469410Z {"timestamp": "2026-11-01T10:39:08.256145+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_sent egress_host=172.19.0.14 egress_port=10008 
+rtp_packets=295 audio_format=pcm audio_sample_rate=8000 audio_channels=1 audio_bytes=94366", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:08.256512296Z {"timestamp": "2026-11-01T10:39:08.256269+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:08.256516656Z {"timestamp": "2026-11-01T10:39:08.256322+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=11 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:15.964080956Z {"timestamp": "2026-11-01T10:39:15.963801+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:16.454131466Z INFO:     127.0.0.1:48178 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:39:16.719778112Z {"timestamp": "2026-11-01T10:39:16.719489+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=4 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:16.720141105Z {"timestamp": "2026-11-01T10:39:16.719933+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:16.720273690Z {"timestamp": "2026-11-01T10:39:16.720089+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+> voice-service-1      | 2026-11-01T10:39:16.720339800Z {"timestamp": "2026-11-01T10:39:16.720218+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:16.720345286Z {"timestamp": "2026-11-01T10:39:16.720280+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.535105446Z {"timestamp": "2026-11-01T10:39:17.534831+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.813438972Z {"timestamp": "2026-11-01T10:39:17.812970+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.814044520Z {"timestamp": "2026-11-01T10:39:17.813869+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.814058664Z {"timestamp": "2026-11-01T10:39:17.813933+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.814061678Z {"timestamp": "2026-11-01T10:39:17.813965+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=91394", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.828203845Z {"timestamp": "2026-11-01T10:39:17.827948+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_interrupted", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.828232204Z {"timestamp": "2026-11-01T10:39:17.828056+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.828234117Z {"timestamp": "2026-11-01T10:39:17.828104+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=12 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:17.828296868Z {"timestamp": "2026-11-01T10:39:17.828176+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=13 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:32.021847859Z {"timestamp": "2026-11-01T10:39:32.021572+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=4 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:32.022109265Z {"timestamp": "2026-11-01T10:39:32.021938+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.792087888Z {"timestamp": "2026-11-01T10:39:35.791551+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.792158102Z {"timestamp": "2026-11-01T10:39:35.791837+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.794325107Z {"timestamp": "2026-11-01T10:39:35.794007+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "runtime_response_generated", "request_id": null}
+> voice-service-1      | 2026-11-01T10:39:35.794506775Z {"timestamp": "2026-11-01T10:39:35.794298+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "synthesis_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.794866318Z {"timestamp": "2026-11-01T10:39:35.794418+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.797923548Z {"timestamp": "2026-11-01T10:39:35.797512+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.797966705Z {"timestamp": "2026-11-01T10:39:35.797662+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.798172962Z {"timestamp": "2026-11-01T10:39:35.797738+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.798212584Z {"timestamp": "2026-11-01T10:39:35.797905+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=13 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.798339288Z {"timestamp": "2026-11-01T10:39:35.798060+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=14 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.800759922Z {"timestamp": "2026-11-01T10:39:35.800324+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.804015833Z {"timestamp": "2026-11-01T10:39:35.803640+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.804068874Z {"timestamp": "2026-11-01T10:39:35.803830+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:35.804073916Z {"timestamp": "2026-11-01T10:39:35.803912+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:40.130245002Z {"timestamp": "2026-11-01T10:39:40.130027+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:40.746077050Z {"timestamp": "2026-11-01T10:39:40.745820+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:40.746129148Z {"timestamp": "2026-11-01T10:39:40.745936+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "barge_in_sustained path=streaming frames=7 peak_rms=5209.2", 
+"request_id": null}
+  voice-service-1      | 2026-11-01T10:39:40.751638951Z {"timestamp": "2026-11-01T10:39:40.751294+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:40.751676301Z {"timestamp": "2026-11-01T10:39:40.751433+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+> voice-service-1      | 2026-11-01T10:39:45.343216949Z {"timestamp": "2026-11-01T10:39:45.342943+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:45.343266448Z {"timestamp": "2026-11-01T10:39:45.343088+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:46.331643733Z {"timestamp": "2026-11-01T10:39:46.331377+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=4 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:46.331840994Z {"timestamp": "2026-11-01T10:39:46.331708+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:46.331973874Z {"timestamp": "2026-11-01T10:39:46.331860+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+> voice-service-1      | 2026-11-01T10:39:46.332061397Z {"timestamp": "2026-11-01T10:39:46.331929+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:46.332069462Z {"timestamp": "2026-11-01T10:39:46.331995+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:46.652354748Z {"timestamp": "2026-11-01T10:39:46.652027+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:47.088568686Z {"timestamp": "2026-11-01T10:39:47.088309+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:47.418469096Z {"timestamp": "2026-11-01T10:39:47.418150+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:47.419283088Z {"timestamp": "2026-11-01T10:39:47.419063+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:47.419297299Z {"timestamp": "2026-11-01T10:39:47.419141+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:47.419301297Z {"timestamp": "2026-11-01T10:39:47.419188+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=89908", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:47.436574537Z {"timestamp": "2026-11-01T10:39:47.436294+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_interrupted", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:47.436621896Z {"timestamp": "2026-11-01T10:39:47.436423+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:47.436625490Z {"timestamp": "2026-11-01T10:39:47.436478+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=14 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:51.858326099Z {"timestamp": "2026-11-01T10:39:51.858025+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:52.959404021Z {"timestamp": "2026-11-01T10:39:52.959112+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:52.959486945Z {"timestamp": "2026-11-01T10:39:52.959370+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+  voice-service-1      | 2026-11-01T10:39:58.304059672Z INFO:     127.0.0.1:41206 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:40:08.913804175Z INFO:     127.0.0.1:33692 - "GET /health HTTP/1.1" 200 OK
+> voice-service-1      | 2026-11-01T10:40:17.450250855Z {"timestamp": "2026-11-01T10:40:17.449930+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:17.450290563Z {"timestamp": "2026-11-01T10:40:17.450069+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:18.285445194Z {"timestamp": "2026-11-01T10:40:18.285044+00:00", "level": "INFO", "logger": 
+"httpx", "service": "voice-service", "message": "HTTP Request: POST 
+https://api.elevenlabs.io/v1/text-to-speech/CwhRBWXzGAHq8TQ4Fs17?output_format=pcm_8000&optimize_streaming_latency=0 \"HTTP/1.1 200 
+OK\"", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:18.566922165Z {"timestamp": "2026-11-01T10:40:18.566438+00:00", "level": "INFO", "logger": 
+"voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:18.566991331Z {"timestamp": "2026-11-01T10:40:18.566685+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:18.566998064Z {"timestamp": "2026-11-01T10:40:18.566752+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:18.567004052Z {"timestamp": "2026-11-01T10:40:18.566848+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.14 
+egress_port=10008 audio_format=pcm audio_bytes=100310", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:19.372428532Z INFO:     127.0.0.1:47856 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:40:24.870801496Z {"timestamp": "2026-11-01T10:40:24.870392+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_sent egress_host=172.19.0.14 egress_port=10008 
+rtp_packets=314 audio_format=pcm audio_sample_rate=8000 audio_channels=1 audio_bytes=100310", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:24.870880013Z {"timestamp": "2026-11-01T10:40:24.870510+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:24.870892117Z {"timestamp": "2026-11-01T10:40:24.870588+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=15 streaming=True", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:25.657230768Z {"timestamp": "2026-11-01T10:40:25.656927+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:25.657291964Z {"timestamp": "2026-11-01T10:40:25.657077+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:25.659120246Z {"timestamp": "2026-11-01T10:40:25.658743+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:25.660720549Z {"timestamp": "2026-11-01T10:40:25.660254+00:00", "level": "INFO", "logger": 
+"voice_service.telephony.events", "service": "voice-service", "message": "ari_event_ignored", "request_id": null}
+  voice-service-1      | 2026-11-01T10:40:29.844428439Z INFO:     127.0.0.1:40362 - "GET /health HTTP/1.1" 200 OK
+> voice-service-1      | 2026-11-01T10:40:34.278667808Z {"timestamp": "2026-11-01T10:40:34.241436+00:00", "level": "ERROR", "logger": 
+"asyncio", "service": "voice-service", "message": "Task exception was never retrieved\nfuture: <Task finished name='Task-3161' 
+coro=<VoiceSessionManager._run_streaming_turn.<locals>._next_chunk() done, defined at 
+/app/services/voice-service/src/voice_service/session.py:956> exception=RuntimeError('Runtime stream error: {}')>", "request_id": null, 
+"exception": "Traceback (most recent call last):\n  File \"/app/services/voice-service/src/voice_service/session.py\", line 958, in 
+_next_chunk\n    return await stream.__anext__()\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File 
+\"/app/services/voice-service/src/voice_service/agent_runtime.py\", line 174, in respond_stream\n    raise RuntimeError(f\"Runtime 
+stream error: {payload}\")\nRuntimeError: Runtime stream error: {}"}
+  voice-service-1      | 2026-11-01T10:40:40.328866609Z INFO:     127.0.0.1:39308 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:40:50.677332224Z INFO:     127.0.0.1:57530 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:41:00.981601303Z INFO:     127.0.0.1:36232 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:41:11.325108388Z INFO:     127.0.0.1:50182 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:41:21.605873805Z INFO:     127.0.0.1:60208 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:41:32.003980052Z INFO:     127.0.0.1:53286 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:41:42.321343307Z INFO:     127.0.0.1:33978 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:41:52.667559463Z INFO:     127.0.0.1:52830 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:42:02.973877395Z INFO:     127.0.0.1:47894 - "GET /health HTTP/1.1" 200 OK
+  voice-service-1      | 2026-11-01T10:42:13.409935527Z INFO:     127.0.0.1:43260 - "GET /health HTTP/1.1" 200 OK
+
+

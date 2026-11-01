@@ -426,13 +426,27 @@ class TelephonyService:
             playout_abort = asyncio.Event()
             self._playout_abort[call.call_id] = playout_abort
 
+            turn_timeout = self._turn_settings.turn_timeout
+            loop = asyncio.get_running_loop()
+            # The deadline is rescheduled on every streamed frame, so it bounds
+            # inactivity rather than total turn length. Real-time paced playout
+            # of a long, healthy answer keeps pushing the deadline out and no
+            # longer trips voice_turn_timeout; a provider that hangs before or
+            # after first audio stops making progress and still fails at
+            # turn_timeout of silence. ``cm`` is bound by the async-with below
+            # before invoke runs, so the closure always sees a live deadline.
+            cm: asyncio.Timeout | None = None
+
             async def _stream_frame(frame: AudioChunk) -> None:
+                if cm is not None:
+                    cm.reschedule(loop.time() + turn_timeout)
                 await self._provider.send_audio_frame(
                     call, frame, request_id=request_id, abort=playout_abort
                 )
 
             try:
-                async with asyncio.timeout(self._turn_settings.turn_timeout):
+                async with asyncio.timeout(turn_timeout) as deadline:
+                    cm = deadline
                     result = await invoke(session_id, request_id, _stream_frame)
             except TimeoutError:
                 log_telephony_event(
@@ -445,7 +459,8 @@ class TelephonyService:
                     session_id=session_id,
                     request_id=request_id,
                     stage="turn_timeout",
-                    timeout_seconds=self._turn_settings.turn_timeout,
+                    timeout_seconds=turn_timeout,
+                    inactivity_based=True,
                 )
                 raise PlatformError(
                     code="voice_turn_timeout",

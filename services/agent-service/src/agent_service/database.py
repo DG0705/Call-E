@@ -7,6 +7,7 @@ from pymongo import AsyncMongoClient
 from agent_service.repositories import AgentRepository, TenantRepository
 from agent_service.runtime.mongo_store import MongoConversationStore
 from agent_service.services import AgentService, TenantService
+from call_e_shared.auth import ApiKeyRepository
 
 
 DEFAULT_CORE_DATABASE = "call_e_core"
@@ -23,6 +24,7 @@ class CoreDatabase:
         self.tenant_service = TenantService(TenantRepository(database))
         self.agent_service = AgentService(AgentRepository(database))
         self.conversation_store = MongoConversationStore(database)
+        self.api_key_repository = ApiKeyRepository(database)
 
     async def initialize(self) -> None:
         """Create indexes for tenant, agent, and conversation data.

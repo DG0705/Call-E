@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
+from call_e_shared.auth import AuthenticationError
 from call_e_shared.config import load_settings
 from call_e_shared.constants import HEALTH_PATH, REQUEST_ID_HEADER
 from call_e_shared.exceptions import PlatformError, error_response
@@ -72,6 +73,17 @@ def create_app(
         return error_response(
             request,
             code=exc.code,
+            message=exc.message,
+            status_code=exc.status_code,
+        )
+
+    @app.exception_handler(AuthenticationError)
+    async def handle_authentication_error(
+        request: Request, exc: AuthenticationError
+    ) -> Response:
+        return error_response(
+            request,
+            code="authentication_failed",
             message=exc.message,
             status_code=exc.status_code,
         )

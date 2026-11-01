@@ -11,7 +11,7 @@ their credentials.
 import asyncio
 import json
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any, Protocol
 from urllib.parse import urlencode
 
@@ -26,12 +26,38 @@ from voice_service.stt import (
     StreamingSTTSession,
 )
 
+# Deepgram keyword prompting boosts domain vocabulary (product/collection names)
+# so mis-transcriptions like "coleslaw" for a model name are less likely. Boost
+# is modest by default: high values over-trigger on unrelated speech.
+DEFAULT_KEYWORD_BOOST = 1.0
+
+
+def _format_keywords(
+    keywords: Sequence[str] | None, default_boost: float = DEFAULT_KEYWORD_BOOST
+) -> list[str]:
+    """Normalize configured terms into Deepgram ``term:boost`` keyword values.
+
+    A term may already carry an explicit ``:boost``; otherwise the default boost
+    is appended. Empty/whitespace terms are dropped. The result is empty when no
+    keywords are configured, so the query param is omitted entirely and default
+    provider behavior is unchanged.
+    """
+    if not keywords:
+        return []
+    formatted: list[str] = []
+    for raw in keywords:
+        term = str(raw).strip()
+        if not term:
+            continue
+        formatted.append(term if ":" in term else f"{term}:{default_boost}")
+    return formatted
+
 
 class STTClient(Protocol):
     """Small HTTP surface needed by speech-to-text providers."""
 
     async def post(
-        self, url: str, *, content: Any, params: dict[str, str], headers: dict[str, str]
+        self, url: str, *, content: Any, params: dict[str, Any], headers: dict[str, str]
     ) -> httpx.Response: ...
 
 
@@ -56,6 +82,7 @@ class DeepgramSTTProvider:
         model: str = "nova-2",
         default_language: str = "en",
         timeout_seconds: float = 30.0,
+        keywords: Sequence[str] | None = None,
         client: STTClient | None = None,
     ) -> None:
         if not api_key:
@@ -64,13 +91,14 @@ class DeepgramSTTProvider:
         self._model = model
         self._default_language = default_language
         self._timeout = timeout_seconds
+        self._keywords = _format_keywords(keywords)
         self._client = client or _HttpSTTClient(timeout_seconds)
 
     async def transcribe(self, audio: AudioChunk) -> STTResult:
         """Send internal PCM audio to Deepgram and normalize the transcript."""
         encoding, sample_rate, content_type = _stt_payload(audio)
         language = self._default_language
-        params = {
+        params: dict[str, Any] = {
             "model": self._model,
             "encoding": encoding,
             "sample_rate": str(sample_rate),
@@ -78,6 +106,8 @@ class DeepgramSTTProvider:
             "punctuate": "true",
             "smart_format": "true",
         }
+        if self._keywords:
+            params["keywords"] = self._keywords
         try:
             response = await self._client.post(
                 self._BASE_URL,
@@ -141,7 +171,7 @@ class _HttpSTTClient:
         self._client = httpx.AsyncClient(timeout=timeout_seconds)
 
     async def post(
-        self, url: str, *, content: Any, params: dict[str, str], headers: dict[str, str]
+        self, url: str, *, content: Any, params: dict[str, Any], headers: dict[str, str]
     ) -> httpx.Response:
         return await self._client.post(
             url, content=content, params=params, headers=headers
@@ -336,6 +366,7 @@ class DeepgramStreamingSTTProvider:
         default_language: str = "en",
         endpointing_ms: int = 400,
         sample_rate: int = 8000,
+        keywords: Sequence[str] | None = None,
         connect: StreamConnect | None = None,
         logger: logging.Logger | None = None,
     ) -> None:
@@ -349,20 +380,31 @@ class DeepgramStreamingSTTProvider:
         self._default_language = default_language
         self._endpointing_ms = endpointing_ms
         self._sample_rate = sample_rate
+        self._keywords = _format_keywords(keywords)
         self._connect = connect or _default_stream_connect
         self._logger = logger
 
-    def open_stream(self, *, language: str | None = None) -> StreamingSTTSession:
+    def open_stream(
+        self,
+        *,
+        language: str | None = None,
+        keywords: Sequence[str] | None = None,
+    ) -> StreamingSTTSession:
         resolved = language or self._default_language
+        # A per-call keyword list overrides the provider default so vocabulary
+        # can be scoped to the active tenant; None keeps the configured default.
+        resolved_keywords = (
+            _format_keywords(keywords) if keywords is not None else self._keywords
+        )
         return DeepgramStreamingSTTSession(
-            url=self._build_url(resolved),
+            url=self._build_url(resolved, resolved_keywords),
             headers={"Authorization": f"Token {self._api_key}"},
             connect=self._connect,
             logger=self._logger,
         )
 
-    def _build_url(self, language: str) -> str:
-        params = {
+    def _build_url(self, language: str, keywords: list[str] | None = None) -> str:
+        params: dict[str, Any] = {
             "encoding": "linear16",
             "sample_rate": str(self._sample_rate),
             "channels": "1",
@@ -373,7 +415,9 @@ class DeepgramStreamingSTTProvider:
             "interim_results": "true",
             "endpointing": str(self._endpointing_ms),
         }
-        return f"{self._BASE_URL}?{urlencode(params)}"
+        if keywords:
+            params["keywords"] = list(keywords)
+        return f"{self._BASE_URL}?{urlencode(params, doseq=True)}"
 
 
 def _parse_stream_message(raw: Any, provider: str) -> StreamingSTTEvent | None:

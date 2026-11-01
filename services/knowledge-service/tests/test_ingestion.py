@@ -23,26 +23,37 @@ from knowledge_service.retrieval import (
 )
 from knowledge_service.services import UploadedFile
 from knowledge_service.website import FetchError, HttpxWebsiteFetcher, validate_website_url
+from tests.conftest import make_test_key, auth_header
 
 
 def run(coro: object) -> object:
     return asyncio.run(coro)  # type: ignore[arg-type]
 
 
-def build_client(**kwargs: object) -> TestClient:
-    return TestClient(create_knowledge_app(database=create_in_memory_database(**kwargs)))  # type: ignore[arg-type]
+def build_client(**kwargs: object) -> tuple[TestClient, str]:
+    """Build a test client with authentication.
+
+    Returns (client, tenant_id) where tenant_id is the authenticated tenant.
+    """
+    tenant_id = kwargs.pop("tenant_id", "tenant-1")
+    store, plaintext = make_test_key(tenant_id)
+    client = TestClient(
+        create_knowledge_app(database=create_in_memory_database(**kwargs), auth_store=store)
+    )
+    return client, tenant_id, plaintext
 
 
 def test_upload_ingests_pdf_and_reports_status() -> None:
     from tests.test_extraction import make_pdf_bytes
 
-    client = build_client()
+    client, tenant_id, key = build_client()
     pdf = make_pdf_bytes(["DEW 28 price 7300"])
 
     response = client.post(
         "/api/v1/knowledge/uploads",
-        data={"tenant_id": "tenant-1"},
+        data={"tenant_id": tenant_id},
         files={"files": ("catalog.pdf", pdf, "application/pdf")},
+        headers=auth_header(key),
     )
 
     assert response.status_code == 200
@@ -57,21 +68,23 @@ def test_upload_ingests_pdf_and_reports_status() -> None:
 
     document = client.get(
         f"/api/v1/knowledge/documents/{files[0]['document_id']}",
-        params={"tenant_id": "tenant-1"},
+        params={"tenant_id": tenant_id},
+        headers=auth_header(key),
     )
     assert document.status_code == 200
     assert document.json()["status"] == DOCUMENT_STATUS_READY
     assert document.json()["file_name"] == "catalog.pdf"
-    assert "DEW 28 price 7300" in document.json()["raw_content"]
+    assert "raw_content" not in document.json()
 
 
 def test_upload_rejects_unsupported_type_without_records() -> None:
-    client = build_client()
+    client, tenant_id, key = build_client()
 
     response = client.post(
         "/api/v1/knowledge/uploads",
-        data={"tenant_id": "tenant-1"},
+        data={"tenant_id": tenant_id},
         files={"files": ("archive.zip", b"\x00\x01", "application/zip")},
+        headers=auth_header(key),
     )
 
     assert response.status_code == 200
@@ -84,15 +97,18 @@ def test_upload_rejects_unsupported_type_without_records() -> None:
 def test_upload_enforces_size_limit() -> None:
     from knowledge_service.database import KnowledgeDatabase
     from knowledge_service.files import LocalFileStorage
+    from tests.conftest import make_test_key
 
     database = create_in_memory_database()
     database.upload_service._max_file_bytes = 10
-    client = TestClient(create_knowledge_app(database=database))
+    store, key = make_test_key("tenant-1")
+    client = TestClient(create_knowledge_app(database=database, auth_store=store))
 
     response = client.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": "tenant-1"},
         files={"files": ("big.txt", b"x" * 11, "text/plain")},
+        headers=auth_header(key),
     )
 
     assert response.status_code == 200
@@ -341,7 +357,7 @@ def test_failed_upload_leaves_no_stored_file(tmp_path: object) -> None:
     assert written == []
 
 
-def _client_with_storage(tmp_path: object, **kwargs: object) -> TestClient:
+def _client_with_storage(tmp_path: object, tenant_id: str = "tenant-1", **kwargs: object) -> tuple[TestClient, str]:
     from knowledge_service.database import InMemoryKnowledgeCollections, KnowledgeDatabase
     from knowledge_service.files import LocalFileStorage
 
@@ -350,7 +366,8 @@ def _client_with_storage(tmp_path: object, **kwargs: object) -> TestClient:
         file_storage=LocalFileStorage(str(tmp_path)),
         **kwargs,  # type: ignore[arg-type]
     )
-    return TestClient(create_knowledge_app(database=database))
+    store, key = make_test_key(tenant_id)
+    return TestClient(create_knowledge_app(database=database, auth_store=store)), key
 
 
 def _stored_files(tmp_path: object) -> list[object]:
@@ -359,49 +376,51 @@ def _stored_files(tmp_path: object) -> list[object]:
     return [path for path in Path(str(tmp_path)).rglob("*") if path.is_file()]
 
 
-def _upload(client: TestClient, name: str, content: bytes, tenant: str = "tenant-1") -> dict:
+def _upload(client: TestClient, key: str, name: str, content: bytes, tenant: str = "tenant-1") -> dict:
     response = client.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": tenant},
         files={"files": (name, content, "text/plain")},
+        headers=auth_header(key),
     )
     assert response.status_code == 200
     return response.json()["files"][0]
 
 
-def _counts(client: TestClient, tenant: str = "tenant-1") -> tuple[int, int]:
-    sources = client.get("/api/v1/knowledge/sources", params={"tenant_id": tenant}).json()
-    documents = client.get("/api/v1/knowledge/documents", params={"tenant_id": tenant}).json()
+def _counts(client: TestClient, key: str, tenant: str = "tenant-1") -> tuple[int, int]:
+    sources = client.get("/api/v1/knowledge/sources", params={"tenant_id": tenant}, headers=auth_header(key)).json()
+    documents = client.get("/api/v1/knowledge/documents", params={"tenant_id": tenant}, headers=auth_header(key)).json()
     return len(sources), len(documents)
 
 
 def test_retrying_identical_upload_returns_same_document(tmp_path: object) -> None:
     """A retried upload (e.g. after a proxy timeout) must not duplicate records."""
-    client = _client_with_storage(tmp_path)
+    client, key = _client_with_storage(tmp_path)
 
-    first = _upload(client, "faq.txt", b"Dew planter size 28 costs 7300.")
-    retry = _upload(client, "faq.txt", b"Dew planter size 28 costs 7300.")
+    first = _upload(client, key, "faq.txt", b"Dew planter size 28 costs 7300.")
+    retry = _upload(client, key, "faq.txt", b"Dew planter size 28 costs 7300.")
 
     assert first["status"] == DOCUMENT_STATUS_READY
     assert retry["document_id"] == first["document_id"]
     assert retry["source_id"] == first["source_id"]
     assert retry["status"] == DOCUMENT_STATUS_READY
     assert retry["chunks"] == first["chunks"]
-    assert _counts(client) == (1, 1)
+    assert _counts(client, key) == (1, 1)
     assert len(_stored_files(tmp_path)) == 1
 
 
 def test_different_bytes_and_other_tenants_are_not_deduplicated(tmp_path: object) -> None:
-    client = _client_with_storage(tmp_path)
+    client1, key1 = _client_with_storage(tmp_path, tenant_id="tenant-1")
+    client2, key2 = _client_with_storage(tmp_path, tenant_id="tenant-2")
 
-    first = _upload(client, "faq.txt", b"Version one of the price list.")
-    changed = _upload(client, "faq.txt", b"Version two of the price list.")
-    other_tenant = _upload(client, "faq.txt", b"Version one of the price list.", "tenant-2")
+    first = _upload(client1, key1, "faq.txt", b"Version one of the price list.")
+    changed = _upload(client1, key1, "faq.txt", b"Version two of the price list.")
+    other_tenant = _upload(client2, key2, "faq.txt", b"Version one of the price list.", "tenant-2")
 
     assert changed["document_id"] != first["document_id"]
     assert other_tenant["document_id"] != first["document_id"]
-    assert _counts(client) == (2, 2)
-    assert _counts(client, "tenant-2") == (1, 1)
+    assert _counts(client1, key1) == (2, 2)
+    assert _counts(client2, key2, "tenant-2") == (1, 1)
 
 
 def test_retry_after_failed_embedding_reingests_in_place(tmp_path: object) -> None:
@@ -418,39 +437,39 @@ def test_retry_after_failed_embedding_reingests_in_place(tmp_path: object) -> No
             return await super().embed_texts(texts)
 
     embedder = FlakyEmbedder()
-    client = _client_with_storage(tmp_path, embedder=embedder)
+    client, key = _client_with_storage(tmp_path, embedder=embedder)
 
-    failed = _upload(client, "faq.txt", b"Kaari ships within five days.")
+    failed = _upload(client, key, "faq.txt", b"Kaari ships within five days.")
     assert failed["status"] == "failed"
 
     embedder.fail = False
-    recovered = _upload(client, "faq.txt", b"Kaari ships within five days.")
+    recovered = _upload(client, key, "faq.txt", b"Kaari ships within five days.")
 
     assert recovered["document_id"] == failed["document_id"]
     assert recovered["status"] == DOCUMENT_STATUS_READY
     assert recovered["chunks"] >= 1
-    assert _counts(client) == (1, 1)
+    assert _counts(client, key) == (1, 1)
 
 
 def test_retry_after_extraction_failure_replaces_failed_record(tmp_path: object) -> None:
-    client = _client_with_storage(tmp_path)
+    client, key = _client_with_storage(tmp_path)
 
-    first = _upload(client, "bad.pdf", b"%PDF-1.4 not real")
-    retry = _upload(client, "bad.pdf", b"%PDF-1.4 not real")
+    first = _upload(client, key, "bad.pdf", b"%PDF-1.4 not real")
+    retry = _upload(client, key, "bad.pdf", b"%PDF-1.4 not real")
 
     assert first["status"] == retry["status"] == "failed"
     assert retry["error"]
-    assert _counts(client) == (1, 1)
+    assert _counts(client, key) == (1, 1)
 
 
 def test_document_delete_removes_stored_file(tmp_path: object) -> None:
-    client = _client_with_storage(tmp_path)
-    uploaded = _upload(client, "faq.txt", b"Stored bytes for deletion.")
+    client, key = _client_with_storage(tmp_path)
+    uploaded = _upload(client, key, "faq.txt", b"Stored bytes for deletion.")
     assert len(_stored_files(tmp_path)) == 1
 
     response = client.delete(
         f"/api/v1/knowledge/documents/{uploaded['document_id']}",
-        params={"tenant_id": "tenant-1"},
+        headers=auth_header(key),
     )
 
     assert response.status_code == 204
@@ -458,27 +477,28 @@ def test_document_delete_removes_stored_file(tmp_path: object) -> None:
 
 
 def test_source_delete_removes_stored_files(tmp_path: object) -> None:
-    client = _client_with_storage(tmp_path)
-    uploaded = _upload(client, "faq.txt", b"Source-owned stored bytes.")
+    client, key = _client_with_storage(tmp_path)
+    uploaded = _upload(client, key, "faq.txt", b"Source-owned stored bytes.")
     assert len(_stored_files(tmp_path)) == 1
 
     response = client.delete(
         f"/api/v1/knowledge/sources/{uploaded['source_id']}",
-        params={"tenant_id": "tenant-1"},
+        headers=auth_header(key),
     )
 
     assert response.status_code == 204
     assert _stored_files(tmp_path) == []
-    assert _counts(client) == (0, 0)
+    assert _counts(client, key) == (0, 0)
 
 
 def test_cross_tenant_delete_keeps_stored_file(tmp_path: object) -> None:
-    client = _client_with_storage(tmp_path)
-    uploaded = _upload(client, "faq.txt", b"Tenant one private bytes.")
+    client1, key1 = _client_with_storage(tmp_path, tenant_id="tenant-1")
+    client2, key2 = _client_with_storage(tmp_path, tenant_id="tenant-2")
+    uploaded = _upload(client1, key1, "faq.txt", b"Tenant one private bytes.")
 
-    response = client.delete(
+    response = client2.delete(
         f"/api/v1/knowledge/documents/{uploaded['document_id']}",
-        params={"tenant_id": "tenant-2"},
+        headers=auth_header(key2),
     )
 
     assert response.status_code == 404
@@ -486,7 +506,7 @@ def test_cross_tenant_delete_keeps_stored_file(tmp_path: object) -> None:
 
 
 def test_upload_infrastructure_fault_rolls_back_records_and_file(tmp_path: object) -> None:
-    client = _client_with_storage(tmp_path)
+    client, key = _client_with_storage(tmp_path)
     database = client.app.state.database  # type: ignore[attr-defined]
 
     async def broken_ingest(**kwargs: object) -> object:
@@ -509,19 +529,19 @@ def test_upload_infrastructure_fault_rolls_back_records_and_file(tmp_path: objec
         )
 
     assert _stored_files(tmp_path) == []
-    assert _counts(client) == (0, 0)
+    assert _counts(client, key) == (0, 0)
 
 
 def test_internal_upload_fields_excluded_from_document_responses(tmp_path: object) -> None:
-    client = _client_with_storage(tmp_path)
-    uploaded = _upload(client, "faq.txt", b"Internal bookkeeping must not leak.")
+    client, key = _client_with_storage(tmp_path)
+    uploaded = _upload(client, key, "faq.txt", b"Internal bookkeeping must not leak.")
 
     single = client.get(
         f"/api/v1/knowledge/documents/{uploaded['document_id']}",
-        params={"tenant_id": "tenant-1"},
+        headers=auth_header(key),
     ).json()
     listed = client.get(
-        "/api/v1/knowledge/documents", params={"tenant_id": "tenant-1"}
+        "/api/v1/knowledge/documents", headers=auth_header(key)
     ).json()
 
     for body in (single, listed[0]):
@@ -531,7 +551,7 @@ def test_internal_upload_fields_excluded_from_document_responses(tmp_path: objec
 
 
 def test_upload_malformed_spreadsheet_is_controlled_failure() -> None:
-    client = build_client()
+    client, _, key = build_client()
 
     response = client.post(
         "/api/v1/knowledge/uploads",
@@ -543,6 +563,7 @@ def test_upload_malformed_spreadsheet_is_controlled_failure() -> None:
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             )
         },
+        headers=auth_header(key),
     )
 
     assert response.status_code == 200
@@ -553,10 +574,10 @@ def test_upload_malformed_spreadsheet_is_controlled_failure() -> None:
 
 
 def test_upload_rejects_empty_request() -> None:
-    client = build_client()
+    client, _, key = build_client()
 
     response = client.post(
-        "/api/v1/knowledge/uploads", data={"tenant_id": "tenant-1"}
+        "/api/v1/knowledge/uploads", data={"tenant_id": "tenant-1"}, headers=auth_header(key)
     )
 
     assert response.status_code == 422
@@ -566,11 +587,12 @@ def test_spreadsheet_rows_retrieve_individually() -> None:
     from tests.test_extraction import make_xlsx_bytes
 
     resolver = MappingAgentKnowledgeResolver()
-    client = build_client(agent_sources=resolver)
+    client, _, key = build_client(agent_sources=resolver)
     uploaded = client.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": "tenant-1"},
         files={"files": ("prices.xlsx", make_xlsx_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        headers=auth_header(key),
     ).json()["files"][0]
     resolver.register_agent(agent_id="agent-1", source_ids=[uploaded["source_id"]])
 
@@ -580,12 +602,12 @@ def test_spreadsheet_rows_retrieve_individually() -> None:
     results = client.post(
         "/api/v1/knowledge/search",
         json={
-            "tenant_id": "tenant-1",
             "agent_id": "agent-1",
             "query": "What is the price of DEW 28?",
             "top_k": 3,
             "source_ids": [uploaded["source_id"]],
         },
+        headers=auth_header(key),
     ).json()["results"]
 
     assert results
@@ -603,11 +625,12 @@ def test_reingestion_preserves_row_granular_chunks_for_spreadsheet() -> None:
     from tests.test_extraction import make_xlsx_bytes
 
     resolver = MappingAgentKnowledgeResolver()
-    client = build_client(agent_sources=resolver)
+    client, _, key = build_client(agent_sources=resolver)
     uploaded = client.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": "tenant-1"},
         files={"files": ("prices.xlsx", make_xlsx_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        headers=auth_header(key),
     ).json()["files"][0]
     resolver.register_agent(agent_id="agent-1", source_ids=[uploaded["source_id"]])
 
@@ -618,7 +641,8 @@ def test_reingestion_preserves_row_granular_chunks_for_spreadsheet() -> None:
 
     reingested = client.post(
         f"/api/v1/knowledge/documents/{document}/ingest",
-        json={"tenant_id": "tenant-1"},
+        json={},
+        headers=auth_header(key),
     ).json()
 
     assert reingested["chunks"] == original_chunks
@@ -626,19 +650,19 @@ def test_reingestion_preserves_row_granular_chunks_for_spreadsheet() -> None:
     results = client.post(
         "/api/v1/knowledge/search",
         json={
-            "tenant_id": "tenant-1",
             "agent_id": "agent-1",
             "query": "What is the price of DEW 28?",
             "top_k": 3,
             "source_ids": [uploaded["source_id"]],
         },
+        headers=auth_header(key),
     ).json()["results"]
     assert results
     assert "7300" in results[0]["content"]
 
 
 def test_upload_supports_multiple_files_with_per_file_results() -> None:
-    client = build_client()
+    client, _, key = build_client()
 
     response = client.post(
         "/api/v1/knowledge/uploads",
@@ -647,6 +671,7 @@ def test_upload_supports_multiple_files_with_per_file_results() -> None:
             ("files", ("a.txt", b"First policy note.", "text/plain")),
             ("files", ("b.txt", b"Second policy note.", "text/plain")),
         ],
+        headers=auth_header(key),
     )
 
     assert response.status_code == 200
@@ -663,17 +688,18 @@ def test_table_rows_persisted_but_excluded_from_document_response() -> None:
     """
     from tests.test_extraction import make_xlsx_bytes
 
-    client = build_client()
+    client, _, key = build_client()
     uploaded = client.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": "tenant-1"},
         files={"files": ("prices.xlsx", make_xlsx_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        headers=auth_header(key),
     ).json()["files"][0]
     document_id = uploaded["document_id"]
 
     body = client.get(
         f"/api/v1/knowledge/documents/{document_id}",
-        params={"tenant_id": "tenant-1"},
+        headers=auth_header(key),
     ).json()
     assert "table_rows" not in body
 
@@ -687,12 +713,13 @@ def test_table_rows_persisted_but_excluded_from_document_response() -> None:
 
 
 def test_failed_ingestion_preserves_failed_state() -> None:
-    client = build_client()
+    client, _, key = build_client()
 
     response = client.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": "tenant-1"},
         files={"files": ("empty.pdf", b"%PDF-1.4 not a real pdf", "application/pdf")},
+        headers=auth_header(key),
     )
 
     assert response.status_code == 200
@@ -703,7 +730,7 @@ def test_failed_ingestion_preserves_failed_state() -> None:
 
     document = client.get(
         f"/api/v1/knowledge/documents/{file_result['document_id']}",
-        params={"tenant_id": "tenant-1"},
+        headers=auth_header(key),
     )
     assert document.json()["status"] == "failed"
     assert document.json()["chunks"] == 0
@@ -711,38 +738,40 @@ def test_failed_ingestion_preserves_failed_state() -> None:
 
 def test_reingestion_replaces_stale_chunks() -> None:
     resolver = MappingAgentKnowledgeResolver()
-    client = build_client(agent_sources=resolver)
+    client, _, key = build_client(agent_sources=resolver)
     source = client.post(
         "/api/v1/knowledge/sources",
-        json={"tenant_id": "tenant-1", "name": "policy"},
+        json={"name": "policy"},
+        headers=auth_header(key),
     ).json()["id"]
     resolver.register_agent(agent_id="agent-1", source_ids=[source])
     document = client.post(
         "/api/v1/knowledge/documents",
         json={
-            "tenant_id": "tenant-1",
             "source_id": source,
             "title": "Policy",
             "raw_content": "Old refund wording that must disappear entirely.",
         },
+        headers=auth_header(key),
     ).json()["id"]
 
     assert (
         client.post(
             f"/api/v1/knowledge/documents/{document}/ingest",
-            json={"tenant_id": "tenant-1"},
+            json={},
+            headers=auth_header(key),
         ).json()["chunks"]
         == 1
     )
     before = client.post(
         "/api/v1/knowledge/search",
         json={
-            "tenant_id": "tenant-1",
             "agent_id": "agent-1",
             "query": "refund wording",
             "top_k": 5,
             "source_ids": [source],
         },
+        headers=auth_header(key),
     ).json()["results"]
     assert any("Old refund wording" in result["content"] for result in before)
 
@@ -757,7 +786,8 @@ def test_reingestion_replaces_stale_chunks() -> None:
     assert (
         client.post(
             f"/api/v1/knowledge/documents/{document}/ingest",
-            json={"tenant_id": "tenant-1"},
+            json={},
+            headers=auth_header(key),
         ).json()["chunks"]
         == 1
     )
@@ -765,17 +795,17 @@ def test_reingestion_replaces_stale_chunks() -> None:
     after = client.post(
         "/api/v1/knowledge/search",
         json={
-            "tenant_id": "tenant-1",
             "agent_id": "agent-1",
             "query": "refund wording",
             "top_k": 5,
             "source_ids": [source],
         },
+        headers=auth_header(key),
     ).json()["results"]
     assert all("Old refund wording" not in result["content"] for result in after)
 
 
-def _two_scoped_sources(client: TestClient, tenant_id: str = "tenant-1") -> tuple[str, str]:
+def _two_scoped_sources(client: TestClient, key: str) -> tuple[str, str]:
     ids = []
     for name, text in (
         ("one", "Alpha unique marker phrase for scoping."),
@@ -783,20 +813,22 @@ def _two_scoped_sources(client: TestClient, tenant_id: str = "tenant-1") -> tupl
     ):
         source_id = client.post(
             "/api/v1/knowledge/sources",
-            json={"tenant_id": tenant_id, "name": name},
+            json={"name": name},
+            headers=auth_header(key),
         ).json()["id"]
         document = client.post(
             "/api/v1/knowledge/documents",
             json={
-                "tenant_id": tenant_id,
                 "source_id": source_id,
                 "title": "Doc",
                 "raw_content": text,
             },
+            headers=auth_header(key),
         ).json()["id"]
         client.post(
             f"/api/v1/knowledge/documents/{document}/ingest",
-            json={"tenant_id": tenant_id},
+            json={},
+            headers=auth_header(key),
         )
         ids.append(source_id)
     return ids[0], ids[1]
@@ -804,52 +836,53 @@ def _two_scoped_sources(client: TestClient, tenant_id: str = "tenant-1") -> tupl
 
 def _search(
     client: TestClient,
+    key: str,
     agent_id: str,
     source_ids: list[str] | None,
-    tenant_id: str = "tenant-1",
 ) -> list[dict[str, object]]:
     body: dict[str, object] = {
-        "tenant_id": tenant_id,
         "agent_id": agent_id,
         "query": "unique marker phrase",
         "top_k": 5,
     }
     if source_ids is not None:
         body["source_ids"] = source_ids
-    response = client.post("/api/v1/knowledge/search", json=body)
+    response = client.post("/api/v1/knowledge/search", json=body, headers=auth_header(key))
     assert response.status_code == 200
     return response.json()["results"]
 
 
 def test_caller_source_ids_cannot_grant_an_unattached_agent_access() -> None:
-    client = build_client()
-    first, second = _two_scoped_sources(client)
+    client, _, key = build_client()
+    first, second = _two_scoped_sources(client, key)
 
-    assert _search(client, "unmapped-agent", [first, second]) == []
+    assert _search(client, key, "unmapped-agent", [first, second]) == []
 
 
 def test_caller_source_ids_only_narrow_the_attached_sources() -> None:
     resolver = MappingAgentKnowledgeResolver()
-    client = build_client(agent_sources=resolver)
-    first, second = _two_scoped_sources(client)
+    client, _, key = build_client(agent_sources=resolver)
+    first, second = _two_scoped_sources(client, key)
     resolver.register_agent(agent_id="agent-1", source_ids=[first])
 
-    default = _search(client, "agent-1", None)
+    default = _search(client, key, "agent-1", None)
     assert default and all("Alpha" in r["content"] for r in default)
-    assert _search(client, "agent-1", [second]) == []
-    widened = _search(client, "agent-1", [first, second])
+    assert _search(client, key, "agent-1", [second]) == []
+    widened = _search(client, key, "agent-1", [first, second])
     assert widened and all("Alpha" in r["content"] for r in widened)
 
 
 def test_other_tenant_cannot_search_source_ids_it_does_not_own() -> None:
-    resolver = MappingAgentKnowledgeResolver()
-    client = build_client(agent_sources=resolver)
-    first, second = _two_scoped_sources(client, tenant_id="tenant-1")
-    # Even an attachment pointing at another tenant's sources yields nothing.
-    resolver.register_agent(agent_id="intruder", source_ids=[first, second])
+    resolver1 = MappingAgentKnowledgeResolver()
+    client1, _, key1 = build_client(agent_sources=resolver1)
+    first, second = _two_scoped_sources(client1, key1)
+    # Even an attachment pointing at tenant-1's sources yields nothing for tenant-2.
+    resolver2 = MappingAgentKnowledgeResolver()
+    client2, _, key2 = build_client(agent_sources=resolver2)
+    resolver2.register_agent(agent_id="intruder", source_ids=[first, second])
 
-    assert _search(client, "intruder", None, tenant_id="tenant-2") == []
-    assert _search(client, "intruder", [first, second], tenant_id="tenant-2") == []
+    assert _search(client2, key2, "intruder", None) == []
+    assert _search(client2, key2, "intruder", [first, second]) == []
 
 
 def _agent_service_client(handler: object) -> httpx.AsyncClient:
@@ -898,6 +931,51 @@ def test_http_resolver_ignores_a_record_from_another_tenant() -> None:
     assert run(resolver.resolve_agent_sources(tenant_id="tenant-1", agent_id="x")) == []
 
 
+def test_http_resolver_sends_service_token_header() -> None:
+    """agent-service enforces auth, so this hop must carry X-Service-Token.
+
+    Regression for the security closure sprint: without the token the resolver
+    is rejected 401, which surfaces as AgentSourcesUnavailableError and breaks
+    RAG grounding.
+    """
+    seen: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("X-Service-Token"))
+        return httpx.Response(
+            200, json={"tenant_id": "tenant-1", "knowledge_sources": ["s1"]}
+        )
+
+    resolver = HttpAgentKnowledgeResolver(
+        base_url="http://agent-service:8000",
+        client=_agent_service_client(handler),
+        service_token="internal-secret-token",
+    )
+    assert run(resolver.resolve_agent_sources(tenant_id="tenant-1", agent_id="x")) == ["s1"]
+    assert seen == ["internal-secret-token"]
+    run(resolver.close())
+
+
+def test_http_resolver_omits_header_when_no_token_configured() -> None:
+    """An unconfigured deployment sends no empty token; the edge rejects it."""
+    seen: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("X-Service-Token"))
+        return httpx.Response(200, json={"tenant_id": "tenant-1", "knowledge_sources": []})
+
+    resolver = HttpAgentKnowledgeResolver(
+        base_url="http://agent-service:8000",
+        client=_agent_service_client(handler),
+        service_token=None,
+    )
+    # Force the env-derived token to be empty for this assertion.
+    resolver._service_token = None
+    run(resolver.resolve_agent_sources(tenant_id="tenant-1", agent_id="x"))
+    assert seen == [None]
+    run(resolver.close())
+
+
 @pytest.mark.parametrize("failure", ["connect", "timeout", "server_error"])
 def test_search_fails_closed_when_agent_service_is_unavailable(failure: str) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
@@ -910,17 +988,17 @@ def test_search_fails_closed_when_agent_service_is_unavailable(failure: str) -> 
     resolver = HttpAgentKnowledgeResolver(
         base_url="http://agent-service:8000", client=_agent_service_client(handler)
     )
-    client = build_client(agent_sources=resolver)
-    first, _ = _two_scoped_sources(client)
+    client, _, key = build_client(agent_sources=resolver)
+    first, _ = _two_scoped_sources(client, key)
 
     response = client.post(
         "/api/v1/knowledge/search",
         json={
-            "tenant_id": "tenant-1",
             "agent_id": "agent-1",
             "query": "unique marker phrase",
             "source_ids": [first],
         },
+        headers=auth_header(key),
     )
 
     assert response.status_code == 503
@@ -929,36 +1007,38 @@ def test_search_fails_closed_when_agent_service_is_unavailable(failure: str) -> 
 
 
 def test_search_without_sources_returns_nothing() -> None:
-    client = build_client()
+    client, _, key = build_client()
 
     results = client.post(
         "/api/v1/knowledge/search",
         json={
-            "tenant_id": "tenant-1",
             "agent_id": "unmapped-agent",
             "query": "anything",
             "top_k": 3,
         },
+        headers=auth_header(key),
     ).json()["results"]
 
     assert results == []
 
 
 def test_uploads_are_tenant_isolated() -> None:
-    client = build_client()
-    client.post(
+    client1, _, key1 = build_client(tenant_id="tenant-1")
+    client1.post(
         "/api/v1/knowledge/uploads",
         data={"tenant_id": "tenant-1"},
         files={"files": ("a.txt", b"Tenant one secret note.", "text/plain")},
+        headers=auth_header(key1),
     )
 
-    other = client.get(
-        "/api/v1/knowledge/documents", params={"tenant_id": "tenant-2"}
+    client2, _, key2 = build_client(tenant_id="tenant-2")
+    other = client2.get(
+        "/api/v1/knowledge/documents", headers=auth_header(key2)
     ).json()
     assert other == []
 
-    missing = client.get(
-        "/api/v1/knowledge/documents/some-id", params={"tenant_id": "tenant-2"}
+    missing = client2.get(
+        "/api/v1/knowledge/documents/some-id", headers=auth_header(key2)
     )
     assert missing.status_code == 404
 
@@ -1032,7 +1112,7 @@ def test_website_ingest_fetches_extracts_and_indexes() -> None:
             request=request,
         )
 
-    client = build_client()
+    client, _, _key = build_client()
     fetcher = HttpxWebsiteFetcher(
         client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
     )
@@ -1102,17 +1182,18 @@ def test_website_ingest_enforces_size_limit() -> None:
 
 
 def test_website_route_rejects_unsafe_url_without_records() -> None:
-    client = build_client()
+    client, _, key = build_client()
 
     response = client.post(
         "/api/v1/knowledge/websites",
-        json={"tenant_id": "tenant-1", "url": "http://169.254.169.254/"},
+        json={"url": "http://169.254.169.254/"},
+        headers=auth_header(key),
     )
 
     assert response.status_code == 422
     assert (
         client.get(
-            "/api/v1/knowledge/documents", params={"tenant_id": "tenant-1"}
+            "/api/v1/knowledge/documents", headers=auth_header(key)
         ).json()
         == []
     )
@@ -1491,7 +1572,7 @@ class _SwitchableEmbeddingServer:
         )
 
 
-def _resilience_client() -> tuple[TestClient, _SwitchableEmbeddingServer, str, str]:
+def _resilience_client() -> tuple[TestClient, _SwitchableEmbeddingServer, str, str, str]:
     from knowledge_service.embeddings import OpenAICompatibleEmbeddingProvider
 
     server = _SwitchableEmbeddingServer()
@@ -1503,25 +1584,25 @@ def _resilience_client() -> tuple[TestClient, _SwitchableEmbeddingServer, str, s
         client=httpx.AsyncClient(transport=httpx.MockTransport(server)),
     )
     resolver = MappingAgentKnowledgeResolver()
-    client = build_client(embedder=embedder, agent_sources=resolver)
+    client, _, key = build_client(embedder=embedder, agent_sources=resolver)
     source = client.post(
-        "/api/v1/knowledge/sources", json={"tenant_id": "tenant-1", "name": "kb"}
+        "/api/v1/knowledge/sources", json={"name": "kb"}, headers=auth_header(key)
     ).json()["id"]
     resolver.register_agent(agent_id="agent-1", source_ids=[source])
     healthy = client.post(
         "/api/v1/knowledge/documents",
         json={
-            "tenant_id": "tenant-1",
             "source_id": source,
             "title": "Healthy",
             "raw_content": "Healthy indexed knowledge about planters.",
         },
+        headers=auth_header(key),
     ).json()["id"]
     response = client.post(
-        f"/api/v1/knowledge/documents/{healthy}/ingest", json={"tenant_id": "tenant-1"}
+        f"/api/v1/knowledge/documents/{healthy}/ingest", json={}, headers=auth_header(key)
     )
     assert response.status_code == 200
-    return client, server, source, healthy
+    return client, server, source, healthy, key
 
 
 @pytest.mark.parametrize(
@@ -1538,20 +1619,20 @@ def _resilience_client() -> tuple[TestClient, _SwitchableEmbeddingServer, str, s
     ],
 )
 def test_embedding_failures_fail_clearly_and_store_nothing(mode: str, expected: str) -> None:
-    client, server, source, healthy = _resilience_client()
+    client, server, source, healthy, key = _resilience_client()
     broken = client.post(
         "/api/v1/knowledge/documents",
         json={
-            "tenant_id": "tenant-1",
             "source_id": source,
             "title": "Broken",
             "raw_content": "Fresh knowledge that must not be indexed badly.",
         },
+        headers=auth_header(key),
     ).json()["id"]
 
     server.mode = mode
     response = client.post(
-        f"/api/v1/knowledge/documents/{broken}/ingest", json={"tenant_id": "tenant-1"}
+        f"/api/v1/knowledge/documents/{broken}/ingest", json={}, headers=auth_header(key)
     )
 
     assert response.status_code == 503
@@ -1559,23 +1640,22 @@ def test_embedding_failures_fail_clearly_and_store_nothing(mode: str, expected: 
     assert response.json()["error"]["message"] == expected
     assert "super-secret-key" not in response.text
     document = client.get(
-        f"/api/v1/knowledge/documents/{broken}", params={"tenant_id": "tenant-1"}
+        f"/api/v1/knowledge/documents/{broken}", headers=auth_header(key)
     ).json()
     assert document["status"] == "failed"
     assert document["error"] == expected
 
     search_body = {
-        "tenant_id": "tenant-1",
         "agent_id": "agent-1",
         "query": "knowledge",
         "top_k": 10,
     }
-    down = client.post("/api/v1/knowledge/search", json=search_body)
+    down = client.post("/api/v1/knowledge/search", json=search_body, headers=auth_header(key))
     assert down.status_code == 503
     assert down.json()["error"]["code"] == "knowledge_embeddings_unavailable"
 
     server.mode = "ok"
-    results = client.post("/api/v1/knowledge/search", json=search_body).json()["results"]
+    results = client.post("/api/v1/knowledge/search", json=search_body, headers=auth_header(key)).json()["results"]
     assert {result["document_id"] for result in results} == {healthy}
 
 

@@ -16,6 +16,16 @@ class AsteriskTransportError(Exception):
     """Raised when an Asterisk transport operation fails."""
 
 
+class AsteriskChannelNotReady(AsteriskTransportError):
+    """Raised when a channel exists but ARI cannot bridge it yet.
+
+    ARI creates channels (notably ``externalMedia``) asynchronously: the create
+    request returns before the channel is joinable, and an early ``addChannel``
+    is rejected with 400 ("Channel not found") or 422. Callers can retry on this
+    transient condition; it is distinct from a permanent transport failure.
+    """
+
+
 class AsteriskTransport(Protocol):
     """Asterisk-specific lifecycle and media operations."""
 
@@ -196,12 +206,22 @@ class HttpAsteriskTransport:
         return str(payload["id"])
 
     async def add_channel_to_bridge(self, bridge_id: str, channel_id: str) -> None:
-        """Add one channel to an ARI bridge."""
+        """Add one channel to an ARI bridge.
+
+        Raises :class:`AsteriskChannelNotReady` when ARI rejects the join
+        because the channel is not yet bridgeable (400/422), so callers can
+        retry the transient condition instead of failing the call.
+        """
         response = await self._client.post(
             f"{self._base_url}/ari/bridges/{bridge_id}/addChannel",
             params={"channel": channel_id},
             auth=self._auth,
         )
+        if response.status_code in (400, 422):
+            raise AsteriskChannelNotReady(
+                f"Channel {channel_id} is not bridgeable yet "
+                f"(ARI {response.status_code})."
+            )
         response.raise_for_status()
 
     async def destroy_bridge(self, bridge_id: str) -> None:

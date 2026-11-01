@@ -29,6 +29,7 @@ from agent_service.runtime.tools import (
     ToolResult,
     create_development_tool_registry,
 )
+from tests.conftest import auth_header, make_test_key
 
 
 def run(coro: object) -> object:
@@ -847,16 +848,18 @@ def test_runtime_test_route_returns_response() -> None:
         knowledge_retriever=kaari_service.create_knowledge_retriever(),
     )
 
+    store, key = make_test_key(KAARI_TENANT_ID)
     app = create_agent_app(
         agent_service=service,
         agent_runtime=runtime,
         tool_registry=kaari_service.create_tool_registry(),
+        auth_store=store,
     )
     client = TestClient(app)
 
     response = client.post(
-        "/api/v1/agents/kaari-sales-agent/runtime/test?tenant_id=kaari-planters",
-        headers={"X-Request-ID": "kaari-test-1"},
+        "/api/v1/agents/kaari-sales-agent/runtime/test",
+        headers={**auth_header(key), "X-Request-ID": "kaari-test-1"},
         json={
             "conversation_id": "conv-route-1",
             "message": "I need 10 premium planters for my office",
@@ -874,11 +877,24 @@ def test_runtime_test_route_404_for_unknown_agent() -> None:
     from fastapi.testclient import TestClient
     from agent_service.app import create_agent_app
 
-    app = create_agent_app(tenant_service=None, agent_service=None)
+    class _NoopService:
+        async def get_by_tenant_and_id(self, *, tenant_id: str, agent_id: str):
+            return None
+
+        async def collection_exists(self) -> bool:
+            return True
+
+    store, key = make_test_key("kaari-planters")
+    app = create_agent_app(
+        tenant_service=_NoopService(),  # type: ignore[arg-type]
+        agent_service=_NoopService(),  # type: ignore[arg-type]
+        auth_store=store,
+    )
     client = TestClient(app)
 
     response = client.post(
-        "/api/v1/agents/nonexistent-agent/runtime/test?tenant_id=kaari-planters",
+        "/api/v1/agents/nonexistent-agent/runtime/test",
+        headers=auth_header(key),
         json={
             "conversation_id": "conv-1",
             "message": "Hello",
@@ -1829,15 +1845,18 @@ def test_kaari_runtime_response_structure() -> None:
         tool_registry=kaari_service.create_tool_registry(),
         knowledge_retriever=kaari_service.create_knowledge_retriever(),
     )
+    store, key = make_test_key(KAARI_TENANT_ID)
     app = create_agent_app(
         agent_service=service,
         agent_runtime=runtime,
         tool_registry=kaari_service.create_tool_registry(),
+        auth_store=store,
     )
     client = TestClient(app)
 
     response = client.post(
-        "/api/v1/agents/kaari-sales-agent/runtime/test?tenant_id=kaari-planters",
+        "/api/v1/agents/kaari-sales-agent/runtime/test",
+        headers=auth_header(key),
         json={
             "conversation_id": "conv-demo-1",
             "message": "I need 10 modern planters around 2 feet for my office",
@@ -1897,15 +1916,18 @@ def test_runtime_test_route_with_planned_tool_calls() -> None:
         tool_registry=kaari_service.create_tool_registry(),
         knowledge_retriever=kaari_service.create_knowledge_retriever(),
     )
+    store, key = make_test_key(KAARI_TENANT_ID)
     app = create_agent_app(
         agent_service=service,
         agent_runtime=runtime,
         tool_registry=kaari_service.create_tool_registry(),
+        auth_store=store,
     )
     client = TestClient(app)
 
     response = client.post(
-        "/api/v1/agents/kaari-sales-agent/runtime/test?tenant_id=kaari-planters",
+        "/api/v1/agents/kaari-sales-agent/runtime/test",
+        headers=auth_header(key),
         json={
             "conversation_id": "conv-tool-test",
             "message": "show me neo collection planters",

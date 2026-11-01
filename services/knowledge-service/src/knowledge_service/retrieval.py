@@ -1,6 +1,7 @@
 """Tenant- and agent-scoped knowledge retrieval and context building."""
 
 import logging
+import os
 from typing import Protocol
 from urllib.parse import quote
 
@@ -13,6 +14,9 @@ from knowledge_service.models import KnowledgeDocument
 from knowledge_service.storage import VectorRepository
 
 logger = logging.getLogger("knowledge_service.retrieval")
+
+SERVICE_AUTH_TOKEN_ENV_VAR = "SERVICE_AUTH_TOKEN"
+SERVICE_TOKEN_HEADER = "X-Service-Token"
 
 
 class RetrievedChunk(BaseModel):
@@ -92,9 +96,27 @@ class HttpAgentKnowledgeResolver:
         base_url: str,
         timeout_seconds: float = 5.0,
         client: httpx.AsyncClient | None = None,
+        service_token: str | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._client = client or httpx.AsyncClient(timeout=timeout_seconds)
+        token = service_token
+        if token is None:
+            token = os.getenv(SERVICE_AUTH_TOKEN_ENV_VAR) or None
+        self._service_token = token
+
+    def _auth_headers(self) -> dict[str, str]:
+        """Service-to-service identity for the agent-service hop.
+
+        agent-service enforces TenantAuthMiddleware, so this internal call is
+        rejected without a credential. When ``SERVICE_AUTH_TOKEN`` is unset the
+        header is omitted, letting the request fail closed at the edge (which
+        surfaces as :class:`AgentSourcesUnavailableError`) rather than sending
+        an empty token.
+        """
+        if self._service_token:
+            return {SERVICE_TOKEN_HEADER: self._service_token}
+        return {}
 
     async def resolve_agent_sources(
         self, *, tenant_id: str, agent_id: str
@@ -103,6 +125,7 @@ class HttpAgentKnowledgeResolver:
             response = await self._client.get(
                 f"{self._base_url}/api/v1/agents/{quote(agent_id, safe='')}",
                 params={"tenant_id": tenant_id},
+                headers=self._auth_headers(),
             )
         except httpx.HTTPError as exc:
             logger.warning("AGENT_SOURCES_UNAVAILABLE cause=%s", type(exc).__name__)

@@ -3,7 +3,7 @@
 from typing import Callable
 
 from agent_service.runtime.config import LLMSettings
-from agent_service.runtime.groq_provider import GroqClient, GroqProvider
+from agent_service.runtime.groq_provider import GroqClient, GroqProvider, RetryPolicy
 from agent_service.runtime.provider import LLMProvider, MockLLMProvider
 
 
@@ -45,4 +45,11 @@ class LLMProviderFactory:
             api_key=settings.groq_api_key,
             model=settings.groq_model,
             client=client,
+            fallback_model=settings.groq_fallback_model,
+            retry_policy=RetryPolicy(
+                max_attempts=settings.retry_max_attempts,
+                base_delay=settings.retry_base_delay,
+                max_delay=settings.retry_max_delay,
+                total_deadline=settings.retry_total_deadline,
+            ),
         )

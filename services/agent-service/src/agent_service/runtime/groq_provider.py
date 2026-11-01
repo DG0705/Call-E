@@ -1,8 +1,12 @@
 """Groq implementation of the provider-neutral LLM interface."""
 
-from collections.abc import AsyncIterator, Mapping
+import asyncio
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from dataclasses import dataclass
 import json
 import logging
+import random
+import time
 from typing import Any, Protocol
 
 from agent_service.runtime.context import ConversationMessage
@@ -20,6 +24,52 @@ UNOFFERED_TOOL_NOTE = (
     "Only the tools provided in this request exist. "
     "Answer directly from the information above without calling any tool."
 )
+
+# Transient provider conditions worth retrying. 429 (rate limit) is the primary
+# target; the others are the standard retryable transport/server faults. Any
+# status outside this set (e.g. 400 tool rejection, 401 auth) is permanent and
+# propagates immediately so genuine failures are never masked by retrying.
+RETRYABLE_STATUS_CODES = frozenset({408, 409, 425, 429, 500, 502, 503, 504})
+
+
+@dataclass(frozen=True, slots=True)
+class RetryPolicy:
+    """Bounded retry budget for transient LLM failures (notably HTTP 429).
+
+    ``max_attempts`` counts the initial call plus retries. Backoff is
+    exponential from ``base_delay`` capped at ``max_delay`` with multiplicative
+    jitter of ``jitter_ratio``. A valid ``Retry-After`` is honored but never
+    exceeds ``max_retry_after``. ``total_deadline`` is a hard wall-clock budget
+    shared by the primary model and any fallback: once it is spent, retries stop
+    and the last error surfaces so the caller can fall back to speech.
+    """
+
+    max_attempts: int = 4
+    base_delay: float = 0.5
+    max_delay: float = 6.0
+    total_deadline: float = 15.0
+    jitter_ratio: float = 0.2
+    max_retry_after: float = 8.0
+
+    def __post_init__(self) -> None:
+        if self.max_attempts < 1:
+            raise ValueError("RetryPolicy.max_attempts must be at least 1.")
+        if self.base_delay < 0 or self.max_delay < 0 or self.total_deadline <= 0:
+            raise ValueError("RetryPolicy delays must be non-negative with a positive deadline.")
+        if not 0.0 <= self.jitter_ratio < 1.0:
+            raise ValueError("RetryPolicy.jitter_ratio must be in [0, 1).")
+
+
+class LLMRateLimitExhausted(Exception):
+    """Internal signal that the retry budget was spent without success."""
+
+    def __init__(self, last_error: Exception, attempts: int) -> None:
+        super().__init__(
+            f"LLM request failed after {attempts} attempts: "
+            f"{type(last_error).__name__}"
+        )
+        self.last_error = last_error
+        self.attempts = attempts
 
 
 class GroqCompletions(Protocol):
@@ -40,7 +90,16 @@ class GroqProvider:
     provider_name = "groq"
 
     def __init__(
-        self, *, api_key: str, model: str, client: GroqClient | None = None
+        self,
+        *,
+        api_key: str,
+        model: str,
+        client: GroqClient | None = None,
+        fallback_model: str | None = None,
+        retry_policy: RetryPolicy | None = None,
+        sleep: Callable[[float], Awaitable[None]] | None = None,
+        monotonic: Callable[[], float] | None = None,
+        rng: random.Random | None = None,
     ) -> None:
         if not api_key:
             raise ValueError("GROQ_API_KEY is required to configure GroqProvider.")
@@ -48,6 +107,12 @@ class GroqProvider:
             raise ValueError("GROQ_MODEL is required to configure GroqProvider.")
         self._model = model
         self._client = client or self._create_client(api_key)
+        cleaned_fallback = (fallback_model or "").strip()
+        self._fallback_model = cleaned_fallback or None
+        self._policy = retry_policy or RetryPolicy()
+        self._sleep = sleep or asyncio.sleep
+        self._monotonic = monotonic or time.monotonic
+        self._rng = rng or random.Random()
 
     async def generate_response(
         self,
@@ -64,19 +129,19 @@ class GroqProvider:
         if tools:
             request["tools"] = [_to_groq_tool(tool) for tool in tools]
         try:
-            completion = await self._client.chat.completions.create(**request)
+            completion, used_model = await self._create_completion(request)
         except Exception as exc:
             if not _is_unoffered_tool_rejection(exc):
                 raise
             logger.warning("LLM_TOOL_CALL_REJECTED retrying_without_tools=true")
-            completion = await self._client.chat.completions.create(
-                **_without_tool_calls(request)
+            completion, used_model = await self._create_completion(
+                _without_tool_calls(request)
             )
         text = completion.choices[0].message.content or ""
         return LLMResponse(
             text=text,
             provider_name=self.provider_name,
-            model_name=self._model,
+            model_name=used_model,
             usage=_normalize_usage(getattr(completion, "usage", None)),
             tool_calls=_parse_tool_calls(completion.choices[0].message),
         )
@@ -87,6 +152,106 @@ class GroqProvider:
         from groq import AsyncGroq
 
         return AsyncGroq(api_key=api_key)
+
+    async def _create_completion(
+        self, request: dict[str, Any]
+    ) -> tuple[Any, str]:
+        """Create one completion, retrying transient faults within a deadline.
+
+        Returns the completion (or stream) and the model that produced it. On
+        exhaustion, a configured fallback model gets the remaining deadline; if
+        none is configured the last underlying error propagates unchanged so the
+        runtime's normal failure path (spoken fallback) handles it.
+        """
+        deadline = self._monotonic() + self._policy.total_deadline
+        try:
+            return await self._attempt_with_retry(request, self._model, deadline)
+        except LLMRateLimitExhausted as exc:
+            if (
+                not self._fallback_model
+                or self._fallback_model == self._model
+                or self._monotonic() >= deadline
+            ):
+                raise exc.last_error from exc
+            logger.warning(
+                "LLM_FALLBACK_USED primary_model=%s fallback_model=%s attempts=%d",
+                self._model,
+                self._fallback_model,
+                exc.attempts,
+            )
+            fallback_request = {**request, "model": self._fallback_model}
+            try:
+                return await self._attempt_with_retry(
+                    fallback_request, self._fallback_model, deadline
+                )
+            except LLMRateLimitExhausted as fallback_exc:
+                raise fallback_exc.last_error from fallback_exc
+
+    async def _attempt_with_retry(
+        self, request: dict[str, Any], model: str, deadline: float
+    ) -> tuple[Any, str]:
+        """Retry ``create`` on transient statuses until success or budget spent.
+
+        Cancellation propagates immediately (a disconnected caller must not
+        leave an LLM request running). The backoff sleep is skipped when it
+        would overrun the shared deadline, so the wall-clock bound is strict.
+        """
+        started = self._monotonic()
+        attempt = 0
+        last_error: Exception | None = None
+        while attempt < self._policy.max_attempts:
+            attempt += 1
+            try:
+                completion = await self._client.chat.completions.create(**request)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                if not _is_retryable(exc):
+                    raise
+                last_error = exc
+                status = _status_code(exc)
+                if attempt >= self._policy.max_attempts:
+                    logger.warning(
+                        "LLM_RETRIES_EXHAUSTED model=%s attempts=%d status=%s reason=max_attempts",
+                        model,
+                        attempt,
+                        status,
+                    )
+                    break
+                retry_after = _retry_after_seconds(exc)
+                delay = _compute_backoff_delay(
+                    attempt, self._policy, retry_after, self._rng
+                )
+                remaining = deadline - self._monotonic()
+                if remaining <= 0 or delay > remaining:
+                    logger.warning(
+                        "LLM_RETRIES_EXHAUSTED model=%s attempts=%d status=%s reason=deadline",
+                        model,
+                        attempt,
+                        status,
+                    )
+                    break
+                logger.warning(
+                    "LLM_RATE_LIMITED model=%s attempt=%d status=%s delay_ms=%d retry_after=%s",
+                    model,
+                    attempt,
+                    status,
+                    int(delay * 1000),
+                    "none" if retry_after is None else f"{retry_after:.3f}",
+                )
+                await self._sleep(delay)
+                continue
+            if attempt > 1:
+                logger.info(
+                    "LLM_RETRY_SUCCEEDED model=%s attempt=%d total_ms=%d",
+                    model,
+                    attempt,
+                    int((self._monotonic() - started) * 1000),
+                )
+            return completion, model
+        raise LLMRateLimitExhausted(
+            last_error or RuntimeError("LLM retry failed without an error"), attempt
+        )
 
     def generate_response_stream(
         self,
@@ -140,7 +305,10 @@ class GroqProvider:
     async def _stream_once(
         self, request: dict[str, Any]
     ) -> AsyncIterator[LLMStreamEvent]:
-        stream = await self._client.chat.completions.create(**request)
+        # Retries happen here, on the create() await, before any chunk is
+        # consumed — so a transient 429 is recovered without ever duplicating
+        # speech that has already streamed to the caller.
+        stream, used_model = await self._create_completion(request)
         text_parts: list[str] = []
         fragments: dict[int, dict[str, Any]] = {}
         usage: dict[str, int] = {}
@@ -201,7 +369,7 @@ class GroqProvider:
             full_response=LLMResponse(
                 text="".join(text_parts),
                 provider_name=self.provider_name,
-                model_name=self._model,
+                model_name=used_model,
                 usage=usage,
                 tool_calls=tool_calls,
             ),
@@ -217,6 +385,65 @@ def _is_unoffered_tool_rejection(exc: Exception) -> bool:
         if code == "tool_use_failed":
             return True
     return "tool call validation failed" in str(exc).lower()
+
+
+def _status_code(exc: Exception) -> int | None:
+    """Best-effort HTTP status extraction across SDK error shapes."""
+    code = getattr(exc, "status_code", None)
+    if isinstance(code, int):
+        return code
+    response = getattr(exc, "response", None)
+    code = getattr(response, "status_code", None)
+    if isinstance(code, int):
+        return code
+    return None
+
+
+def _is_retryable(exc: Exception) -> bool:
+    """True only for transient statuses worth retrying (see RETRYABLE_STATUS_CODES)."""
+    code = _status_code(exc)
+    return code is not None and code in RETRYABLE_STATUS_CODES
+
+
+def _retry_after_seconds(exc: Exception) -> float | None:
+    """Parse a numeric ``Retry-After`` header, or None when absent/HTTP-date."""
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", None)
+    if headers is None:
+        return None
+    getter = getattr(headers, "get", None)
+    if getter is None:
+        return None
+    raw = getter("retry-after") or getter("Retry-After")
+    if raw is None:
+        return None
+    try:
+        value = float(str(raw).strip())
+    except (TypeError, ValueError):
+        return None
+    return value if value >= 0 else None
+
+
+def _compute_backoff_delay(
+    attempt: int,
+    policy: RetryPolicy,
+    retry_after: float | None,
+    rng: random.Random,
+) -> float:
+    """Return the next backoff delay in seconds for a 1-based ``attempt``.
+
+    A valid ``Retry-After`` is honored but capped at ``max_retry_after`` and
+    ``max_delay``. Otherwise delay grows exponentially from ``base_delay`` up to
+    ``max_delay`` with multiplicative jitter, so the result always stays within
+    ``[exp * (1 - jitter_ratio), exp * (1 + jitter_ratio)]``.
+    """
+    if retry_after is not None:
+        return max(0.0, min(retry_after, policy.max_retry_after, policy.max_delay))
+    exp = min(policy.max_delay, policy.base_delay * (2 ** (attempt - 1)))
+    jitter = policy.jitter_ratio
+    if jitter <= 0:
+        return exp
+    return rng.uniform(exp * (1 - jitter), exp * (1 + jitter))
 
 
 def _without_tool_calls(request: dict[str, Any]) -> dict[str, Any]:

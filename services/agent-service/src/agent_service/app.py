@@ -20,6 +20,8 @@ from agent_service.runtime.knowledge_service import KnowledgeServiceRetriever
 from agent_service.runtime.tools import ToolRegistry, create_development_tool_registry
 from agent_service.services import AgentService, TenantService
 from call_e_shared import create_app
+from call_e_shared.auth import ApiKeyStore
+from call_e_shared.auth_middleware import TenantAuthMiddleware
 
 
 AGENT_SERVICE_NAME = "agent-service"
@@ -49,13 +51,16 @@ def create_agent_app(
     knowledge_retriever: KnowledgeRetriever | None = None,
     knowledge_top_k: int = 3,
     knowledge_service_url: str | None = None,
+    auth_store: ApiKeyStore | None = None,
 ) -> FastAPI:
     """Create the service hosting the minimal tenant and agent core."""
     app = create_app(AGENT_SERVICE_NAME)
     database = core_database or (
-        None if tenant_service is not None and agent_service is not None else create_core_database()
+        None if agent_service is not None else create_core_database()
     )
-    app.state.tenant_service = tenant_service or database.tenant_service
+    app.state.tenant_service = tenant_service or (
+        database.tenant_service if database is not None else None
+    )
     app.state.agent_service = agent_service or database.agent_service
     settings = llm_settings or load_llm_settings()
 
@@ -86,6 +91,13 @@ def create_agent_app(
     app.include_router(core_router)
     app.include_router(agents_router)
     app.include_router(runtime_router)
+
+    # Add authentication middleware when a store is available
+    effective_auth_store = auth_store or (
+        database.api_key_repository if database is not None else None
+    )
+    if effective_auth_store is not None:
+        app.add_middleware(TenantAuthMiddleware, store=effective_auth_store)
 
     if database is not None:
 

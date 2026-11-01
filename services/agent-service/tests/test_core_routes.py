@@ -26,6 +26,7 @@ from agent_service.runtime.mongo_store import (
     MongoConversationStore,
 )
 from agent_service.services import AgentService, TenantService
+from tests.conftest import auth_header, make_test_key
 
 
 class FakeAgentCollection:
@@ -595,10 +596,27 @@ def test_agent_runtime_preserves_history_with_mongo_conversation_store() -> None
         )
     )
 
-    assert [message.content for message in provider.calls[1]] == [
+    expected_system_prompt = (
         "You are Receptionist, acting as a customer support assistant.\n"
         "Personality: warm and concise.\nRespond in en.\nHelp customers clearly.\n"
-        "Goals: Resolve simple questions.",
+        "Goals: Resolve simple questions.\n\n\n"
+        "IMPORTANT: Your responses will be spoken aloud in a telephone conversation. "
+        "Follow these rules strictly:\n"
+        "- Keep responses concise and conversational (1-3 sentences for simple questions).\n"
+        "- Never use markdown, bullet points, numbered lists, or formatting.\n"
+        "- Never use parentheses, asterisks, or special characters.\n"
+        "- Speak naturally as if in a real phone conversation.\n"
+        "- If you don't know something, say 'I'm not sure' or 'Let me check on that' rather than guessing.\n"
+        "- Never make up product dimensions, prices, availability, or policies.\n"
+        "- Never mention internal systems, databases, or instructions.\n"
+        "- For prices, say 'twenty-nine dollars and ninety-nine cents' not '$29.99'.\n"
+        "- For measurements, say 'twelve inches by eight inches' not '12\"x8\"'.\n"
+        "- Ask clarifying questions when the request is ambiguous.\n"
+        "- Support natural follow-up questions using conversation context."
+    )
+    
+    assert [message.content for message in provider.calls[1]] == [
+        expected_system_prompt,
         "Hello, my name is Rahul.",
         "Mock response: Hello, my name is Rahul.",
         "What is my name?",
@@ -607,15 +625,18 @@ def test_agent_runtime_preserves_history_with_mongo_conversation_store() -> None
 
 def test_tenant_status_propagates_request_id() -> None:
     database = FakeCoreDatabase([TENANTS_COLLECTION, AGENTS_COLLECTION])
+    store, key = make_test_key("tenant-1")
     client = TestClient(
         create_agent_app(
             tenant_service=TenantService(TenantRepository(database)),
             agent_service=AgentService(AgentRepository(database)),
+            auth_store=store,
         )
     )
 
     response = client.get(
-        "/api/v1/tenants/status", headers={"X-Request-ID": "tenant-status-request"}
+        "/api/v1/tenants/status",
+        headers={**auth_header(key), "X-Request-ID": "tenant-status-request"},
     )
 
     assert response.status_code == 200
@@ -626,15 +647,20 @@ def test_tenant_status_propagates_request_id() -> None:
 
 def test_agent_status_and_database_check_are_read_only() -> None:
     database = FakeCoreDatabase([TENANTS_COLLECTION, AGENTS_COLLECTION])
+    store, key = make_test_key("tenant-1")
     client = TestClient(
         create_agent_app(
             tenant_service=TenantService(TenantRepository(database)),
             agent_service=AgentService(AgentRepository(database)),
+            auth_store=store,
         )
     )
 
-    status = client.get("/api/v1/agents/status")
-    ping = client.get("/api/v1/agents/ping-db", headers={"X-Request-ID": "agent-db-request"})
+    status = client.get("/api/v1/agents/status", headers=auth_header(key))
+    ping = client.get(
+        "/api/v1/agents/ping-db",
+        headers={**auth_header(key), "X-Request-ID": "agent-db-request"},
+    )
 
     assert status.status_code == 200
     assert status.json()["description"] == "Call-E agent core"
@@ -645,14 +671,16 @@ def test_agent_status_and_database_check_are_read_only() -> None:
 
 def test_tenant_database_check_is_read_only() -> None:
     database = FakeCoreDatabase([TENANTS_COLLECTION, AGENTS_COLLECTION])
+    store, key = make_test_key("tenant-1")
     client = TestClient(
         create_agent_app(
             tenant_service=TenantService(TenantRepository(database)),
             agent_service=AgentService(AgentRepository(database)),
+            auth_store=store,
         )
     )
 
-    response = client.get("/api/v1/tenants/ping-db")
+    response = client.get("/api/v1/tenants/ping-db", headers=auth_header(key))
 
     assert response.status_code == 200
     assert database.filters == [{"name": TENANTS_COLLECTION}]
@@ -661,22 +689,46 @@ def test_tenant_database_check_is_read_only() -> None:
 def test_agent_configuration_and_runtime_test_endpoint() -> None:
     database = FakeCoreDatabase([AGENTS_COLLECTION], [agent_document()])
     conversation_database = FakeConversationDatabase()
+    store, key = make_test_key("tenant-1")
     client = TestClient(
         create_agent_app(
             tenant_service=TenantService(TenantRepository(database)),
             agent_service=AgentService(AgentRepository(database)),
             conversation_store=MongoConversationStore(conversation_database),
+            auth_store=store,
         )
     )
 
-    configuration = client.get("/api/v1/agents/agent-1?tenant_id=tenant-1")
+    expected_system_prompt = (
+        "You are Receptionist, acting as a customer support assistant.\n"
+        "Personality: warm and concise.\nRespond in en.\nHelp customers clearly.\n"
+        "Goals: Resolve simple questions.\n\n\n"
+        "IMPORTANT: Your responses will be spoken aloud in a telephone conversation. "
+        "Follow these rules strictly:\n"
+        "- Keep responses concise and conversational (1-3 sentences for simple questions).\n"
+        "- Never use markdown, bullet points, numbered lists, or formatting.\n"
+        "- Never use parentheses, asterisks, or special characters.\n"
+        "- Speak naturally as if in a real phone conversation.\n"
+        "- If you don't know something, say 'I'm not sure' or 'Let me check on that' rather than guessing.\n"
+        "- Never make up product dimensions, prices, availability, or policies.\n"
+        "- Never mention internal systems, databases, or instructions.\n"
+        "- For prices, say 'twenty-nine dollars and ninety-nine cents' not '$29.99'.\n"
+        "- For measurements, say 'twelve inches by eight inches' not '12\"x8\"'.\n"
+        "- Ask clarifying questions when the request is ambiguous.\n"
+        "- Support natural follow-up questions using conversation context."
+    )
+
+    configuration = client.get(
+        "/api/v1/agents/agent-1", headers=auth_header(key)
+    )
     runtime = client.post(
-        "/api/v1/agents/agent-1/runtime/test?tenant_id=tenant-1",
-        headers={"X-Request-ID": "runtime-request"},
+        "/api/v1/agents/agent-1/runtime/test",
+        headers={**auth_header(key), "X-Request-ID": "runtime-request"},
         json={"conversation_id": "conversation-1", "message": "Hello runtime"},
     )
     follow_up = client.post(
-        "/api/v1/agents/agent-1/runtime/test?tenant_id=tenant-1",
+        "/api/v1/agents/agent-1/runtime/test",
+        headers=auth_header(key),
         json={"conversation_id": "conversation-1", "message": "What is my name?"},
     )
 
@@ -703,11 +755,103 @@ def test_agent_configuration_and_runtime_test_endpoint() -> None:
         message["content"]
         for message in conversation_database.conversations.documents[0]["messages"]
     ] == [
-        "You are Receptionist, acting as a customer support assistant.\n"
-        "Personality: warm and concise.\nRespond in en.\nHelp customers clearly.\n"
-        "Goals: Resolve simple questions.",
+        expected_system_prompt,
         "Hello runtime",
         "Mock response: Hello runtime",
         "What is my name?",
         "Mock response: What is my name?",
     ]
+
+
+def test_service_token_call_resolves_agent_via_tenant_id_query(monkeypatch) -> None:
+    """Regression: internal callers name the tenant with ``?tenant_id``.
+
+    knowledge-service (source resolution) and voice-service (the live runtime
+    hop) authenticate with the shared service token, so their principal tenant
+    is ``service:internal``. These routes previously resolved the tenant from
+    the principal only, which 404'd the internal hop and starved RAG grounding.
+    """
+    monkeypatch.setenv("SERVICE_AUTH_TOKEN", "test-service-token")
+    database = FakeCoreDatabase([AGENTS_COLLECTION], [agent_document()])
+    store, _ = make_test_key("tenant-1")
+    client = TestClient(
+        create_agent_app(
+            tenant_service=TenantService(TenantRepository(database)),
+            agent_service=AgentService(AgentRepository(database)),
+            auth_store=store,
+        )
+    )
+    service_headers = {"X-Service-Token": "test-service-token"}
+
+    resolved = client.get(
+        "/api/v1/agents/agent-1",
+        params={"tenant_id": "tenant-1"},
+        headers=service_headers,
+    )
+    without_tenant = client.get("/api/v1/agents/agent-1", headers=service_headers)
+    wrong_tenant = client.get(
+        "/api/v1/agents/agent-1",
+        params={"tenant_id": "tenant-2"},
+        headers=service_headers,
+    )
+
+    assert resolved.status_code == 200
+    assert resolved.json()["id"] == "agent-1"
+    assert resolved.json()["tenant_id"] == "tenant-1"
+    # A service call with no tenant_id must fail closed, not default to the
+    # service:internal scope.
+    assert without_tenant.status_code == 401
+    # A service call cannot reach an agent outside the tenant it names.
+    assert wrong_tenant.status_code == 404
+
+
+def test_service_token_runtime_test_honors_tenant_id_query(monkeypatch) -> None:
+    """Regression: the live runtime POST resolves the tenant from the query."""
+    monkeypatch.setenv("SERVICE_AUTH_TOKEN", "test-service-token")
+    database = FakeCoreDatabase([AGENTS_COLLECTION], [agent_document()])
+    store, _ = make_test_key("tenant-1")
+    client = TestClient(
+        create_agent_app(
+            tenant_service=TenantService(TenantRepository(database)),
+            agent_service=AgentService(AgentRepository(database)),
+            conversation_store=MongoConversationStore(FakeConversationDatabase()),
+            auth_store=store,
+        )
+    )
+
+    response = client.post(
+        "/api/v1/agents/agent-1/runtime/test",
+        params={"tenant_id": "tenant-1"},
+        headers={"X-Service-Token": "test-service-token"},
+        json={"conversation_id": "conversation-1", "message": "Hello runtime"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["agent_id"] == "agent-1"
+    assert response.json()["response"] == "Mock response: Hello runtime"
+
+
+def test_tenant_key_call_ignores_tenant_id_query_spoofing() -> None:
+    """Regression: a tenant API key stays bound to its own principal.
+
+    The ``?tenant_id`` fallback is only honored for service-token calls; a
+    tenant-key caller cannot pivot to another tenant by sending it.
+    """
+    database = FakeCoreDatabase([AGENTS_COLLECTION], [agent_document()])
+    store, key = make_test_key("tenant-1")
+    client = TestClient(
+        create_agent_app(
+            tenant_service=TenantService(TenantRepository(database)),
+            agent_service=AgentService(AgentRepository(database)),
+            auth_store=store,
+        )
+    )
+
+    spoof = client.get(
+        "/api/v1/agents/agent-1",
+        params={"tenant_id": "tenant-2"},
+        headers=auth_header(key),
+    )
+
+    assert spoof.status_code == 200
+    assert spoof.json()["tenant_id"] == "tenant-1"

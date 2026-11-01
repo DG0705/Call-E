@@ -5,6 +5,7 @@ import base64
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
+from call_e_shared.auth_middleware import get_effective_tenant_id
 from call_e_shared.exceptions import PlatformError
 
 from voice_service.audio import AudioChunk
@@ -17,7 +18,7 @@ router = APIRouter(tags=["voice"])
 class CreateSessionRequest(BaseModel):
     """Input for opening a voice session for one agent conversation."""
 
-    tenant_id: str = Field(min_length=1)
+    tenant_id: str | None = None
     agent_id: str = Field(min_length=1)
     conversation_id: str = Field(min_length=1)
     language: str = "en"
@@ -30,13 +31,13 @@ class CreateSessionRequest(BaseModel):
 class EndSessionRequest(BaseModel):
     """Input for closing an open voice session."""
 
-    tenant_id: str = Field(min_length=1)
+    tenant_id: str | None = None
 
 
 class TurnRequest(BaseModel):
     """One user utterance submitted to an open voice session."""
 
-    tenant_id: str = Field(min_length=1)
+    tenant_id: str | None = None
     audio_base64: str = Field(min_length=1)
     audio_format: AudioFormat = "pcm"
     sample_rate: int = Field(default=8000, ge=1)
@@ -67,8 +68,9 @@ class TurnResponse(BaseModel):
 )
 async def create_session(request: Request, payload: CreateSessionRequest) -> VoiceSession:
     """Open one voice session after validating the tenant-scoped agent."""
+    effective_tenant = get_effective_tenant_id(request, fallback_tenant_id=payload.tenant_id)
     return await request.app.state.voice_session_manager.create_session(
-        tenant_id=payload.tenant_id,
+        tenant_id=effective_tenant,
         agent_id=payload.agent_id,
         conversation_id=payload.conversation_id,
         language=payload.language,
@@ -86,11 +88,12 @@ async def create_session(request: Request, payload: CreateSessionRequest) -> Voi
     response_model_by_alias=False,
 )
 async def get_session(
-    request: Request, session_id: str, tenant_id: str = Query(min_length=1)
+    request: Request, session_id: str, tenant_id: str = Query(default=None, min_length=1)
 ) -> VoiceSession:
     """Return the current lifecycle state of one voice session."""
+    effective_tenant = get_effective_tenant_id(request, fallback_tenant_id=tenant_id)
     return await request.app.state.voice_session_manager.get_session(
-        tenant_id=tenant_id, session_id=session_id
+        tenant_id=effective_tenant, session_id=session_id
     )
 
 
@@ -114,8 +117,9 @@ async def process_turn(
             message="Audio payload is not valid base64.",
             status_code=400,
         ) from exc
+    effective_tenant = get_effective_tenant_id(request, fallback_tenant_id=payload.tenant_id)
     result = await request.app.state.voice_session_manager.process_audio_input(
-        tenant_id=payload.tenant_id,
+        tenant_id=effective_tenant,
         session_id=session_id,
         audio=audio,
         request_id=getattr(request.state, "request_id", None),
@@ -145,8 +149,9 @@ async def end_session(
     request: Request, session_id: str, payload: EndSessionRequest
 ) -> VoiceSession:
     """End one voice session and persist its final lifecycle state."""
+    effective_tenant = get_effective_tenant_id(request, fallback_tenant_id=payload.tenant_id)
     return await request.app.state.voice_session_manager.end_session(
-        tenant_id=payload.tenant_id,
+        tenant_id=effective_tenant,
         session_id=session_id,
         request_id=getattr(request.state, "request_id", None),
     )

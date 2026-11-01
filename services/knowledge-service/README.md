@@ -88,8 +88,12 @@ RetrievedChunk list
 Search example:
 
 ```bash
+# Every non-health route requires auth: either a tenant API key
+# (Authorization: Bearer ...) or the internal X-Service-Token. The tenant is
+# derived from the credential, so the body tenant_id cannot widen access.
 curl -X POST 'http://localhost/api/v1/knowledge/search' \
   -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $CALL_E_TENANT_API_KEY" \
   -d '{"tenant_id":"tenant-1","agent_id":"agent-1","query":"refund policy","top_k":3}'
 ```
 

@@ -5,6 +5,7 @@ import asyncio
 import httpx
 import pytest
 
+from agent_service.runtime.knowledge import KnowledgeUnavailableError
 from agent_service.runtime.knowledge_service import KnowledgeServiceRetriever
 
 
@@ -54,13 +55,14 @@ def search_handler(request: httpx.Request) -> httpx.Response:
 
 
 def build_retriever(
-    loader: FakeAgentLoader, handler: object | None = None
+    loader: FakeAgentLoader, handler: object | None = None, **kwargs: object
 ) -> KnowledgeServiceRetriever:
     transport = httpx.MockTransport(handler or search_handler)  # type: ignore[arg-type]
     return KnowledgeServiceRetriever(
         base_url="http://knowledge-service:8000",
         configuration_loader=loader,  # type: ignore[arg-type]
         client=httpx.AsyncClient(transport=transport),
+        **kwargs,  # type: ignore[arg-type]
     )
 
 
@@ -110,13 +112,17 @@ def test_retriever_returns_empty_for_unknown_agent() -> None:
     )
 
 
-def test_retriever_degrades_to_empty_on_http_failure() -> None:
+def test_retriever_raises_on_http_failure_not_empty() -> None:
+    """A 5xx from knowledge-service must be observable, never a silent []."""
+
     def failing(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(500, json={"error": "down"}, request=request)
+        return httpx.Response(503, json={"error": "embeddings down"}, request=request)
 
-    retriever = build_retriever(FakeAgentLoader(["source-1"]), failing)
+    retriever = build_retriever(
+        FakeAgentLoader(["source-1"]), failing, max_attempts=1
+    )
 
-    assert (
+    with pytest.raises(KnowledgeUnavailableError) as excinfo:
         run(
             retriever.retrieve(
                 tenant_id="kaari-planters",
@@ -124,15 +130,62 @@ def test_retriever_degrades_to_empty_on_http_failure() -> None:
                 query="anything",
             )
         )
-        == []
+    assert excinfo.value.status == 503
+    assert excinfo.value.retryable is True
+    assert excinfo.value.reason == "knowledge_search_http_error"
+
+
+def test_retriever_raises_on_unreachable_not_empty() -> None:
+    """A transport failure (host Ollama/knowledge down) is an outage, not []."""
+
+    def unreachable(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("connection refused", request=request)
+
+    retriever = build_retriever(
+        FakeAgentLoader(["source-1"]), unreachable, max_attempts=1
     )
 
+    with pytest.raises(KnowledgeUnavailableError) as excinfo:
+        run(
+            retriever.retrieve(
+                tenant_id="kaari-planters",
+                agent_id="kaari-sales-agent",
+                query="anything",
+            )
+        )
+    assert excinfo.value.reason == "knowledge_search_unreachable"
+    assert excinfo.value.retryable is True
 
-def test_retriever_degrades_to_empty_on_malformed_payload() -> None:
+
+def test_retriever_raises_on_malformed_payload() -> None:
+    """A 200 whose body cannot be parsed is a failure, not an empty result."""
+
     def malformed(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"results": [{"bogus": 1}]}, request=request)
 
-    retriever = build_retriever(FakeAgentLoader(["source-1"]), malformed)
+    retriever = build_retriever(
+        FakeAgentLoader(["source-1"]), malformed, max_attempts=1
+    )
+
+    with pytest.raises(KnowledgeUnavailableError) as excinfo:
+        run(
+            retriever.retrieve(
+                tenant_id="kaari-planters",
+                agent_id="kaari-sales-agent",
+                query="anything",
+            )
+        )
+    assert excinfo.value.reason == "knowledge_search_malformed"
+    assert excinfo.value.retryable is False
+
+
+def test_retriever_returns_empty_on_genuine_no_results() -> None:
+    """A successful search that found nothing is [], NOT an outage."""
+
+    def empty(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"results": []}, request=request)
+
+    retriever = build_retriever(FakeAgentLoader(["source-1"]), empty)
 
     assert (
         run(
@@ -144,6 +197,49 @@ def test_retriever_degrades_to_empty_on_malformed_payload() -> None:
         )
         == []
     )
+
+
+def test_retriever_retries_transient_failure_then_succeeds() -> None:
+    """One bounded retry recovers a transient 503 without failing the turn."""
+    calls = {"n": 0}
+
+    def flaky(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(503, json={"error": "cold"}, request=request)
+        return httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "document_id": "doc-1",
+                        "chunk_id": "doc-1:0",
+                        "content": "DEW | 28 | 7300 | FRP",
+                        "score": 0.8,
+                    }
+                ]
+            },
+            request=request,
+        )
+
+    retriever = build_retriever(
+        FakeAgentLoader(["source-1"]),
+        flaky,
+        max_attempts=2,
+        retry_backoff_seconds=0.0,
+    )
+
+    results = run(
+        retriever.retrieve(
+            tenant_id="kaari-planters",
+            agent_id="kaari-sales-agent",
+            query="price of DEW 28",
+        )
+    )
+
+    assert calls["n"] == 2
+    assert len(results) == 1
+    assert results[0].content == "DEW | 28 | 7300 | FRP"
 
 
 def test_detach_removes_source_from_agent_record() -> None:

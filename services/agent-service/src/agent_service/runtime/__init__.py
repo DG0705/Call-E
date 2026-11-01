@@ -4,6 +4,7 @@ from agent_service.runtime.factory import LLMProviderFactory
 from agent_service.runtime.groq_provider import GroqProvider
 from agent_service.runtime.knowledge import (
     KnowledgeRetriever,
+    KnowledgeUnavailableError,
     RetrievedKnowledge,
     build_knowledge_context,
 )
@@ -15,6 +16,7 @@ __all__ = [
     "AgentRuntime",
     "GroqProvider",
     "KnowledgeRetriever",
+    "KnowledgeUnavailableError",
     "LLMProvider",
     "LLMProviderFactory",
     "MongoConversationStore",

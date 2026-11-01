@@ -21,6 +21,7 @@ import logging
 import re
 import time
 import uuid
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from call_e_shared.exceptions import PlatformError
@@ -30,7 +31,10 @@ from voice_service.stt import StreamingSTTError, StreamingSTTProvider, Streaming
 from voice_service.telephony.asterisk.adapter import AsteriskAdapter
 from voice_service.telephony.asterisk.ari_client import AriEventStream
 from voice_service.telephony.asterisk.ari_events import AriEvent
-from voice_service.telephony.asterisk.transport import AsteriskTransportError
+from voice_service.telephony.asterisk.transport import (
+    AsteriskChannelNotReady,
+    AsteriskTransportError,
+)
 from voice_service.telephony.dev_routing import DevInboundRouter
 from voice_service.telephony.events import TELEPHONY_EVENT_LOGGER
 from voice_service.telephony.observability import log_telephony_event
@@ -124,6 +128,17 @@ class _LiveCallState:
     #: call: ``None`` means there is nothing to watch (silence, or the stream is
     #: keeping up).
     stream_pending_speech_since: float | None = None
+    #: Barge-in de-bounce state, shared by the streaming pump and the batch
+    #: barge watcher. ``barge_speech_frames`` counts consecutive above-threshold
+    #: frames and resets to 0 on any silence, so a single transient (echo of the
+    #: agent's own TTS, a click) never reaches the sustained-speech threshold.
+    #: ``barge_suppressed`` is set once an interrupt has actually stopped active
+    #: playout and cleared only when the next turn starts, so one playout is
+    #: interrupted at most once. ``barge_peak_rms`` carries the loudest frame of
+    #: the current run for privacy-safe diagnostics (an energy level, not audio).
+    barge_speech_frames: int = 0
+    barge_suppressed: bool = False
+    barge_peak_rms: float = 0.0
 
 
 #: Runaway guard only: isolated turn errors never end a call (the caller can
@@ -138,6 +153,22 @@ _MAX_CONSECUTIVE_TURN_FAILURES = 20
 #: app.py threads in; this default only applies when the runner is built
 #: directly (tests) without that wiring.
 DEFAULT_STREAMING_STT_TIMEOUT_SECONDS = 8.0
+
+#: Hard budget for establishing the live STT websocket during call setup. The
+#: streaming open sits on the critical path between the greeting and the turn
+#: loop, so a slow provider handshake must never hold the call in dead air:
+#: once this budget is spent the runner proceeds on the batch fallback (which
+#: replays the audio buffered meanwhile) instead of blocking on the stream. Kept
+#: short and separate from the transcript-wait watchdog above.
+DEFAULT_STREAMING_STT_OPEN_TIMEOUT_SECONDS = 3.0
+
+#: Default bound for retrying ``addChannel`` of an externalMedia leg until the
+#: channel becomes bridgeable. ARI creates the channel asynchronously: the
+#: create request returns 200 before the channel is ready to join a bridge, and
+#: an early ``addChannel`` is rejected (400 "Channel not found" / 422). Readiness
+#: is normally a few milliseconds, but a live call under RTP and provider load
+#: can delay it, so the retry is bounded rather than assuming instant readiness.
+DEFAULT_EXTERNAL_READY_TIMEOUT_SECONDS = 5.0
 
 
 class AsteriskLiveCallRunner:
@@ -158,6 +189,11 @@ class AsteriskLiveCallRunner:
         utterance_config: UtteranceConfig | None = None,
         streaming_stt_provider: StreamingSTTProvider | None = None,
         streaming_stt_timeout_seconds: float = DEFAULT_STREAMING_STT_TIMEOUT_SECONDS,
+        streaming_stt_open_timeout_seconds: float = (
+            DEFAULT_STREAMING_STT_OPEN_TIMEOUT_SECONDS
+        ),
+        external_ready_timeout_seconds: float = DEFAULT_EXTERNAL_READY_TIMEOUT_SECONDS,
+        stt_tenant_keywords: Mapping[str, Sequence[str]] | None = None,
         start_turn_tasks: bool = True,
         logger: logging.Logger | None = None,
     ) -> None:
@@ -180,12 +216,34 @@ class AsteriskLiveCallRunner:
             1, self._utterance_config.max_utterance_ms // 20
         )
         self._streaming_stt = streaming_stt_provider
+        # Per-tenant vocabulary biasing (tenant id -> terms). Resolved at
+        # stream-open time against the live call's tenant so one tenant's
+        # catalog terms are never applied to another tenant's call. An absent
+        # tenant yields None, which keeps that call unbiased.
+        self._stt_tenant_keywords: Mapping[str, Sequence[str]] = (
+            stt_tenant_keywords or {}
+        )
         # Bound for the streaming-STT stall watchdog. A non-positive value is
         # treated as the documented default rather than "fire immediately".
         self._streaming_stt_timeout = (
             streaming_stt_timeout_seconds
             if streaming_stt_timeout_seconds > 0
             else DEFAULT_STREAMING_STT_TIMEOUT_SECONDS
+        )
+        # Hard budget for opening the live STT stream during setup. Non-positive
+        # is treated as the default so a misconfiguration can never make the
+        # runner block indefinitely on a slow provider handshake.
+        self._streaming_stt_open_timeout = (
+            streaming_stt_open_timeout_seconds
+            if streaming_stt_open_timeout_seconds > 0
+            else DEFAULT_STREAMING_STT_OPEN_TIMEOUT_SECONDS
+        )
+        # Bound for retrying addChannel of the externalMedia leg until ARI marks
+        # the channel bridgeable. Non-positive is treated as the default.
+        self._external_ready_timeout = (
+            external_ready_timeout_seconds
+            if external_ready_timeout_seconds > 0
+            else DEFAULT_EXTERNAL_READY_TIMEOUT_SECONDS
         )
         self._start_turn_tasks = start_turn_tasks
         self._logger = logger or logging.getLogger(TELEPHONY_EVENT_LOGGER)
@@ -378,12 +436,43 @@ class AsteriskLiveCallRunner:
             external_host=external_host,
         )
         bridge_id = await self._transport.create_bridge()
-        await self._transport.add_channel_to_bridge(bridge_id, channel_id)
-        await self._transport.add_channel_to_bridge(bridge_id, external_id)
+        # Record the bridge before any addChannel so a mid-method failure still
+        # lets _cleanup destroy it instead of orphaning an empty bridge.
         state.bridge_id = bridge_id
+        await self._transport.add_channel_to_bridge(bridge_id, channel_id)
+        # ARI creates externalMedia channels asynchronously: the channel is not
+        # bridgeable until it finishes entering Stasis, and an early addChannel
+        # is rejected (400/422). Retry the join until ARI accepts it rather than
+        # depending on incidental latency between the create and the add.
+        await self._add_external_when_ready(bridge_id, external_id)
         self._log_call_event(
             "bridge_created", call, None, None, None, state.request_id,
         )
+
+    async def _add_external_when_ready(
+        self, bridge_id: str, external_id: str
+    ) -> None:
+        """Join the externalMedia leg, retrying while ARI reports it not ready.
+
+        Only the transient not-ready rejection is retried; any other transport
+        error propagates immediately so genuine failures are not masked. Gives
+        up after ``_external_ready_timeout`` and raises the last rejection.
+        """
+        deadline = time.monotonic() + self._external_ready_timeout
+        attempt = 0
+        while True:
+            try:
+                await self._transport.add_channel_to_bridge(bridge_id, external_id)
+                return
+            except AsteriskChannelNotReady:
+                attempt += 1
+                if time.monotonic() >= deadline:
+                    raise AsteriskTransportError(
+                        f"externalMedia channel {external_id} was still not "
+                        f"bridgeable after {attempt} attempts within "
+                        f"{self._external_ready_timeout}s."
+                    ) from None
+                await asyncio.sleep(self._poll_interval)
 
     async def _await_media_ready(
         self, state: _LiveCallState, channel_id: str
@@ -437,21 +526,54 @@ class AsteriskLiveCallRunner:
         """
         if self._streaming_stt is None:
             return
+        # Scope vocabulary biasing to this call's tenant. An unconfigured tenant
+        # resolves to None, which keeps the stream unbiased rather than
+        # inheriting another tenant's catalog terms.
+        tenant_id = getattr(state.call, "tenant_id", None)
+        keywords = self._stt_tenant_keywords.get(tenant_id) if tenant_id else None
+        session = None
         try:
-            session = self._streaming_stt.open_stream()
-            await session.start()
+            session = self._streaming_stt.open_stream(keywords=keywords)
+            # Bound the handshake: this open is on the critical path between the
+            # greeting and the turn loop, so a slow or stalled provider connect
+            # must not hold the call in dead air. On timeout we drop to batch,
+            # which replays the audio buffered during the wait.
+            await asyncio.wait_for(
+                session.start(), timeout=self._streaming_stt_open_timeout
+            )
         except asyncio.CancelledError:
             raise
+        except (asyncio.TimeoutError, TimeoutError):
+            self._log_call_event(
+                "stt_stream_open_timeout", state.call, None, None, None,
+                state.request_id,
+                waited_s=self._streaming_stt_open_timeout,
+                message=(
+                    "stt_stream_open_timeout waited_s="
+                    f"{self._streaming_stt_open_timeout} action=batch_fallback"
+                ),
+            )
+            await self._discard_half_open_stream(session)
+            return
         except Exception as exc:
+            # Surface the underlying provider/transport cause: StreamingSTTError
+            # wraps the real handshake failure, which is otherwise invisible.
+            cause = exc.__cause__
+            cause_detail = (
+                f" cause={type(cause).__name__}:{_safe_error_message(cause)}"
+                if cause is not None
+                else ""
+            )
             self._log_call_event(
                 "stt_stream_failed", state.call, None, None, None,
                 state.request_id, error=str(type(exc).__name__),
                 error_message=_safe_error_message(exc),
                 message=(
                     "stt_stream_failed error="
-                    f"{type(exc).__name__} action=batch_fallback"
+                    f"{type(exc).__name__}{cause_detail} action=batch_fallback"
                 ),
             )
+            await self._discard_half_open_stream(session)
             return
         state.stt_session = session
         state.streaming = True
@@ -459,6 +581,19 @@ class AsteriskLiveCallRunner:
             "stt_stream_connected", state.call, None, None, None,
             state.request_id, provider=session.provider_name,
         )
+
+    async def _discard_half_open_stream(self, session: object | None) -> None:
+        """Best-effort close of a stream that failed or timed out mid-open.
+
+        A cancelled ``start()`` can leave a websocket half-established; close it
+        so a dropped stream never leaks a socket or a receive task. Never raises.
+        """
+        if session is None:
+            return
+        try:
+            await session.close()  # type: ignore[attr-defined]
+        except Exception:  # a failed open must not mask the fallback path
+            pass
 
     async def _turn_loop(self, channel_id: str) -> None:
         """Drive turns until the call ends, then clean up exactly once.
@@ -582,8 +717,9 @@ class AsteriskLiveCallRunner:
             state.streaming = False
             return
         threshold = self._utterance_config.silence_rms_threshold
+        min_frames = self._utterance_config.barge_in_min_speech_frames
         while state.streaming and not state.stop_turns.is_set():
-            speech = False
+            saw_speech = False
             drained = 0
             for _ in range(25):
                 frame = self._ingress.receive(channel_id)
@@ -592,10 +728,16 @@ class AsteriskLiveCallRunner:
                 drained += 1
                 self._buffer_stream_frame(state, frame)
                 try:
-                    if frame_rms_energy(frame) >= threshold:
-                        speech = True
+                    energy = frame_rms_energy(frame)
                 except ValueError:
-                    pass
+                    energy = 0.0
+                if energy >= threshold:
+                    saw_speech = True
+                    state.barge_speech_frames += 1
+                    state.barge_peak_rms = max(state.barge_peak_rms, energy)
+                else:
+                    state.barge_speech_frames = 0
+                    state.barge_peak_rms = 0.0
                 try:
                     await session.send(frame)
                 except asyncio.CancelledError:
@@ -611,7 +753,7 @@ class AsteriskLiveCallRunner:
                         ),
                     )
                     return
-            if speech:
+            if saw_speech:
                 # Arm the stall watchdog only for un-answered speech: the first
                 # above-threshold frame since the stream's last event starts the
                 # deadline. Re-arming is skipped while a window is already open
@@ -619,11 +761,31 @@ class AsteriskLiveCallRunner:
                 # receiver clears it the instant any transcript comes back.
                 if state.stream_pending_speech_since is None:
                     state.stream_pending_speech_since = time.monotonic()
-                await self._telephony.interrupt_audio(
+            # Barge-in needs sustained caller speech, not one transient frame:
+            # the agent's own TTS leaking back through the phone mic, or a
+            # click, produces isolated above-threshold frames that must not stop
+            # playout. Only interrupt once per playout (barge_suppressed is
+            # cleared when the next turn starts).
+            if state.barge_speech_frames >= min_frames and not state.barge_suppressed:
+                interrupted = await self._telephony.interrupt_audio(
                     tenant_id=state.call.tenant_id,
                     call_id=state.call.call_id,
                     request_id=state.request_id,
                 )
+                if interrupted:
+                    state.barge_suppressed = True
+                    self._log_call_event(
+                        "barge_in_sustained", state.call, None, None, None,
+                        state.request_id, path="streaming",
+                        speech_frames=state.barge_speech_frames,
+                        peak_rms=round(state.barge_peak_rms, 1),
+                        min_frames=min_frames,
+                        message=(
+                            "barge_in_sustained path=streaming "
+                            f"frames={state.barge_speech_frames} "
+                            f"peak_rms={round(state.barge_peak_rms, 1)}"
+                        ),
+                    )
             if drained == 0:
                 await asyncio.sleep(self._poll_interval)
 
@@ -751,6 +913,9 @@ class AsteriskLiveCallRunner:
     ) -> None:
         """Run one voice turn from a finalized streaming transcript."""
         state.turn_count += 1
+        # Fresh barge-in de-bounce per turn so the next playout is interruptible
+        # again even if this call already barged on an earlier turn.
+        self._reset_barge_state(state)
         provider_name = (
             state.stt_session.provider_name if state.stt_session else "deepgram"
         )
@@ -804,39 +969,77 @@ class AsteriskLiveCallRunner:
         next. Returns the turn result.
         """
         turn_task = asyncio.create_task(self._run_one_turn(state))
+        # Fresh barge-in de-bounce per turn: a new playout must be interruptible
+        # again even if the previous turn's playout was already barged.
+        self._reset_barge_state(state)
         try:
             while not turn_task.done():
                 await asyncio.sleep(self._poll_interval)
                 if state.stop_turns is not None and state.stop_turns.is_set():
                     break
-                if self._drain_watching_for_barge(state):
-                    await self._telephony.interrupt_audio(
+                if self._drain_watching_for_barge(state) and not state.barge_suppressed:
+                    interrupted = await self._telephony.interrupt_audio(
                         tenant_id=state.call.tenant_id,
                         call_id=state.call.call_id,
                         request_id=state.request_id,
                     )
+                    if interrupted:
+                        state.barge_suppressed = True
+                        self._log_call_event(
+                            "barge_in_sustained", state.call, None, None, None,
+                            state.request_id, path="batch",
+                            speech_frames=state.barge_speech_frames,
+                            peak_rms=round(state.barge_peak_rms, 1),
+                            min_frames=(
+                                self._utterance_config.barge_in_min_speech_frames
+                            ),
+                            message=(
+                                "barge_in_sustained path=batch "
+                                f"frames={state.barge_speech_frames} "
+                                f"peak_rms={round(state.barge_peak_rms, 1)}"
+                            ),
+                        )
         except asyncio.CancelledError:
             turn_task.cancel()
             raise
         return await turn_task
 
+    @staticmethod
+    def _reset_barge_state(state: _LiveCallState) -> None:
+        """Clear barge-in de-bounce counters at the start of each turn."""
+        state.barge_speech_frames = 0
+        state.barge_suppressed = False
+        state.barge_peak_rms = 0.0
+
     def _drain_watching_for_barge(self, state: _LiveCallState) -> bool:
-        """Drain newly arrived frames, accumulating speech; True on barge-in."""
+        """Drain newly arrived frames, accumulating speech; True on barge-in.
+
+        Returns True only once ``barge_in_min_speech_frames`` consecutive
+        above-threshold frames have arrived and the current playout has not
+        already been interrupted. Isolated transients (echo of the agent's own
+        TTS, a click) reset the run and never trigger an interrupt.
+        """
         channel_id = state.call.metadata.get("channel_id")
-        speech = False
+        threshold = self._utterance_config.silence_rms_threshold
+        min_frames = self._utterance_config.barge_in_min_speech_frames
         for _ in range(25):
             frame = self._ingress.receive(str(channel_id))
             if frame is None:
                 break
             try:
-                if frame_rms_energy(frame) >= self._utterance_config.silence_rms_threshold:
-                    speech = True
+                energy = frame_rms_energy(frame)
             except ValueError:
-                pass
+                energy = 0.0
+            if energy >= threshold:
+                state.barge_speech_frames += 1
+                state.barge_peak_rms = max(state.barge_peak_rms, energy)
+            else:
+                state.barge_speech_frames = 0
+                state.barge_peak_rms = 0.0
             completed = state.accumulator.feed(frame)
             if completed is not None and state.pending_utterance is None:
                 state.pending_utterance = completed
-        return speech
+        return state.barge_speech_frames >= min_frames and not state.barge_suppressed
 
     async def _run_one_turn(self, state: _LiveCallState) -> bool:
         """Run at most one voice turn for completed utterances.

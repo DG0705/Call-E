@@ -71,3 +71,45 @@ def test_configure_logging_routes_event_records_to_stdout() -> None:
     payload = json.loads(root_handlers[0].formatter.format(record))
     assert payload["message"] == "ari_stream_connected"
     assert payload["level"] == "INFO"
+
+
+def test_json_formatter_merges_structured_event_extras() -> None:
+    """Structured event details attached via ``extra=`` (agent_event /
+    voice_event / telephony_event) must surface in the log line as
+    ``event_data`` instead of being silently dropped by the fixed-key
+    formatter."""
+    formatter = JSONFormatter(service_name="event-service")
+    record = logging.getLogger("voice_service.events").makeRecord(
+        "voice_service.events",
+        logging.INFO,
+        __file__,
+        1,
+        "turn_filler_spoken",
+        (),
+        None,
+    )
+    record.voice_event = {  # type: ignore[attr-defined]
+        "event": "turn_filler_spoken",
+        "tenant_id": "tenant-1",
+        "session_id": "session-1",
+    }
+
+    payload = json.loads(formatter.format(record))
+
+    assert payload["event_data"] == {
+        "event": "turn_filler_spoken",
+        "tenant_id": "tenant-1",
+        "session_id": "session-1",
+    }
+
+
+def test_json_formatter_omits_event_data_when_no_structured_extra() -> None:
+    formatter = JSONFormatter(service_name="event-service")
+    record = logging.getLogger("voice_service.events").makeRecord(
+        "voice_service.events", logging.INFO, __file__, 1, "plain message", (), None
+    )
+
+    payload = json.loads(formatter.format(record))
+
+    assert "event_data" not in payload
+    assert payload["message"] == "plain message"

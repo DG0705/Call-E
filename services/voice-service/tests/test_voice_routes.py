@@ -4,6 +4,7 @@ import base64
 
 from fastapi.testclient import TestClient
 
+from tests.conftest import auth_header, make_test_key
 from voice_service.agent_runtime import AgentConfiguration, RuntimeResult
 from voice_service.app import create_voice_app
 from voice_service.session_store import InMemoryVoiceSessionStore
@@ -44,7 +45,9 @@ class FakeAgentRuntimeClient:
         )
 
 
-def build_client(*, agent_runtime: object | None = None) -> TestClient:
+def build_client(
+    *, agent_runtime: object | None = None, auth_store: object | None = None
+) -> TestClient:
     store = InMemoryVoiceSessionStore()
     return TestClient(
         create_voice_app(
@@ -52,6 +55,7 @@ def build_client(*, agent_runtime: object | None = None) -> TestClient:
             agent_runtime=agent_runtime or FakeAgentRuntimeClient(),  # type: ignore[arg-type]
             stt_provider=MockSTTProvider(),
             tts_provider=MockTTSProvider(),
+            auth_store=auth_store,  # type: ignore[arg-type]
         )
     )
 
@@ -59,14 +63,14 @@ def build_client(*, agent_runtime: object | None = None) -> TestClient:
 def create_session(
     client: TestClient,
     *,
-    tenant_id: str = "tenant-1",
+    key: str,
     agent_id: str = "agent-1",
     conversation_id: str = "conversation-1",
 ) -> dict[str, object]:
     response = client.post(
         "/api/v1/voice/sessions",
+        headers=auth_header(key),
         json={
-            "tenant_id": tenant_id,
             "agent_id": agent_id,
             "conversation_id": conversation_id,
             "output_audio_format": "pcm",
@@ -78,7 +82,6 @@ def create_session(
 
 def turn_payload(audio: bytes, **overrides: object) -> dict[str, object]:
     payload: dict[str, object] = {
-        "tenant_id": "tenant-1",
         "audio_base64": base64.b64encode(audio).decode("ascii"),
         "audio_format": "pcm",
     }
@@ -87,13 +90,13 @@ def turn_payload(audio: bytes, **overrides: object) -> dict[str, object]:
 
 
 def test_create_session_route_returns_tenant_scoped_session() -> None:
-    client = build_client()
+    store, key = make_test_key("tenant-1")
+    client = build_client(auth_store=store)
 
     session = client.post(
         "/api/v1/voice/sessions",
-        headers={"X-Request-ID": "create-request"},
+        headers={**auth_header(key), "X-Request-ID": "create-request"},
         json={
-            "tenant_id": "tenant-1",
             "agent_id": "agent-1",
             "conversation_id": "conversation-1",
             "voice_id": "custom-voice",
@@ -113,12 +116,13 @@ def test_create_session_route_returns_tenant_scoped_session() -> None:
 
 
 def test_create_session_route_fails_when_agent_unavailable() -> None:
-    client = build_client(agent_runtime=FakeAgentRuntimeClient(available=False))
+    store, key = make_test_key("tenant-1")
+    client = build_client(agent_runtime=FakeAgentRuntimeClient(available=False), auth_store=store)
 
     response = client.post(
         "/api/v1/voice/sessions",
+        headers=auth_header(key),
         json={
-            "tenant_id": "tenant-1",
             "agent_id": "agent-1",
             "conversation_id": "conversation-1",
         },
@@ -129,12 +133,13 @@ def test_create_session_route_fails_when_agent_unavailable() -> None:
 
 
 def test_turn_route_runs_full_audio_pipeline() -> None:
-    client = build_client()
-    session = create_session(client)
+    store, key = make_test_key("tenant-1")
+    client = build_client(auth_store=store)
+    session = create_session(client, key=key)
 
     response = client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/turn",
-        headers={"X-Request-ID": "turn-request"},
+        headers={**auth_header(key), "X-Request-ID": "turn-request"},
         json=turn_payload(b"customer-audio"),
     )
 
@@ -152,8 +157,9 @@ def test_turn_route_runs_full_audio_pipeline() -> None:
 
 
 def test_turn_route_accepts_wav_input_and_returns_wav() -> None:
-    client = build_client()
-    session = create_session(client, agent_id="agent-1")
+    store, key = make_test_key("tenant-1")
+    client = build_client(auth_store=store)
+    session = create_session(client, key=key, agent_id="agent-1")
     wav_bytes = (
         b"RIFF"
         + (36 + 4).to_bytes(4, "little")
@@ -172,6 +178,7 @@ def test_turn_route_accepts_wav_input_and_returns_wav() -> None:
 
     response = client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/turn",
+        headers=auth_header(key),
         json=turn_payload(wav_bytes, audio_format="wav"),
     )
 
@@ -180,12 +187,14 @@ def test_turn_route_accepts_wav_input_and_returns_wav() -> None:
 
 
 def test_turn_route_rejects_invalid_base64() -> None:
-    client = build_client()
-    session = create_session(client)
+    store, key = make_test_key("tenant-1")
+    client = build_client(auth_store=store)
+    session = create_session(client, key=key)
 
     response = client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/turn",
-        json={"tenant_id": "tenant-1", "audio_base64": "!!!not-base64!!!"},
+        headers=auth_header(key),
+        json={"audio_base64": "!!!not-base64!!!"},
     )
 
     assert response.status_code == 400
@@ -193,10 +202,12 @@ def test_turn_route_rejects_invalid_base64() -> None:
 
 
 def test_turn_route_returns_404_for_unknown_session() -> None:
-    client = build_client()
+    store, key = make_test_key("tenant-1")
+    client = build_client(auth_store=store)
 
     response = client.post(
         "/api/v1/voice/sessions/missing-session/turn",
+        headers=auth_header(key),
         json=turn_payload(b"audio"),
     )
 
@@ -205,15 +216,18 @@ def test_turn_route_returns_404_for_unknown_session() -> None:
 
 
 def test_turn_route_returns_409_after_session_ended() -> None:
-    client = build_client()
-    session = create_session(client)
+    store, key = make_test_key("tenant-1")
+    client = build_client(auth_store=store)
+    session = create_session(client, key=key)
     client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/end",
-        json={"tenant_id": "tenant-1"},
+        headers=auth_header(key),
+        json={},
     )
 
     response = client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/turn",
+        headers=auth_header(key),
         json=turn_payload(b"audio"),
     )
 
@@ -222,16 +236,19 @@ def test_turn_route_returns_409_after_session_ended() -> None:
 
 
 def test_end_route_ends_session_and_prevents_repeat() -> None:
-    client = build_client()
-    session = create_session(client)
+    store, key = make_test_key("tenant-1")
+    client = build_client(auth_store=store)
+    session = create_session(client, key=key)
 
     ended = client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/end",
-        json={"tenant_id": "tenant-1"},
+        headers=auth_header(key),
+        json={},
     )
     repeat = client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/end",
-        json={"tenant_id": "tenant-1"},
+        headers=auth_header(key),
+        json={},
     )
 
     assert ended.status_code == 200
@@ -241,11 +258,21 @@ def test_end_route_ends_session_and_prevents_repeat() -> None:
 
 
 def test_get_session_route_is_tenant_scoped() -> None:
-    client = build_client()
-    session = create_session(client)
+    store1, key1 = make_test_key("tenant-1")
+    store2, key2 = make_test_key("tenant-2")
+    client = build_client(auth_store=store1)
+    session = create_session(client, key=key1)
 
-    own = client.get(f"/api/v1/voice/sessions/{session['session_id']}?tenant_id=tenant-1")
-    other = client.get(f"/api/v1/voice/sessions/{session['session_id']}?tenant_id=tenant-2")
+    own = client.get(
+        f"/api/v1/voice/sessions/{session['session_id']}",
+        headers=auth_header(key1),
+    )
+    # A different tenant cannot see the session
+    client2 = build_client(auth_store=store2)
+    other = client2.get(
+        f"/api/v1/voice/sessions/{session['session_id']}",
+        headers=auth_header(key2),
+    )
 
     assert own.status_code == 200
     assert own.json()["status"] == "created"
@@ -254,11 +281,12 @@ def test_get_session_route_is_tenant_scoped() -> None:
 
 
 def test_error_envelope_propagates_request_id() -> None:
-    client = build_client()
+    store, key = make_test_key("tenant-1")
+    client = build_client(auth_store=store)
 
     response = client.get(
-        "/api/v1/voice/sessions/missing-session?tenant_id=tenant-1",
-        headers={"X-Request-ID": "error-request"},
+        "/api/v1/voice/sessions/missing-session",
+        headers={**auth_header(key), "X-Request-ID": "error-request"},
     )
 
     assert response.status_code == 404
@@ -279,19 +307,22 @@ def test_stt_no_transcript_returns_422() -> None:
         async def transcribe(self, audio: AudioChunk) -> STTResult:
             return STTResult(text="", provider="mock-empty")
 
-    store = InMemoryVoiceSessionStore()
+    store, key = make_test_key("tenant-1")
+    session_store = InMemoryVoiceSessionStore()
     client = TestClient(
         create_voice_app(
-            session_store=store,
+            session_store=session_store,
             agent_runtime=FakeAgentRuntimeClient(),
             stt_provider=EmptyTranscriptSTTProvider(),  # type: ignore[arg-type]
             tts_provider=MockTTSProvider(),
+            auth_store=store,
         )
     )
-    session = create_session(client)
+    session = create_session(client, key=key)
 
     response = client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/turn",
+        headers=auth_header(key),
         json=turn_payload(b"audio"),
     )
 
@@ -348,16 +379,18 @@ def test_voice_app_end_to_end_with_real_agent_runtime() -> None:
             assert name == "agents"
             return self.agents
 
+    auth_store, key = make_test_key("tenant-1")
     runtime = AgentRuntime(
         configuration_loader=AgentService(AgentRepository(FakeCoreDatabase())),
         provider=MockLLMProvider(),
         conversation_store=InMemoryConversationStore(),
     )
-    client = build_client(agent_runtime=runtime)
+    client = build_client(agent_runtime=runtime, auth_store=auth_store)
 
-    session = create_session(client)
+    session = create_session(client, key=key)
     response = client.post(
         f"/api/v1/voice/sessions/{session['session_id']}/turn",
+        headers=auth_header(key),
         json=turn_payload(b"customer-audio"),
     )
 

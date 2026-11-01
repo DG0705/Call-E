@@ -1,0 +1,302 @@
+{"timestamp": "2026-11-01T04:14:24.300300+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.created.v1", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.301242+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.ringing.v1", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.301905+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_created", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.302019+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_ringing", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.303315+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stasis_start", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.308821+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "ingress_bound", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.495516+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.answered.v1", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.495752+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_answered", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.496239+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_channel_established", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.525910+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "external_media_created", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.735731+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "bridge_created", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.786303+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_remote_learned egress_host=172.19.0.9 egress_port=10046", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.786408+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_path_ready", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.820560+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "session_created", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.822440+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call.started.v1", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.822523+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "call_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.822592+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_START", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.834554+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.834797+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_TTS_COMPLETED duration_ms=12", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.834851+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_RTP_START packets=339", "request_id": null}
+{"timestamp": "2026-11-01T04:14:24.835055+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.9 egress_port=10046 audio_format=pcm audio_bytes=108484", "request_id": null}
+{"timestamp": "2026-11-01T04:14:31.646322+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_sent egress_host=172.19.0.9 egress_port=10046 rtp_packets=340 audio_format=pcm audio_sample_rate=8000 audio_channels=1 audio_bytes=108484", "request_id": null}
+{"timestamp": "2026-11-01T04:14:31.646428+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_RTP_COMPLETED duration_ms=6815", "request_id": null}
+{"timestamp": "2026-11-01T04:14:31.646463+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "GREETING_COMPLETED", "request_id": null}
+{"timestamp": "2026-11-01T04:14:31.646494+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "greeting_delivered", "request_id": null}
+{"timestamp": "2026-11-01T04:14:32.656230+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_stream_connected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:33.469948+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_first_interim", "request_id": null}
+{"timestamp": "2026-11-01T04:14:36.667747+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:14:36.668044+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=1 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:14:36.670410+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:36.674914+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:36.675059+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:36.675428+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:14:39.398336+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:14:40.679648+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.231126+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.232691+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.9 egress_port=10046 audio_format=pcm", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.369098+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.372920+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.373535+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.387242+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.387655+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.424089+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.481900+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.493628+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.547239+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.601415+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.662997+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.665713+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.720150+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.774964+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.777428+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.829701+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.952215+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.953123+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.953339+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:41.953461+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.839551+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.843549+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.843680+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.843739+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.9 egress_port=10046 audio_format=pcm audio_bytes=91394", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.868227+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_interrupted", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.868461+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.868563+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=1 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.868748+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=2 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.871144+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.876491+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.876670+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:42.876774+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.189979+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.190975+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.467472+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.570332+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.621961+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.634388+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.634519+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.635913+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.729435+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.938768+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:44.993441+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.047467+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.101427+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.109458+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.109682+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.110413+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_interrupted", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.110796+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.114647+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.114774+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.114836+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.114930+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=2 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.115123+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=3 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.118868+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.123772+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.123913+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:45.124092+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:14:46.298438+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:46.298942+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.206944+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.210739+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.228510+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.228763+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.245853+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.583923+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.641456+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.644715+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:47.699999+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:14:48.087875+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:14:48.088887+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:48.089059+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_interrupted", "request_id": null}
+{"timestamp": "2026-11-01T04:14:48.089140+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:48.093471+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:14:48.093695+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:14:48.093777+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:14:48.093891+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=3 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:14:50.481337+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:14:50.481731+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=4 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:14:50.484599+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:50.489543+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:50.489670+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:50.489723+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:14:54.490432+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:14:54.904044+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:14:56.068109+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:14:56.068320+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+{"timestamp": "2026-11-01T04:15:08.774150+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:08.774381+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:09.412864+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.275029+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.275368+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.278217+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "runtime_response_generated", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.278389+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "synthesis_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.278488+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.281309+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.281456+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.281521+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:15:14.281668+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=4 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:15:18.964649+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:15:18.964909+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=5 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:15:18.973856+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:18.978049+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:18.978185+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:18.978238+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:15:22.609310+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:15:22.979136+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:23.455576+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:15:24.618295+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:24.619045+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+{"timestamp": "2026-11-01T04:15:32.240958+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:32.241159+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:33.186400+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:15:43.488917+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:43.489204+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:43.491033+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:43.962446+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.853712+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.860203+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.860417+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.862200+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "runtime_response_generated", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.862341+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "synthesis_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.862409+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.865330+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.865475+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.865530+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.865617+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=5 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.865801+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=6 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.867368+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.871717+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.871923+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.872013+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:15:47.907723+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:15:48.065193+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:15:51.872405+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:52.402027+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:15:52.402970+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:52.403209+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+{"timestamp": "2026-11-01T04:15:53.410495+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:15:55.645671+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:55.645936+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:56.410599+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:15:56.411124+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:56.411548+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:56.411746+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.356654+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "audio_synthesized", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.360849+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.361126+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.361430+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "egress_audio_started egress_host=172.19.0.9 egress_port=10046 audio_format=pcm audio_bytes=98082", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.497013+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_interrupted", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.497407+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.497567+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=6 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.497739+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=7 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.516207+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.533829+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.534043+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:15:57.534151+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:16:01.531045+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:16:01.854865+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:16:03.055455+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:16:03.055647+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+{"timestamp": "2026-11-01T04:16:27.515479+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+{"timestamp": "2026-11-01T04:16:27.515901+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_failed error=PlatformError", "request_id": null}
+{"timestamp": "2026-11-01T04:16:27.516068+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_ERROR turn=7 error_code=voice_turn_timeout action=continue_listening", "request_id": null}
+{"timestamp": "2026-11-01T04:16:27.516149+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "live_turn_failed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:07.873165+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:17:07.873666+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=8 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:17:07.875931+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:07.889991+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:07.890255+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:07.891170+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:17:11.481630+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:11.482225+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:11.983204+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.674958+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.677872+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.685755+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.686245+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.688877+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "runtime_response_generated", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.688979+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "synthesis_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.689020+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.692338+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.692604+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.692677+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:17:14.692769+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=8 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:17:18.760374+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:17:18.760897+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=9 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:17:18.765538+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:18.859488+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:18.859686+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:18.859776+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:17:19.899195+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:19.899509+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.372048+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.373836+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.375353+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.375607+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.377866+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.478964+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.482268+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.537082+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.540887+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.594089+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.649635+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.703801+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.756357+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.759165+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.812210+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:20.866680+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:21.086770+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:17:21.087010+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:21.087459+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_interrupted", "request_id": null}
+{"timestamp": "2026-11-01T04:17:21.087570+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:21.091115+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:17:21.091232+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:17:21.091395+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:17:21.091524+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=9 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:17:22.257408+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:17:22.257754+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=10 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:17:22.260656+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:23.061112+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:23.061313+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:23.061407+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:17:24.639815+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:24.640480+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:25.462296+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:17:36.636167+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:36.636387+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:36.638907+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.278019+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.306472+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.318405+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.318723+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_sentence_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.321362+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.462256+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.515972+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.518791+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.574968+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.628759+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.682639+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.736572+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.739581+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:37.793159+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "barge_in_detected", "request_id": null}
+{"timestamp": "2026-11-01T04:17:38.174553+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:17:38.174981+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:38.175157+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_interrupted", "request_id": null}
+{"timestamp": "2026-11-01T04:17:38.175282+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:38.182770+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "transcript_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:17:38.183005+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "agent_response_produced", "request_id": null}
+{"timestamp": "2026-11-01T04:17:38.183093+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "audio_returned", "request_id": null}
+{"timestamp": "2026-11-01T04:17:38.183227+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_COMPLETED turn=10 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:17:40.135357+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "stt_final", "request_id": null}
+{"timestamp": "2026-11-01T04:17:40.137365+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_START turn=11 streaming=True", "request_id": null}
+{"timestamp": "2026-11-01T04:17:40.140787+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:40.144929+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:40.145118+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "transcription_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:40.145223+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "RUNTIME_START", "request_id": null}
+{"timestamp": "2026-11-01T04:17:44.145354+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_stream_started", "request_id": null}
+{"timestamp": "2026-11-01T04:17:44.586387+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_first_audio_chunk", "request_id": null}
+{"timestamp": "2026-11-01T04:17:45.747981+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "tts_audio_stream_completed", "request_id": null}
+{"timestamp": "2026-11-01T04:17:45.748236+00:00", "level": "INFO", "logger": "voice_service.events", "service": "voice-service", "message": "turn_filler_spoken", "request_id": null}
+{"timestamp": "2026-11-01T04:18:10.138890+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "turn_failed", "request_id": null}
+{"timestamp": "2026-11-01T04:18:10.139595+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "media_failed error=PlatformError", "request_id": null}
+{"timestamp": "2026-11-01T04:18:10.139722+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "TURN_ERROR turn=11 error_code=voice_turn_timeout action=continue_listening", "request_id": null}
+{"timestamp": "2026-11-01T04:18:10.139775+00:00", "level": "INFO", "logger": "voice_service.telephony.events", "service": "voice-service", "message": "live_turn_failed", "request_id": null}

@@ -1,5 +1,6 @@
 """Provider-neutral speech-to-text interface and local test implementation."""
 
+from collections.abc import Sequence
 from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
@@ -94,4 +95,17 @@ class StreamingSTTProvider(Protocol):
 
     provider_name: str
 
-    def open_stream(self, *, language: str | None = None) -> StreamingSTTSession: ...
+    def open_stream(
+        self,
+        *,
+        language: str | None = None,
+        keywords: Sequence[str] | None = None,
+    ) -> StreamingSTTSession:
+        """Open one live stream.
+
+        ``keywords`` optionally biases recognition toward domain vocabulary
+        (e.g. a tenant's product names) for this stream only. It is a per-call
+        override so a multi-tenant deployment can scope vocabulary to the active
+        tenant and never leak one tenant's terms into another's stream.
+        """
+        ...

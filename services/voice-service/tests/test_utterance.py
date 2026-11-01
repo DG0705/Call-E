@@ -238,7 +238,7 @@ def test_utterance_settings_reject_non_positive_values(
     monkeypatch.setenv("VOICE_END_SILENCE_MS", "0")
     monkeypatch.setenv("VOICE_END_SILENCE_MS", "not-a-number")
 
-    assert load_utterance_settings().end_silence_ms == 400
+    assert load_utterance_settings().end_silence_ms == 350
 
 
 def test_turn_settings_load_from_environment(

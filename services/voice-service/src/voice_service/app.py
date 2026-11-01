@@ -7,6 +7,8 @@ from collections.abc import AsyncIterator
 from fastapi import FastAPI
 
 from call_e_shared import create_app
+from call_e_shared.auth import ApiKeyStore
+from call_e_shared.auth_middleware import TenantAuthMiddleware
 
 from voice_service.agent_runtime import (
     AgentRuntimeClient,
@@ -24,6 +26,14 @@ from voice_service.config import (
 from voice_service.database import VoiceDatabase, create_voice_database
 from voice_service.diagnostics import verify_deepgram, verify_elevenlabs
 from voice_service.factory import STTProviderFactory, TTSProviderFactory
+from voice_service.live_health import (
+    DiagnosticEventBus,
+    DiagnosticsConfig,
+    HealthChecker,
+    attach_event_capture,
+    detach_event_capture,
+    diagnostics_router,
+)
 from voice_service.routes.voice import router as voice_router
 from voice_service.session import VoiceSessionManager
 from voice_service.session_store import InMemoryVoiceSessionStore, VoiceSessionStore
@@ -72,6 +82,7 @@ def create_voice_app(
     dev_inbound_router: DevInboundRouter | None = None,
     live_call_runner: AsteriskLiveCallRunner | None = None,
     enable_live_calls: bool | None = None,
+    auth_store: ApiKeyStore | None = None,
 ) -> FastAPI:
     """Create the service hosting the tenant-scoped voice session lifecycle."""
     if database is None and session_store is None:
@@ -127,6 +138,19 @@ def create_voice_app(
         enable_live_calls=enable_live_calls,
     )
 
+    # Live testing health checklist: a bounded event bus fed by the existing
+    # structured loggers, plus a checker that runs real probes. Read-only.
+    diagnostics_bus = DiagnosticEventBus()
+
+    def _live_runner_active() -> bool:
+        return runner is not None and getattr(runner, "_stream_task", None) is not None
+
+    diagnostics_checker = HealthChecker(
+        bus=diagnostics_bus,
+        config=DiagnosticsConfig(),
+        live_runner_active=_live_runner_active,
+    )
+
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         """Own startup/shutdown sequencing explicitly (no on_event hooks).
 
@@ -136,6 +160,7 @@ def create_voice_app(
         """
         if database is not None:
             await database.initialize()
+        capture_handler = attach_event_capture(diagnostics_bus)
         await _run_provider_preflight(
             stt_settings=resolved_stt_settings,
             tts_settings=resolved_tts_settings,
@@ -167,14 +192,28 @@ def create_voice_app(
         close_runtime = getattr(runtime, "close", None)
         if close_runtime is not None:
             await close_runtime()
+        detach_event_capture(capture_handler)
 
     app = create_app(VOICE_SERVICE_NAME, lifespan=lifespan)
     app.state.voice_session_manager = manager
+    # Production builds a Mongo-backed VoiceDatabase that carries a
+    # core-database ApiKeyRepository; attach the auth middleware from it so
+    # protected routes are enforced even without an explicit store. Tests keep
+    # injecting fakes via ``auth_store`` (and in-memory paths leave database
+    # as None, so no store is derived and no Mongo client is touched).
+    effective_auth_store = auth_store or getattr(
+        database, "api_key_repository", None
+    )
+    if effective_auth_store is not None:
+        app.add_middleware(TenantAuthMiddleware, store=effective_auth_store)
     app.include_router(voice_router)
     app.state.telephony_service = telephony
     app.state.dev_inbound_router = router_instance
     app.include_router(telephony_router)
     app.state.live_call_runner = runner
+    app.state.diagnostics_bus = diagnostics_bus
+    app.state.diagnostics_checker = diagnostics_checker
+    app.include_router(diagnostics_router)
     return app
 
 
@@ -289,4 +328,7 @@ def _build_live_call_runner(
         # streaming stall-watchdog deadline rather than adding a new knob: it is
         # already documented as the safety bound against a silently hung STT.
         streaming_stt_timeout_seconds=turn_settings.stt_timeout,
+        # Tenant-scoped vocabulary biasing: applied per-call against the live
+        # call's tenant id, never baked into the shared streaming provider.
+        stt_tenant_keywords=stt_settings.deepgram_tenant_keywords,
     )
