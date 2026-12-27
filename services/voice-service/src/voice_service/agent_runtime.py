@@ -13,6 +13,47 @@ AGENT_SERVICE_URL_ENV_VAR = "AGENT_SERVICE_URL"
 SERVICE_AUTH_TOKEN_ENV_VAR = "SERVICE_AUTH_TOKEN"
 SERVICE_TOKEN_HEADER = "X-Service-Token"
 
+TURN_TIMEOUT_ENV_VAR = "VOICE_TURN_TIMEOUT_SECONDS"
+RUNTIME_TIMEOUT_ENV_VAR = "VOICE_RUNTIME_TIMEOUT_SECONDS"
+
+_CONNECT_TIMEOUT_SECONDS = 3.0
+_WRITE_TIMEOUT_SECONDS = 10.0
+#: Margin added on top of the longest turn deadline so the watchdog always
+#: fires first and the caller gets the controlled recovery.
+_READ_GRACE_SECONDS = 5.0
+
+
+def _positive_float(name: str, default: float) -> float:
+    """Read one seconds-valued env var, ignoring blank or malformed values."""
+    raw = os.getenv(name, "")
+    if not raw.strip():
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    return value if value > 0.0 else default
+
+
+def _default_read_timeout() -> float:
+    """Idle-read budget for the runtime stream, derived from the turn deadlines.
+
+    The stream hop used to hardcode 30s, which is exactly the inactivity turn
+    deadline, so the two raced and a slow model produced a bare transport
+    ``ReadTimeout`` instead of the watchdog's ``voice_turn_timeout`` recovery.
+    ``runtime_timeout`` is enforced by ``wait_for`` only on the buffered path
+    (session.py), never on the streamed one, so deriving from both keeps the
+    streamed path honest to the configured budget. Ordering the budgets here
+    guarantees the watchdog wins.
+    """
+    return (
+        max(
+            _positive_float(RUNTIME_TIMEOUT_ENV_VAR, 20.0),
+            _positive_float(TURN_TIMEOUT_ENV_VAR, 30.0),
+        )
+        + _READ_GRACE_SECONDS
+    )
+
 
 class AgentConfiguration(BaseModel):
     """Minimal agent fields resolved by the voice service at session creation."""
@@ -91,6 +132,22 @@ def _describe_stream_error(payload: dict[str, Any], raw: str) -> str:
     return "Runtime stream error: unknown (empty error event)"
 
 
+class RuntimeStreamTimeout(RuntimeError):
+    """The runtime stream went idle past its read budget.
+
+    Raised instead of letting a bare ``httpx.ReadTimeout`` escape the boundary.
+    The turn handler logs the exception type, so a transport-level name leaking
+    out of here makes a live failure read as an HTTP accident rather than as the
+    product deadline it actually is.
+    """
+
+    def __init__(self, *, timeout_seconds: float) -> None:
+        self.timeout_seconds = timeout_seconds
+        super().__init__(
+            f"Runtime stream idle exceeded {timeout_seconds:.1f}s without an event."
+        )
+
+
 class AgentRuntimeHttpClient:
     """Call the agent-service runtime API over synchronous HTTP."""
 
@@ -100,9 +157,25 @@ class AgentRuntimeHttpClient:
         base_url: str,
         client: httpx.AsyncClient | None = None,
         service_token: str | None = None,
+        read_timeout_seconds: float | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
-        self._client = client or httpx.AsyncClient(timeout=30.0)
+        self._read_timeout_seconds = read_timeout_seconds or _default_read_timeout()
+        self._client = client or httpx.AsyncClient(
+            timeout=httpx.Timeout(
+                # The stream must not abort before the turn watchdog does. The
+                # watchdog reschedules on every spoken frame and produces the
+                # controlled recovery (filler, concise fallback, cleanup); a
+                # transport ReadTimeout produces none of that and reads as an
+                # opaque failure. So: connect fails fast, and the idle-read
+                # budget sits above the turn deadline by a grace margin.
+                self._read_timeout_seconds,
+                connect=_CONNECT_TIMEOUT_SECONDS,
+                read=self._read_timeout_seconds,
+                write=_WRITE_TIMEOUT_SECONDS,
+                pool=_CONNECT_TIMEOUT_SECONDS,
+            )
+        )
         self._owns_client = client is None
         self._service_token = service_token
 
@@ -154,6 +227,21 @@ class AgentRuntimeHttpClient:
             tool_iterations=int(payload.get("tool_iterations", 0) or 0),
         )
 
+    async def _iter_lines(self, response: httpx.Response) -> AsyncIterator[str]:
+        """Yield SSE lines, translating an idle socket into the turn deadline.
+
+        A bare ``httpx.ReadTimeout`` escaping here is logged upstream as a
+        transport accident; :class:`RuntimeStreamTimeout` names the budget that
+        actually expired so the live failure is diagnosable from the event log.
+        """
+        try:
+            async for line in response.aiter_lines():
+                yield line
+        except httpx.TimeoutException as exc:
+            raise RuntimeStreamTimeout(
+                timeout_seconds=self._read_timeout_seconds
+            ) from exc
+
     async def respond_stream(
         self, *, tenant_id: str, agent_id: str, conversation_id: str, message: str
     ) -> AsyncIterator[RuntimeTextChunk]:
@@ -173,7 +261,7 @@ class AgentRuntimeHttpClient:
         ) as response:
             response.raise_for_status()
             event_name = ""
-            async for line in response.aiter_lines():
+            async for line in self._iter_lines(response):
                 if line.startswith("event:"):
                     event_name = line[len("event:") :].strip()
                 elif line.startswith("data:"):
@@ -215,6 +303,7 @@ def create_agent_runtime_http_client(
     base_url: str | None = None,
     client: httpx.AsyncClient | None = None,
     service_token: str | None = None,
+    read_timeout_seconds: float | None = None,
 ) -> AgentRuntimeHttpClient:
     """Build the HTTP agent runtime boundary from the service environment."""
     token = service_token
@@ -226,4 +315,5 @@ def create_agent_runtime_http_client(
         ),
         client=client,
         service_token=token,
+        read_timeout_seconds=read_timeout_seconds,
     )

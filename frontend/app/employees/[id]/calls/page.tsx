@@ -7,7 +7,8 @@ import { AppShell } from "@/components/shell";
 import { ErrorState, LoadingState } from "@/components/data-states";
 import { EmployeeHeader } from "@/components/employee-header";
 import { EmployeeTabs } from "@/components/employee-tabs";
-import { Badge, Card, EmptyState, SectionHeading } from "@/components/ui";
+import { Card, EmptyState, SectionHeading } from "@/components/ui";
+import { CallStatusBadge } from "@/components/call-status-badge";
 import { callsApi } from "@/lib/api/resources";
 import {
   callDurationSeconds,
@@ -127,7 +128,7 @@ export default function EmployeeCallsPage({
                           {formatDuration(seconds)}
                         </td>
                         <td className="whitespace-nowrap px-5 py-3.5">
-                          <Badge status={call.status} />
+                          <CallStatusBadge call={call} />
                         </td>
                       </tr>
                     );

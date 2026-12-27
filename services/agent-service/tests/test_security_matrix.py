@@ -23,7 +23,7 @@ from call_e_shared.auth import (
     generate_api_key,
     hash_api_key,
 )
-from tests.conftest import FakeApiKeyStore, auth_header, make_test_key
+from call_e_shared.testing import FakeApiKeyStore, auth_header, make_test_key
 
 
 class FakeAgentCursor:

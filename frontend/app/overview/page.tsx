@@ -5,6 +5,7 @@ import { ArrowRight, PhoneCall } from "lucide-react";
 import { AppShell } from "@/components/shell";
 import { ErrorState, LoadingState, Unavailable } from "@/components/data-states";
 import { Badge, Button, Card, EmptyState, PageHeader, SectionHeading } from "@/components/ui";
+import { CallStatusBadge } from "@/components/call-status-badge";
 import { agentsApi, callsApi } from "@/lib/api/resources";
 import {
   callDurationSeconds,
@@ -116,7 +117,7 @@ export default function OverviewPage() {
                             {formatDateTime(call.created_at)} · {formatDuration(seconds)}
                           </span>
                         </span>
-                        <Badge status={call.status} />
+                        <CallStatusBadge call={call} />
                       </Link>
                     </li>
                   );

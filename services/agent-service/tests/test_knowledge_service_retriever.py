@@ -82,6 +82,54 @@ def test_retriever_returns_grounding_chunks() -> None:
     assert results[0].score == 0.9
 
 
+def test_retriever_carries_chunk_provenance_into_grounding() -> None:
+    """A search response's source and position must survive the HTTP hop.
+
+    Grounding is only auditable if the runtime can say which approved document a
+    price came from, and older knowledge-service responses that omit the fields
+    still have to parse.
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "document_id": "doc-1",
+                        "chunk_id": "doc-1:22",
+                        "content": "VICTORIA 9 ₹ 3100",
+                        "score": 0.74,
+                        "source_id": "source-catalog",
+                        "index": 22,
+                        "document_title": "KAARI Planters Catalog.pdf",
+                    },
+                    {
+                        "document_id": "doc-2",
+                        "chunk_id": "doc-2:0",
+                        "content": "Legacy chunk without provenance",
+                        "score": 0.5,
+                    },
+                ]
+            },
+            request=request,
+        )
+
+    results = run(
+        build_retriever(FakeAgentLoader(["source-1"]), handler).retrieve(
+            tenant_id="kaari-planters",
+            agent_id="kaari-sales-agent",
+            query="price of DEW 28",
+        )
+    )
+
+    assert results[0].document_title == "KAARI Planters Catalog.pdf"
+    assert results[0].source_id == "source-catalog"
+    assert results[0].index == 22
+    assert results[1].document_title == ""
+    assert results[1].index == 0
+
+
 def test_retriever_returns_empty_without_sources() -> None:
     retriever = build_retriever(FakeAgentLoader([]))
 
@@ -248,7 +296,7 @@ def test_detach_removes_source_from_agent_record() -> None:
     from agent_service.models import Agent
     from agent_service.repositories import AgentRepository
     from agent_service.services import AgentService
-    from tests.test_agents_routes import FakeCoreDatabase, agent_document
+    from agent_service.test_support import FakeCoreDatabase, agent_document
 
     database = FakeCoreDatabase(
         [agent_document("a-1", "tenant-1", "One")]

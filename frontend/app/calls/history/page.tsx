@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { AppShell } from "@/components/shell";
 import { ErrorState, LoadingState } from "@/components/data-states";
-import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import { Card, EmptyState, PageHeader } from "@/components/ui";
+import { CallStatusBadge } from "@/components/call-status-badge";
 import { callsApi } from "@/lib/api/resources";
 import {
   callDurationSeconds,
@@ -72,7 +73,7 @@ export default function CallHistoryPage() {
                         {formatDuration(seconds)}
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5">
-                        <Badge status={call.status} />
+                        <CallStatusBadge call={call} />
                       </td>
                     </tr>
                   );

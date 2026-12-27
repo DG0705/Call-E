@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AppShell } from "@/components/shell";
-import { Card, DemoBadge, PageHeader, SectionHeading } from "@/components/ui";
+import { Card, PageHeader, SectionHeading } from "@/components/ui";
 import { clsx } from "clsx";
 
 /* Static documentation content — no live backend calls. */
@@ -40,17 +40,17 @@ response.raise_for_status()`,
   {
     title: "List calls",
     method: "GET",
-    path: "/api/v1/calls",
+    path: "/api/v1/telephony/calls",
     snippets: {
-      cURL: `curl "$BASE_URL/api/v1/calls" \\
+      cURL: `curl "$BASE_URL/api/v1/telephony/calls" \\
   -H "Authorization: Bearer $CALL_E_KEY"`,
       Python: `import os, requests
 
 calls = requests.get(
-    f"{os.environ["BASE_URL"]}/api/v1/calls",
+    f"{os.environ["BASE_URL"]}/api/v1/telephony/calls",
     headers={"Authorization": f"Bearer {os.environ["CALL_E_KEY"]}"},
 ).json()`,
-      JavaScript: `const calls = await fetch(\`\${process.env.BASE_URL}/api/v1/calls\`, {
+      JavaScript: `const calls = await fetch(\`\${process.env.BASE_URL}/api/v1/telephony/calls\`, {
   headers: { Authorization: \`Bearer \${process.env.CALL_E_KEY}\` },
 }).then((r) => r.json());`,
     },
@@ -58,18 +58,18 @@ calls = requests.get(
   {
     title: "Get one employee",
     method: "GET",
-    path: "/api/v1/agents/:id",
+    path: "/api/v1/agents/:agent_id",
     snippets: {
-      cURL: `curl "$BASE_URL/api/v1/agents/kaari-sales" \\
+      cURL: `curl "$BASE_URL/api/v1/agents/$AGENT_ID" \\
   -H "Authorization: Bearer $CALL_E_KEY"`,
       Python: `import os, requests
 
 agent = requests.get(
-    f"{os.environ["BASE_URL"]}/api/v1/agents/kaari-sales",
+    f"{os.environ["BASE_URL"]}/api/v1/agents/{os.environ["AGENT_ID"]}",
     headers={"Authorization": f"Bearer {os.environ["CALL_E_KEY"]}"},
 ).json()`,
       JavaScript: `const agent = await fetch(
-  \`\${process.env.BASE_URL}/api/v1/agents/kaari-sales\`,
+  \`\${process.env.BASE_URL}/api/v1/agents/\${process.env.AGENT_ID}\`,
   { headers: { Authorization: \`Bearer \${process.env.CALL_E_KEY}\` } },
 ).then((r) => r.json());`,
     },
@@ -85,8 +85,7 @@ export default function ApiDocsPage() {
     <AppShell>
       <PageHeader
         title="API Docs"
-        subtitle="Full programmatic control over employees, calls and knowledge."
-        actions={<DemoBadge />}
+        subtitle="Endpoint examples verified against the running services: employees on the agent service, calls on the voice service. Set BASE_URL to that service's address."
       />
       <div className="mb-6 flex gap-1 rounded-lg border border-line-200 bg-white p-1" role="tablist" aria-label="Language">
         {LANGUAGES.map((option) => (

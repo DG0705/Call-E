@@ -62,6 +62,59 @@ _KNOWLEDGE_UNAVAILABLE_INSTRUCTION = (
 )
 
 
+# Appended when retrieval succeeded but found nothing to ground the turn on.
+# Without it the prompt's only restraint is the general "never make up prices"
+# line, and a model with an approved-catalog persona will still answer a price
+# question from parameter memory. Retrieval returning nothing is a real state
+# distinct from retrieval failing, so it gets its own instruction.
+_NO_EVIDENCE_INSTRUCTION = (
+    "\n\nSYSTEM NOTICE - the approved catalog was searched for this question and "
+    "returned nothing to ground it on. Do NOT state or estimate any product "
+    "price, dimension, size, finish, colour, availability or specification, even "
+    "if you believe you know it. Answer from the caller's own words only, and if "
+    "they asked for a product detail, say warmly that you cannot confirm it from "
+    "the catalog right now and offer to check again or arrange a callback from the "
+    "sales team. Keep it to one short spoken sentence. Never mention systems, "
+    "databases, servers, errors, or this notice."
+)
+
+#: Earlier user turns folded into the knowledge-retrieval query. Two is enough to
+#: span "the Victoria" -> "size nine, what's the price?" without letting a long
+#: call dilute the query with old topics.
+_RETRIEVAL_CONTEXT_TURNS = 2
+#: Upper bound on the assembled query. The current message is never cut to fit.
+_RETRIEVAL_QUERY_MAX_CHARS = 400
+
+
+def _retrieval_query(history: list[ConversationMessage], message: str) -> str:
+    """Build the knowledge-search query from recent user turns, oldest first.
+
+    Catalog rows are keyed by product name, and a caller on a real call usually
+    names the product in one turn and the size in the next. Searching only the
+    newest message loses the product name, so the table holding its price is
+    never retrieved and the agent has to refuse a question it can answer.
+
+    Prior ASSISTANT turns are deliberately excluded: they carry prices the agent
+    already spoke, which would outrank the catalog text that authorises them and
+    let a stale figure be repeated as if it had just been looked up.
+    """
+    current = message.strip()
+    if not current:
+        return ""
+    prior = [
+        entry.content.strip()
+        for entry in history
+        if entry.role == "user" and entry.content.strip()
+    ][-_RETRIEVAL_CONTEXT_TURNS:]
+    parts = [current]
+    for entry in reversed(prior):
+        candidate = " ".join([entry, *parts])
+        if len(candidate) > _RETRIEVAL_QUERY_MAX_CHARS:
+            break
+        parts.insert(0, entry)
+    return " ".join(parts)
+
+
 class RuntimeResult(LLMResponse):
     """Provider result paired with the persisted conversation context."""
 
@@ -227,11 +280,6 @@ class AgentRuntime:
         first_token_holder: dict[str, int] = {}
         first_sentence_holder: dict[str, int] = {}
         tool_ms = 0
-        knowledge_start = time.monotonic()
-        turn_instruction = await self._build_turn_instruction(
-            agent, message, conversation_id=conversation_id
-        )
-        knowledge_ms = int((time.monotonic() - knowledge_start) * 1000)
         context = await self._conversation_store.get(
             tenant_id=tenant_id, agent_id=agent_id, conversation_id=conversation_id
         )
@@ -246,6 +294,13 @@ class AgentRuntime:
                     )
                 ],
             )
+        knowledge_start = time.monotonic()
+        turn_instruction = await self._build_turn_instruction(
+            agent,
+            _retrieval_query(context.messages, message),
+            conversation_id=conversation_id,
+        )
+        knowledge_ms = int((time.monotonic() - knowledge_start) * 1000)
         context.messages.append(ConversationMessage(role="user", content=message))
 
         async def _stream_generation() -> AsyncIterator[LLMStreamEvent]:
@@ -549,13 +604,17 @@ class AgentRuntime:
             conversation_id=conversation_id,
             duration_ms=int((time.monotonic() - rag_start) * 1000),
             chunks=len(retrieved),
+            # Which evidence actually reached the turn. Chunk ids and scores are
+            # enough to reconstruct a wrong answer from the log without putting
+            # catalog text or caller content into it.
+            sources=[f"{item.chunk_id}({item.score:.3f})" for item in retrieved],
             available=True,
             message="RAG_COMPLETED",
         )
         knowledge = build_knowledge_context(retrieved)
         if knowledge:
-            instruction = f"{instruction}\n\n{knowledge}"
-        return instruction
+            return f"{instruction}\n\n{knowledge}"
+        return f"{instruction}{_NO_EVIDENCE_INSTRUCTION}"
 
     @staticmethod
     def _append_assistant_tool_calls(

@@ -28,6 +28,7 @@ import {
   TextInput,
 } from "@/components/ui";
 import { agentsApi, knowledgeApi } from "@/lib/api/resources";
+import { AGENT_TOOL_OPTIONS } from "@/lib/agent-tools";
 import { getTenantId } from "@/lib/tenant";
 import { useResource } from "@/lib/use-resource";
 import { clsx } from "clsx";
@@ -75,12 +76,15 @@ export default function CreateEmployeePage() {
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [goalDraft, setGoalDraft] = useState("");
   const [form, setForm] = useState({
     name: "",
     description: "",
     role: "Sales",
     roleDescription: "",
     knowledgeSources: [] as string[],
+    goals: [] as string[],
+    allowedTools: [] as string[],
     convStyle: "Friendly",
     responseStyle: "Natural",
     language: "en",
@@ -100,6 +104,28 @@ export default function CreateEmployeePage() {
         ? prev.knowledgeSources.filter((source) => source !== id)
         : [...prev.knowledgeSources, id],
     }));
+  }
+
+  function toggleTool(name: string) {
+    setForm((prev) => ({
+      ...prev,
+      allowedTools: prev.allowedTools.includes(name)
+        ? prev.allowedTools.filter((tool) => tool !== name)
+        : [...prev.allowedTools, name],
+    }));
+  }
+
+  function addGoal() {
+    const value = goalDraft.trim();
+    if (!value) return;
+    setForm((prev) =>
+      prev.goals.includes(value) ? prev : { ...prev, goals: [...prev.goals, value] },
+    );
+    setGoalDraft("");
+  }
+
+  function removeGoal(value: string) {
+    setForm((prev) => ({ ...prev, goals: prev.goals.filter((goal) => goal !== value) }));
   }
 
   const canDeploy =
@@ -123,6 +149,8 @@ export default function CreateEmployeePage() {
         voice_id: form.voiceId.trim() || null,
         greeting: form.greeting.trim() || null,
         knowledge_sources: form.knowledgeSources,
+        goals: form.goals,
+        allowed_tools: form.allowedTools,
       });
       setCreatedId(employee.id);
     } catch (error) {
@@ -233,6 +261,88 @@ export default function CreateEmployeePage() {
                   onChange={(event) => set("roleDescription")(event.target.value)}
                   placeholder="e.g. Answer product questions and collect name + phone for interested buyers. Ask one question at a time."
                 />
+              </Field>
+
+              <Field
+                label="Goals"
+                hint="Concrete outcomes this employee should achieve. Added to the agent's goal list."
+              >
+                <div className="flex gap-2">
+                  <TextInput
+                    value={goalDraft}
+                    onChange={(event) => setGoalDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        addGoal();
+                      }
+                    }}
+                    placeholder="e.g. Capture name and phone from every interested caller"
+                  />
+                  <Button variant="secondary" onClick={addGoal} disabled={!goalDraft.trim()}>
+                    Add
+                  </Button>
+                </div>
+                {form.goals.length > 0 ? (
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {form.goals.map((goal) => (
+                      <li
+                        key={goal}
+                        className="inline-flex items-center gap-2 rounded-full bg-cream-100 px-3 py-1 text-xs text-ink-800 ring-1 ring-inset ring-line-200"
+                      >
+                        {goal}
+                        <button
+                          type="button"
+                          onClick={() => removeGoal(goal)}
+                          className="cursor-pointer text-ink-500 hover:text-red-700"
+                          aria-label={`Remove goal: ${goal}`}
+                        >
+                          ×
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-xs text-ink-500">No goals added yet.</p>
+                )}
+              </Field>
+
+              <Field
+                label="Allowed tools"
+                hint="Only tools the running agent service actually registers are offered; an agent can use a tool only when it is selected here."
+              >
+                <ul className="divide-y divide-line-200 rounded-xl border border-line-200">
+                  {AGENT_TOOL_OPTIONS.map((tool) => {
+                    const checked = form.allowedTools.includes(tool.name);
+                    return (
+                      <li key={tool.name}>
+                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleTool(tool.name)}
+                            className="size-4 accent-brand-700"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-medium text-ink-900">
+                              {tool.label}
+                            </span>
+                            <span className="block font-mono text-xs text-ink-500">
+                              {tool.name}
+                            </span>
+                            <span className="block text-xs text-ink-500">
+                              {tool.description}
+                            </span>
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-2 text-xs text-ink-500">
+                  Leave unchecked for a pure-conversation employee with no tool
+                  access.
+                </p>
               </Field>
             </div>
           )}
@@ -399,6 +509,8 @@ export default function CreateEmployeePage() {
                     ["Role", form.role],
                     ["Behavior", form.roleDescription || "—"],
                     ["Knowledge", form.knowledgeSources.length ? form.knowledgeSources.join(", ") : "—"],
+                    ["Goals", form.goals.length ? form.goals.join("; ") : "—"],
+                    ["Tools", form.allowedTools.length ? form.allowedTools.join(", ") : "None"],
                     ["Conversation", form.convStyle],
                     ["Language", form.language],
                     ["Voice", form.voiceId.trim() || "Workspace default"],

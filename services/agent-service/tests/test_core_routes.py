@@ -26,7 +26,7 @@ from agent_service.runtime.mongo_store import (
     MongoConversationStore,
 )
 from agent_service.services import AgentService, TenantService
-from tests.conftest import auth_header, make_test_key
+from call_e_shared.testing import auth_header, make_test_key
 
 
 class FakeAgentCollection:

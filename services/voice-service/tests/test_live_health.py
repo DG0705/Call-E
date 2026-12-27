@@ -43,7 +43,7 @@ from voice_service.telephony.mock_provider import MockTelephonyProvider
 from voice_service.telephony.store import InMemoryCallStore
 from voice_service.tts import MockTTSProvider
 
-from tests.conftest import auth_header, make_test_key, service_header
+from call_e_shared.testing import auth_header, make_test_key, service_header
 
 _REAL_ASYNC_CLIENT = httpx.AsyncClient
 

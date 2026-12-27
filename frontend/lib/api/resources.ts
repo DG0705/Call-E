@@ -52,6 +52,18 @@ export interface CreateEmployeePayload {
 
 export type UpdateEmployeePayload = CreateEmployeePayload;
 
+/** Result of one synchronous agent-runtime test turn, exactly as the
+ * agent-service `/runtime/test` route returns it. */
+export interface RuntimeTestResponse {
+  conversation_id: string;
+  agent_id: string;
+  response: string;
+  provider: string;
+  model: string;
+  tool_iterations: number;
+  request_id: string | null;
+}
+
 /** Call record exactly as the voice-service persists it. */
 export interface CallRecord {
   call_id: string;
@@ -67,6 +79,12 @@ export interface CallRecord {
   updated_at: string;
   ended_at: string | null;
   error_code: string | null;
+  /** Lifecycle bookkeeping carried verbatim by the telephony model. A failed
+   * call's `status` is overwritten, so `metadata.session_id` (only ever set
+   * once a voice session is opened) is the real record-side signal that the
+   * phone channel had connected before it failed. Optional: older records and
+   * non-failed calls may omit it. */
+  metadata?: Record<string, unknown>;
 }
 
 /** Knowledge source exactly as the knowledge-service persists it. */
@@ -236,6 +254,24 @@ export const agentsApi = {
       AGENT_API,
       `/api/v1/agents/${encodeURIComponent(agentId)}`,
       { method: "PATCH", body: payload, token },
+    ),
+  /** Run one synchronous development turn against the real runtime. The route
+   * is tenant-scoped (`tenant_id` query, ignored for authenticated hops) and
+   * 404s for an unknown agent; provider faults surface as a 5xx error envelope.
+   * `signal` lets the caller cancel a long-running turn on unmount. */
+  runtimeTest: (
+    agentId: string,
+    payload: { conversation_id: string; message: string },
+    tenantId: string,
+    options: { token?: string; signal?: AbortSignal } = {},
+  ) =>
+    apiRequest<RuntimeTestResponse>(
+      AGENT_API,
+      withTenant(
+        `/api/v1/agents/${encodeURIComponent(agentId)}/runtime/test`,
+        tenantId,
+      ),
+      { method: "POST", body: payload, token: options.token, signal: options.signal },
     ),
 };
 

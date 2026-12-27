@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Beaker,
@@ -35,6 +35,10 @@ import {
   type KnowledgeDocument,
   type RetrievedChunk,
 } from "@/lib/api/resources";
+import {
+  documentStatusView,
+  isPendingDocumentStatus,
+} from "@/lib/knowledge-status";
 import { formatDateTime } from "@/lib/format";
 import { getTenantId } from "@/lib/tenant";
 import { useResource } from "@/lib/use-resource";
@@ -61,6 +65,14 @@ const SUPPORTED_EXTENSIONS = [
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_FILE_LABEL = "50 MB";
 const ACCEPTED_TYPES = SUPPORTED_EXTENSIONS.join(",");
+
+/** Bounded polling for a document that is still `uploaded`/`processing`. The
+ * knowledge-service ingests synchronously, so a document normally reaches a
+ * terminal state on the next list refresh; this covers the stuck/queued case.
+ * It stops when the document turns terminal, when the page unmounts, or after
+ * DOCUMENT_POLL_MAX_ATTEMPTS so it can never spin forever on a wedged ingest. */
+const DOCUMENT_POLL_INTERVAL_MS = 5_000;
+const DOCUMENT_POLL_MAX_ATTEMPTS = 24;
 
 type UploadPhase = "selected" | "uploading" | "ready" | "failed" | "rejected";
 
@@ -95,13 +107,8 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const tone =
-    status === "ready"
-      ? "completed"
-      : status === "failed"
-        ? "failed"
-        : "in-progress";
-  return <Badge status={tone} label={status.toUpperCase()} />;
+  const view = documentStatusView(status);
+  return <Badge status={view.badgeStatus} label={view.label} />;
 }
 
 function UploadRow({
@@ -210,6 +217,15 @@ export default function KnowledgePage() {
   >(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Freshest known copy of polled documents, keyed by id. Overlays the list
+  // snapshot so a document that turns ready/failed updates live without waiting
+  // for a full reload. Cleared per document when it is re-ingested.
+  const [docOverrides, setDocOverrides] = useState<
+    Record<string, KnowledgeDocument>
+  >({});
+  // Per-document poll budget that survives effect re-runs but resets on mount.
+  const pollAttempts = useRef<Map<string, number>>(new Map());
+
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -225,6 +241,68 @@ export default function KnowledgePage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [confirm]);
+
+  // List snapshot with the freshest polled copies laid on top, so a document
+  // that turns ready/failed updates in place.
+  const effectiveDocuments = useMemo(
+    () => (documents.data ?? []).map((doc) => docOverrides[doc.id] ?? doc),
+    [documents.data, docOverrides],
+  );
+
+  // Documents that are still uploaded/processing and therefore worth polling.
+  const pendingDocIds = useMemo(
+    () =>
+      effectiveDocuments
+        .filter((doc) => isPendingDocumentStatus(doc.status))
+        .map((doc) => doc.id),
+    [effectiveDocuments],
+  );
+  // Stable key so the effect re-arms only when the *set* of pending documents
+  // changes, not on every poll result.
+  const pendingKey = pendingDocIds.join(",");
+
+  // Bounded poll: while any document is pending, re-fetch each one on an
+  // interval until it reaches a terminal state. The pending set shrinks as docs
+  // finish (each drop re-runs and shrinks this effect), the per-doc attempt cap
+  // stops a wedged ingest from spinning forever, and the cleanup clears the
+  // timer the moment the page unmounts.
+  useEffect(() => {
+    if (!pendingKey) return;
+    const ids = pendingKey.split(",");
+    let cancelled = false;
+    const timer = setInterval(async () => {
+      for (const docId of ids) {
+        if (cancelled) return;
+        const used = pollAttempts.current.get(docId) ?? 0;
+        if (used >= DOCUMENT_POLL_MAX_ATTEMPTS) continue;
+        pollAttempts.current.set(docId, used + 1);
+        try {
+          const fresh = await knowledgeApi.getDocument(docId, tenantId);
+          if (cancelled) return;
+          setDocOverrides((prev) => ({ ...prev, [docId]: fresh }));
+          if (!isPendingDocumentStatus(fresh.status)) {
+            pollAttempts.current.delete(docId);
+          }
+        } catch {
+          /* a transient poll error simply retries on the next tick */
+        }
+      }
+    }, DOCUMENT_POLL_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [pendingKey, tenantId]);
+
+  function forgetOverride(id: string) {
+    setDocOverrides((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    pollAttempts.current.delete(id);
+  }
 
   function refreshAll() {
     sources.reload();
@@ -355,6 +433,8 @@ export default function KnowledgePage() {
   async function retryDocument(document: KnowledgeDocument) {
     setFailure(null);
     setNotice(null);
+    // Drop the polled copy first so the re-ingest is followed by a fresh read.
+    forgetOverride(document.id);
     try {
       const result = await knowledgeApi.ingestDocument(
         document.id,
@@ -539,13 +619,13 @@ export default function KnowledgePage() {
   }
 
   const docsBySource = new Map<string, KnowledgeDocument[]>();
-  for (const document of documents.data ?? []) {
+  for (const document of effectiveDocuments) {
     const list = docsBySource.get(document.source_id) ?? [];
     list.push(document);
     docsBySource.set(document.source_id, list);
   }
   const documentById = new Map(
-    (documents.data ?? []).map((document) => [document.id, document]),
+    effectiveDocuments.map((document) => [document.id, document]),
   );
   const sourceById = new Map(
     (sources.data ?? []).map((source) => [source.id, source]),

@@ -12,7 +12,7 @@ from call_e_shared.auth import ApiKeyRecord, generate_api_key, hash_api_key
 from call_e_shared.auth_middleware import TenantAuthMiddleware
 from knowledge_service.app import create_knowledge_app
 from knowledge_service.database import create_in_memory_database
-from tests.conftest import FakeApiKeyStore, auth_header, make_test_key, service_header
+from call_e_shared.testing import FakeApiKeyStore, auth_header, make_test_key, service_header
 
 
 SERVICE_TOKEN = "test-service-token-for-internal-calls"

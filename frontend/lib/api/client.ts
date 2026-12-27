@@ -52,6 +52,10 @@ interface RequestOptions {
   body?: unknown;
   token?: string;
   requestId?: string;
+  /** Optional cancellation signal, threaded straight to fetch. Callers use it
+   * to bound a long-running request and to abort it on unmount (e.g. the
+   * runtime test panel). An abort makes fetch reject with an `AbortError`. */
+  signal?: AbortSignal;
 }
 
 export async function apiRequest<T>(
@@ -69,6 +73,7 @@ export async function apiRequest<T>(
     method: options.method ?? "GET",
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: options.signal,
   });
 
   if (!response.ok) {

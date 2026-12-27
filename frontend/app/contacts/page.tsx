@@ -1,8 +1,11 @@
-import { ContactRound, Plus } from "lucide-react";
+import { ContactRound } from "lucide-react";
 import { AppShell } from "@/components/shell";
-import { Button, Card, DemoBadge, EmptyState, PageHeader } from "@/components/ui";
+import { Card, EmptyState, PageHeader } from "@/components/ui";
 
-/* DEMO DATA — contacts backend is not connected yet. */
+/** No contacts API is reachable from this app: the contacts service is a
+ * health-check-only stub and `next.config.ts` proxies only the agent, knowledge
+ * and voice services. So there is nothing to list, and no working way to add a
+ * contact — the header therefore has no "Add contact" control. */
 
 export default function ContactsPage() {
   return (
@@ -10,14 +13,6 @@ export default function ContactsPage() {
       <PageHeader
         title="Contacts"
         subtitle="People your AI employees have spoken with."
-        actions={
-          <>
-            <DemoBadge />
-            <Button>
-              <Plus size={16} /> Add contact
-            </Button>
-          </>
-        }
       />
       <Card>
         <div className="overflow-x-auto">
@@ -30,21 +25,13 @@ export default function ContactsPage() {
                 <th scope="col" className="px-5 py-3 font-medium">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line-200">
-              {(
-                [
-                  ["Priya Sharma", "+91 98200 12345", "Today, 11:42 AM", "Lead"],
-                  ["Rahul Mehta", "+91 98111 67890", "Today, 11:18 AM", "Customer"],
-                  ["Anita Desai", "+91 98333 24680", "Today, 10:56 AM", "Follow-up"],
-                ] as const
-              ).map(([name, phone, lastCall, status]) => (
-                <tr key={phone} className="transition-colors hover:bg-cream-50">
-                  <td className="px-5 py-3.5 font-medium text-ink-900">{name}</td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-ink-700">{phone}</td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-ink-700">{lastCall}</td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-ink-700">{status}</td>
-                </tr>
-              ))}
+            <tbody>
+              <tr>
+                <td colSpan={4} className="px-5 py-8 text-center text-sm text-ink-500">
+                  No contacts to show — the backend exposes no contacts endpoint,
+                  so nothing is stored or synced for this workspace yet.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -53,7 +40,7 @@ export default function ContactsPage() {
         <EmptyState
           icon={<ContactRound size={22} />}
           title="Import your customer list"
-          description="Upload a CSV to give your employees context on every caller. Imports are disabled in this demo."
+          description="CSV import is not available: there is no contacts service behind this UI to store uploaded rows."
         />
       </div>
     </AppShell>

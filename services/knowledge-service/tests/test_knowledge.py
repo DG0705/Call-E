@@ -459,12 +459,34 @@ def test_build_knowledge_context_formats_retrieved_chunks() -> None:
                 chunk_id="document-1:0",
                 content="Refunds are available.",
                 score=0.8,
+                document_title="Support handbook.pdf",
+                index=0,
             )
         ]
     )
 
-    assert context == "Relevant knowledge:\n[document-1:0] Refunds are available."
+    assert context == (
+        "Relevant knowledge:\n[Support handbook.pdf | chunk 0]\n"
+        "Refunds are available."
+    )
     assert build_knowledge_context([]) == ""
+
+
+def test_build_knowledge_context_falls_back_when_title_is_unknown() -> None:
+    context = build_knowledge_context(
+        [
+            RetrievedChunk(
+                document_id="document-1",
+                chunk_id="document-1:7",
+                content="Refunds are available.",
+                score=0.8,
+                source_id="source-9",
+                index=7,
+            )
+        ]
+    )
+
+    assert "[source-9 | chunk 7]" in context
 
 
 def test_vector_repository_skips_incompatible_dimensions() -> None:

@@ -1,83 +1,29 @@
-"use client";
-
-import { useState } from "react";
-import { Plus, Webhook } from "lucide-react";
+import { Webhook } from "lucide-react";
 import { AppShell } from "@/components/shell";
-import {
-  Button,
-  Card,
-  DemoBadge,
-  Field,
-  PageHeader,
-  SectionHeading,
-  TextInput,
-  Toggle,
-} from "@/components/ui";
+import { EmptyState, PageHeader } from "@/components/ui";
 
-/* DEMO DATA — webhook configuration is a visual shell in this demo. */
-
-const EVENTS = [
-  { name: "call.started", description: "A call connects.", on: true },
-  { name: "call.ended", description: "A call finishes.", on: true },
-  { name: "call.failed", description: "A call fails to complete.", on: false },
-  { name: "transcript.produced", description: "A turn is transcribed.", on: false },
-  { name: "lead.captured", description: "An employee captures a lead.", on: true },
-];
+/** Webhook delivery is not implemented in this deployment: the notification
+ * service is a health-check-only stub, no endpoint is proxied for it, and the
+ * backend emits no signed HTTP deliveries. So there is no endpoint URL to edit,
+ * no signing secret (a real secret must never be printed here anyway), and no
+ * event subscription that could be saved. */
 
 export default function WebhooksPage() {
-  const [subscribed, setSubscribed] = useState<Record<string, boolean>>(
-    Object.fromEntries(EVENTS.map((event) => [event.name, event.on])),
-  );
-
   return (
     <AppShell>
       <PageHeader
         title="Webhooks"
         subtitle="Get notified when things happen in your workspace."
-        actions={
-          <>
-            <DemoBadge />
-            <Button>
-              <Plus size={16} /> Add endpoint
-            </Button>
-          </>
-        }
       />
-      <SectionHeading title="Endpoint" />
-      <Card className="space-y-4 p-5">
-        <Field label="Destination URL" hint="HTTPS only. We retry failed deliveries for 24 hours.">
-          <TextInput defaultValue="https://example.com/hooks/call-e" inputMode="url" />
-        </Field>
-        <Field label="Signing secret" hint="Shown once when you save. Never hardcode it.">
-          <TextInput defaultValue="whsec_demo_••••••••" readOnly />
-        </Field>
-      </Card>
-
-      <div className="mt-10">
-        <SectionHeading title="Events" subtitle="Choose what posts to your endpoint." />
-        <Card>
-          <ul className="divide-y divide-line-200">
-            {EVENTS.map((event) => (
-              <li key={event.name} className="flex items-center justify-between gap-4 px-5 py-3.5">
-                <span className="flex items-center gap-3">
-                  <Webhook size={16} className="shrink-0 text-ink-500" />
-                  <span>
-                    <span className="block font-mono text-sm text-ink-900">{event.name}</span>
-                    <span className="block text-xs text-ink-500">{event.description}</span>
-                  </span>
-                </span>
-                <Toggle
-                  checked={subscribed[event.name] ?? false}
-                  onChange={(value) =>
-                    setSubscribed((prev) => ({ ...prev, [event.name]: value }))
-                  }
-                  label={`Subscribe to ${event.name}`}
-                />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+      <EmptyState
+        icon={<Webhook size={22} />}
+        title="Webhooks are not available yet"
+        description="No backend service delivers webhook events for this workspace, so there is nothing to configure. In-progress and completed call activity is reported live on the Diagnostics page instead."
+      />
+      <p className="mt-3 text-xs text-ink-500">
+        Because no deliveries are made, this page shows neither a destination URL
+        nor a signing secret.
+      </p>
     </AppShell>
   );
 }

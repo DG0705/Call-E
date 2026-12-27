@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.conftest import auth_header, make_test_key, service_header
+from call_e_shared.testing import auth_header, make_test_key, service_header
 from voice_service.agent_runtime import AgentConfiguration, RuntimeResult
 from voice_service.app import create_voice_app
 from voice_service.session_store import InMemoryVoiceSessionStore

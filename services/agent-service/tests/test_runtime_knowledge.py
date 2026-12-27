@@ -132,12 +132,57 @@ def test_build_knowledge_context_formats_and_handles_empty() -> None:
                 chunk_id="document-1:0",
                 content="Refunds are available.",
                 score=0.8,
+                document_title="Support handbook.pdf",
+                index=0,
             )
         ]
     )
 
-    assert context == "Relevant knowledge:\n[document-1:0] Refunds are available."
+    assert context.startswith("Relevant knowledge from approved sources:\n")
+    assert "[Support handbook.pdf | chunk 0]\nRefunds are available." in context
     assert build_knowledge_context([]) == ""
+
+
+def test_build_knowledge_context_binds_each_fact_to_the_supplied_evidence() -> None:
+    """The grounding block must forbid carrying a price across products.
+
+    Grounding only helps if the model is told what the excerpts are evidence
+    *of*: catalog tables look alike once extracted, so the risk is reading the
+    price off a neighbouring row rather than ignoring the block entirely.
+    """
+    context = build_knowledge_context(
+        [
+            RetrievedKnowledge(
+                document_id="document-1",
+                chunk_id="document-1:22",
+                content="VICTORIA 9 VICTORIA 12 ₹ 3100 ₹ 4200",
+                score=0.9,
+                document_title="KAARI Planters Catalog.pdf",
+                index=22,
+            )
+        ]
+    )
+
+    assert "exact product and size" in context
+    assert "never carry a value over from a similar product" in context
+    assert "ask which one they mean" in context
+    assert "never estimate" in context
+
+
+def test_build_knowledge_context_labels_origin_when_title_is_unknown() -> None:
+    context = build_knowledge_context(
+        [
+            RetrievedKnowledge(
+                document_id="document-1",
+                chunk_id="document-1:3",
+                content="Shipping takes three days.",
+                source_id="source-9",
+                index=3,
+            )
+        ]
+    )
+
+    assert "[source-9 | chunk 3]" in context
 
 
 def test_runtime_injects_retrieved_knowledge_into_system_instruction() -> None:
@@ -166,7 +211,7 @@ def test_runtime_injects_retrieved_knowledge_into_system_instruction() -> None:
         }
     ]
     instruction, _ = provider.calls[0]
-    assert "Relevant knowledge:" in instruction
+    assert "Relevant knowledge from approved sources:" in instruction
     assert "Refunds are available." in instruction
 
 
@@ -209,7 +254,7 @@ def test_runtime_degrades_safely_when_retrieval_unavailable() -> None:
     instruction, _ = provider.calls[0]
     # No grounding block is injected, and the agent is explicitly told not to
     # invent catalog facts and to say it cannot verify right now.
-    assert "Relevant knowledge:" not in instruction
+    assert "Relevant knowledge from approved sources" not in instruction
     assert "temporarily unavailable" in instruction
     assert "Do NOT state or guess any product price" in instruction
 
@@ -236,7 +281,7 @@ def test_runtime_does_not_persist_knowledge_in_conversation() -> None:
 
     assert context is not None
     assert [message.role for message in context.messages] == ["system", "user", "assistant"]
-    assert "Relevant knowledge:" not in context.messages[0].content
+    assert "Relevant knowledge from approved sources" not in context.messages[0].content
 
 
 def test_runtime_skips_retrieval_without_retriever() -> None:
@@ -278,7 +323,7 @@ def test_runtime_skips_retrieval_for_agent_without_sources() -> None:
 
     assert retriever.calls == []
     instruction, _ = provider.calls[0]
-    assert "Relevant knowledge:" not in instruction
+    assert "Relevant knowledge from approved sources" not in instruction
 
 
 def test_runtime_grounds_tool_loop_once_per_turn() -> None:
@@ -309,7 +354,7 @@ def test_runtime_grounds_tool_loop_once_per_turn() -> None:
     assert len(provider.calls) == 2
     assert len(retriever.calls) == 1
     assert provider.calls[0][0] == provider.calls[1][0]
-    assert "Relevant knowledge:" in provider.calls[1][0]
+    assert "Relevant knowledge from approved sources:" in provider.calls[1][0]
     assert [message.role for message in provider.calls[1][1]] == [
         "system",
         "user",
@@ -318,7 +363,13 @@ def test_runtime_grounds_tool_loop_once_per_turn() -> None:
     ]
 
 
-def test_runtime_without_results_omits_knowledge_block() -> None:
+def test_runtime_without_results_omits_knowledge_block_and_blocks_guesses() -> None:
+    """An empty search is not permission to answer from memory.
+
+    Retrieval succeeding with nothing relevant is the one state where a
+    catalog-priced answer is pure invention, so it must be refused explicitly
+    instead of relying on the general "never make up prices" line.
+    """
     retriever = FakeKnowledgeRetriever()
     provider = RecordingProvider()
     runtime, _ = _runtime(retriever=retriever, provider=provider)
@@ -341,7 +392,42 @@ def test_runtime_without_results_omits_knowledge_block() -> None:
         }
     ]
     instruction, _ = provider.calls[0]
-    assert "Relevant knowledge:" not in instruction
+    assert "Relevant knowledge" not in instruction
+    assert "returned nothing to ground it on" in instruction
+    assert "even if you believe you know it" in instruction
+
+
+def test_runtime_grounds_a_price_answer_on_sourced_evidence() -> None:
+    """A retrieved catalog row reaches the instruction with its source named."""
+    retriever = FakeKnowledgeRetriever(
+        [
+            RetrievedKnowledge(
+                document_id="document-1",
+                chunk_id="document-1:22",
+                content="UDSET BD H PRICE VICTORIA 9 ₹ 3100 VICTORIA",
+                score=0.74,
+                document_title="KAARI Planters Catalog.pdf",
+                source_id="source-catalog",
+                index=22,
+            )
+        ]
+    )
+    provider = RecordingProvider()
+    runtime, _ = _runtime(retriever=retriever, provider=provider)
+
+    asyncio.run(
+        runtime.respond(
+            tenant_id="tenant-1",
+            agent_id="agent-1",
+            conversation_id="conversation-1",
+            message="What is the price of the Victoria size 9?",
+        )
+    )
+
+    instruction, _ = provider.calls[0]
+    assert "[KAARI Planters Catalog.pdf | chunk 22]" in instruction
+    assert "₹ 3100" in instruction
+    assert "Relevant knowledge from approved sources:" in instruction
 
 
 def test_runtime_rejects_invalid_knowledge_top_k() -> None:

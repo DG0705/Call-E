@@ -23,7 +23,7 @@ from knowledge_service.retrieval import (
 )
 from knowledge_service.services import UploadedFile
 from knowledge_service.website import FetchError, HttpxWebsiteFetcher, validate_website_url
-from tests.conftest import make_test_key, auth_header
+from call_e_shared.testing import auth_header, make_test_key
 
 
 def run(coro: object) -> object:
@@ -44,7 +44,7 @@ def build_client(**kwargs: object) -> tuple[TestClient, str]:
 
 
 def test_upload_ingests_pdf_and_reports_status() -> None:
-    from tests.test_extraction import make_pdf_bytes
+    from knowledge_service.test_support import make_pdf_bytes
 
     client, tenant_id, key = build_client()
     pdf = make_pdf_bytes(["DEW 28 price 7300"])
@@ -97,7 +97,7 @@ def test_upload_rejects_unsupported_type_without_records() -> None:
 def test_upload_enforces_size_limit() -> None:
     from knowledge_service.database import KnowledgeDatabase
     from knowledge_service.files import LocalFileStorage
-    from tests.conftest import make_test_key
+    from call_e_shared.testing import make_test_key
 
     database = create_in_memory_database()
     database.upload_service._max_file_bytes = 10
@@ -584,7 +584,7 @@ def test_upload_rejects_empty_request() -> None:
 
 
 def test_spreadsheet_rows_retrieve_individually() -> None:
-    from tests.test_extraction import make_xlsx_bytes
+    from knowledge_service.test_support import make_xlsx_bytes
 
     resolver = MappingAgentKnowledgeResolver()
     client, _, key = build_client(agent_sources=resolver)
@@ -622,7 +622,7 @@ def test_reingestion_preserves_row_granular_chunks_for_spreadsheet() -> None:
     UI "Retry" button call. Without row-awareness a spreadsheet that indexed as
     N row chunks would silently degrade to a single diluted chunk.
     """
-    from tests.test_extraction import make_xlsx_bytes
+    from knowledge_service.test_support import make_xlsx_bytes
 
     resolver = MappingAgentKnowledgeResolver()
     client, _, key = build_client(agent_sources=resolver)
@@ -686,7 +686,7 @@ def test_table_rows_persisted_but_excluded_from_document_response() -> None:
     ``table_rows`` is internal state; the document response contract must stay
     unchanged so existing clients (and the frontend type) are unaffected.
     """
-    from tests.test_extraction import make_xlsx_bytes
+    from knowledge_service.test_support import make_xlsx_bytes
 
     client, _, key = build_client()
     uploaded = client.post(

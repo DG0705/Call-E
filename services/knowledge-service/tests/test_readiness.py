@@ -21,7 +21,7 @@ import knowledge_service.app as app_module
 from knowledge_service.app import create_knowledge_app
 from knowledge_service.database import create_in_memory_database
 from knowledge_service.embeddings import EmbeddingError, EmbeddingResult
-from tests.conftest import make_test_key
+from call_e_shared.testing import make_test_key
 
 
 class _FailingEmbedder:

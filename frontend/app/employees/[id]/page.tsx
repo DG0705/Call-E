@@ -7,7 +7,8 @@ import { AppShell } from "@/components/shell";
 import { ErrorState, LoadingState, Unavailable } from "@/components/data-states";
 import { EmployeeHeader } from "@/components/employee-header";
 import { EmployeeTabs } from "@/components/employee-tabs";
-import { Badge, Card, SectionHeading } from "@/components/ui";
+import { Card, SectionHeading } from "@/components/ui";
+import { CallStatusBadge } from "@/components/call-status-badge";
 import { callsApi } from "@/lib/api/resources";
 import {
   callDurationSeconds,
@@ -165,7 +166,7 @@ export default function EmployeeDetailPage({
                             {formatDateTime(call.created_at)} · {formatDuration(seconds)}
                           </span>
                         </span>
-                        <Badge status={call.status} />
+                        <CallStatusBadge call={call} />
                       </Link>
                     </li>
                   );

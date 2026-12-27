@@ -8,7 +8,7 @@ from agent_service.app import create_agent_app
 from agent_service.models import AGENTS_COLLECTION, TENANTS_COLLECTION, Agent
 from agent_service.repositories import AgentRepository
 from agent_service.services import AgentService
-from tests.conftest import FakeApiKeyStore, auth_header, make_test_key
+from call_e_shared.testing import FakeApiKeyStore, auth_header, make_test_key
 
 
 class FakeAgentCursor:

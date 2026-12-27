@@ -20,12 +20,21 @@ SERVICE_TOKEN_HEADER = "X-Service-Token"
 
 
 class RetrievedChunk(BaseModel):
-    """One knowledge chunk returned to a caller for grounding."""
+    """One knowledge chunk returned to a caller for grounding.
+
+    ``source_id``, ``index`` and ``document_title`` record which approved
+    document the chunk came from, so a grounded answer can be attributed (and so
+    an operator can tell verified catalog text apart from an unrelated chunk
+    that merely scored well).
+    """
 
     document_id: str
     chunk_id: str
     content: str
     score: float
+    source_id: str = ""
+    index: int = 0
+    document_title: str = ""
 
 
 class AgentKnowledgeResolver(Protocol):
@@ -206,21 +215,39 @@ class KnowledgeRetrieverService:
             top_k=top_k,
             document_ids=document_ids,
             embedding_model=query_model or None,
+            query_text=query,
         )
+        titles = {document.id: document.title for document in documents}
         return [
             RetrievedChunk(
                 document_id=match.document_id,
                 chunk_id=match.chunk_id,
                 content=match.content,
                 score=match.score,
+                source_id=match.source_id,
+                index=match.index,
+                document_title=titles.get(match.document_id, ""),
             )
             for match in matches
         ]
 
 
 def build_knowledge_context(retrieved: list[RetrievedChunk]) -> str:
-    """Format retrieved chunks into a stable grounding context block."""
+    """Format retrieved chunks into a stable grounding context block.
+
+    Each block is labelled with the document it came from, so downstream text
+    can distinguish an excerpt of an approved catalog from a chunk that merely
+    scored well, and so a price read from it stays traceable to a source.
+    """
     if not retrieved:
         return ""
-    sections = [f"[{chunk.chunk_id}] {chunk.content}" for chunk in retrieved]
+    sections = [
+        f"{_chunk_label(chunk)}\n{chunk.content}" for chunk in retrieved
+    ]
     return "Relevant knowledge:\n" + "\n\n".join(sections)
+
+
+def _chunk_label(chunk: RetrievedChunk) -> str:
+    """Identify where a retrieved block came from, using what we know of it."""
+    origin = chunk.document_title or chunk.source_id or chunk.chunk_id
+    return f"[{origin} | chunk {chunk.index}]"

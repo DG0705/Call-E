@@ -29,7 +29,7 @@ from agent_service.runtime.tools import (
     ToolResult,
     create_development_tool_registry,
 )
-from tests.conftest import auth_header, make_test_key
+from call_e_shared.testing import auth_header, make_test_key
 
 
 def run(coro: object) -> object:

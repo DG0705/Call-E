@@ -6,7 +6,8 @@ import { ArrowLeft, Disc3 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/shell";
 import { ErrorState, LoadingState, Unavailable } from "@/components/data-states";
-import { Badge, Card, SectionHeading } from "@/components/ui";
+import { Card, SectionHeading } from "@/components/ui";
+import { CallStatusBadge } from "@/components/call-status-badge";
 import { agentsApi, callsApi } from "@/lib/api/resources";
 import {
   callDurationSeconds,
@@ -67,7 +68,7 @@ export default function CallDetailPage({
             {formatDateTime(call.created_at)} · {formatDuration(seconds)} · {call.direction}
           </p>
         </div>
-        <Badge status={call.status} />
+        <CallStatusBadge call={call} showDetail />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">

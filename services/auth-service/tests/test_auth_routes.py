@@ -3,14 +3,8 @@
 from fastapi.testclient import TestClient
 
 from auth_service.app import create_auth_app
-from tests.conftest import (
-    ADMIN_TOKEN,
-    FakeApiKeyStore,
-    FakeAuthDatabase,
-    auth_header,
-    make_test_key,
-    service_header,
-)
+from auth_service.test_support import ADMIN_TOKEN, FakeAuthDatabase
+from call_e_shared.testing import FakeApiKeyStore, auth_header, make_test_key, service_header
 
 
 # ---------------------------------------------------------------------------

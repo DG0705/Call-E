@@ -44,7 +44,7 @@ import {
   STATUS_PRESENTATION,
   type StatusFilter,
 } from "@/lib/diagnostics-view";
-import { useEventStream } from "@/lib/use-event-stream";
+import { useEventStream, type StreamState } from "@/lib/use-event-stream";
 
 type View = "current" | "latest_run";
 
@@ -277,6 +277,7 @@ export default function DiagnosticsPage() {
                 events={timeline}
                 state={stream.state}
                 historyError={historyError}
+                onRetry={stream.retry}
               />
             </div>
           </div>
@@ -591,34 +592,59 @@ function TimelineCard({
   events,
   state,
   historyError,
+  onRetry,
 }: {
   events: DiagnosticEvent[];
-  state: string;
+  state: StreamState;
   historyError: string | null;
+  onRetry: () => void;
 }) {
+  const dotClass =
+    state === "live"
+      ? "text-emerald-600"
+      : state === "error"
+        ? "text-red-600"
+        : "text-amber-500 animate-pulse";
+  const label =
+    state === "live"
+      ? "streaming"
+      : state === "closed"
+        ? "closed"
+        : state === "error"
+          ? "disconnected"
+          : "connecting";
   return (
     <section>
       <SectionHeading
         title="Live call timeline"
         action={
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-500">
-            <Radio
-              size={14}
-              className={
-                state === "live" ? "text-emerald-600" : "text-amber-500 animate-pulse"
-              }
-            />
-            {state === "live" ? "streaming" : state === "closed" ? "closed" : "connecting"}
+            <Radio size={14} className={dotClass} />
+            {label}
           </span>
         }
       />
       <Card>
+        {state === "error" ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-200 bg-red-50 px-4 py-2.5">
+            <span className="inline-flex items-center gap-2 text-xs text-red-800">
+              <AlertTriangle size={14} />
+              The live stream dropped and automatic reconnects are exhausted.
+              The timeline is no longer updating.
+            </span>
+            <Button size="sm" variant="secondary" onClick={onRetry}>
+              <RefreshCw size={14} /> Reconnect
+            </Button>
+          </div>
+        ) : null}
         {historyError ? (
           <p className="border-b border-line-200 px-4 py-2 text-xs text-red-700">{historyError}</p>
         ) : null}
         {events.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-ink-500">
-            No call events yet. Events appear here as a live call runs.
+            {state === "error"
+              ? "No events received before the stream dropped."
+              : "No call events yet. Events appear here as a live call runs."}
           </p>
         ) : (
           <ul className="divide-y divide-line-200">

@@ -5,7 +5,14 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel
 
+from knowledge_service.lexical import lexical_scores
 from knowledge_service.repositories import KnowledgeCollectionSurface
+
+# Share of the fused relevance score given to lexical overlap. Half is enough to
+# promote the one chunk naming the product a caller asked about above a
+# vector-only near-tie, while keeping the semantic signal in front for questions
+# phrased without any catalog term.
+_LEXICAL_WEIGHT = 0.5
 
 
 class StoredChunk(BaseModel):
@@ -22,13 +29,21 @@ class StoredChunk(BaseModel):
 
 
 class ChunkMatch(BaseModel):
-    """A scored knowledge chunk returned by a vector search."""
+    """A scored knowledge chunk returned by a vector search.
+
+    ``score`` is cosine similarity when the search is vector-only and a fused
+    0..1 relevance score when the search also supplied query text (see
+    :meth:`CollectionVectorRepository.search`). ``source_id`` and ``index``
+    carry where the chunk came from so a grounded answer stays attributable.
+    """
 
     chunk_id: str
     document_id: str
     tenant_id: str
     score: float
     content: str
+    source_id: str = ""
+    index: int = 0
 
 
 class ChunkDescriptor(BaseModel):
@@ -65,6 +80,7 @@ class VectorRepository(Protocol):
         top_k: int,
         document_ids: list[str] | None = None,
         embedding_model: str | None = None,
+        query_text: str | None = None,
     ) -> list[ChunkMatch]: ...
 
 
@@ -130,6 +146,7 @@ class CollectionVectorRepository:
         top_k: int,
         document_ids: list[str] | None = None,
         embedding_model: str | None = None,
+        query_text: str | None = None,
     ) -> list[ChunkMatch]:
         """Return the top-k most similar chunks, always scoped to a tenant.
 
@@ -138,6 +155,12 @@ class CollectionVectorRepository:
         produced by that model, and any stored vector whose length differs
         from the query vector is skipped rather than silently scored zero —
         so mock-indexed and real-indexed chunks never mix in one result set.
+
+        When ``query_text`` is supplied, each candidate is also scored for
+        lexical overlap and the two signals are fused, because catalog rows are
+        near-identical to an embedding model and only the product name in the
+        query separates them (see :mod:`knowledge_service.lexical`). Without it
+        the search stays purely vector-based and ``score`` remains cosine.
         """
         if top_k < 1:
             raise ValueError("top_k must be at least 1.")
@@ -146,20 +169,34 @@ class CollectionVectorRepository:
             query["document_id"] = {"$in": document_ids}
         if embedding_model:
             query["embedding_model"] = embedding_model
-        matches: list[ChunkMatch] = []
-        for document in await self._collection.find(query):
-            chunk_vector = document.get("vector") or []
-            if not chunk_vector or len(chunk_vector) != len(vector):
-                continue
-            matches.append(
-                ChunkMatch(
-                    chunk_id=document["_id"],
-                    document_id=document["document_id"],
-                    tenant_id=document["tenant_id"],
-                    score=_cosine_similarity(vector, chunk_vector),
-                    content=document.get("content", ""),
-                )
+        rows = [
+            document
+            for document in await self._collection.find(query)
+            if document.get("vector") and len(document["vector"]) == len(vector)
+        ]
+        similarities = [
+            _cosine_similarity(vector, document["vector"]) for document in rows
+        ]
+        if query_text:
+            lexical = lexical_scores(query_text, [document.get("content", "") for document in rows])
+            ranked = [
+                (1 - _LEXICAL_WEIGHT) * cosine + _LEXICAL_WEIGHT * term_score
+                for cosine, term_score in zip(similarities, lexical)
+            ]
+        else:
+            ranked = similarities
+        matches = [
+            ChunkMatch(
+                chunk_id=document["_id"],
+                document_id=document["document_id"],
+                tenant_id=document["tenant_id"],
+                score=ranked[index],
+                content=document.get("content", ""),
+                source_id=str(document.get("source_id") or ""),
+                index=int(document.get("index", 0) or 0),
             )
+            for index, document in enumerate(rows)
+        ]
         matches.sort(key=lambda match: match.score, reverse=True)
         return matches[:top_k]
 

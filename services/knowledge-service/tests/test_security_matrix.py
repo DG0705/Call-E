@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 
 from knowledge_service.app import create_knowledge_app
 from knowledge_service.database import create_in_memory_database
-from tests.conftest import auth_header, make_test_key
+from call_e_shared.testing import auth_header, make_test_key
 
 
 def build_client(*, auth_store: object | None = None, database: object | None = None) -> TestClient:

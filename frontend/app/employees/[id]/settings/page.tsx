@@ -15,12 +15,50 @@ import {
   Textarea,
   TextInput,
 } from "@/components/ui";
-import { agentsApi } from "@/lib/api/resources";
+import { agentsApi, type Employee } from "@/lib/api/resources";
+import { AGENT_TOOL_OPTIONS, partitionAllowedTools } from "@/lib/agent-tools";
 import { useEmployee } from "@/lib/use-employee";
 
 /** Settings exposes exactly the Agent fields the PATCH endpoint persists:
- * name, description, role, language and greeting. Anything else is omitted
- * rather than faked. */
+ * name, description, role, language, greeting, system_prompt, personality,
+ * goals and allowed_tools. Voice/provider values are preserved verbatim on
+ * save, never silently reset. */
+
+/** A persisted settings shape overlaid on the loaded employee record. */
+interface SettingsDraft {
+  name: string;
+  description: string;
+  role: string;
+  language: string;
+  voiceId: string;
+  greeting: string;
+  systemPrompt: string;
+  personality: string;
+  goals: string[];
+  allowedTools: string[];
+}
+
+/** Builds the current settings view: backend values first (so an unloaded or
+ * unsaved record always shows real data), then any in-progress draft edits on
+ * top. Array fields are copied so mutating the draft never touches the source. */
+function toBase(
+  current: Employee | null,
+  draft: Partial<SettingsDraft> | null,
+): SettingsDraft {
+  return {
+    name: current?.name ?? "",
+    description: current?.description ?? "",
+    role: current?.role ?? "",
+    language: current?.language ?? "en",
+    voiceId: current?.voice_id ?? "",
+    greeting: current?.greeting ?? "",
+    systemPrompt: current?.system_prompt ?? "",
+    personality: current?.personality ?? "",
+    goals: current ? [...current.goals] : [],
+    allowedTools: current ? [...current.allowed_tools] : [],
+    ...(draft ?? {}),
+  };
+}
 
 export default function EmployeeSettingsPage({
   params,
@@ -38,14 +76,8 @@ export default function EmployeeSettingsPage({
     toggleError,
   } = useEmployee(id);
 
-  const [draft, setDraft] = useState<{
-    name: string;
-    description: string;
-    role: string;
-    language: string;
-    voiceId: string;
-    greeting: string;
-  } | null>(null);
+  const [draft, setDraft] = useState<SettingsDraft | null>(null);
+  const [goalDraft, setGoalDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -68,15 +100,7 @@ export default function EmployeeSettingsPage({
 
   async function save(current: NonNullable<typeof employee>) {
     // Draft overlays the loaded record; untouched fields keep backend values.
-    const form = {
-      name: current.name,
-      description: current.description,
-      role: current.role,
-      language: current.language,
-      voiceId: current.voice_id ?? "",
-      greeting: current.greeting ?? "",
-      ...draft,
-    };
+    const form = toBase(current, draft);
     if (saving) return;
     setSaving(true);
     setSaved(false);
@@ -88,13 +112,13 @@ export default function EmployeeSettingsPage({
         description: form.description,
         role: form.role.trim() || current.role,
         status: current.status,
-        system_prompt: current.system_prompt,
-        personality: current.personality,
+        system_prompt: form.systemPrompt,
+        personality: form.personality,
         language: form.language,
         voice_id: form.voiceId.trim() || null,
         greeting: form.greeting.trim() || null,
-        goals: current.goals,
-        allowed_tools: current.allowed_tools,
+        goals: form.goals,
+        allowed_tools: form.allowedTools,
         knowledge_sources: current.knowledge_sources,
       });
       setSaved(true);
@@ -109,48 +133,37 @@ export default function EmployeeSettingsPage({
     }
   }
 
-  function edit<Key extends keyof NonNullable<typeof draft>>(
-    key: Key,
-    value: string,
-  ) {
-    const base = employee
-      ? {
-          name: employee.name,
-          description: employee.description,
-          role: employee.role,
-          language: employee.language,
-          voiceId: employee.voice_id ?? "",
-          greeting: employee.greeting ?? "",
-        }
-      : {
-          name: "",
-          description: "",
-          role: "",
-          language: "en",
-          voiceId: "",
-          greeting: "",
-        };
-    setDraft({ ...base, ...draft, [key]: value });
+  const form = toBase(employee, draft);
+
+  const { unknown: unknownTools } = partitionAllowedTools(form.allowedTools);
+
+  function patchDraft(values: Partial<SettingsDraft>) {
+    setDraft(toBase(employee, { ...form, ...values }));
+    setSaved(false);
   }
 
-  const form = employee
-    ? {
-        name: employee.name,
-        description: employee.description,
-        role: employee.role,
-        language: employee.language,
-        voiceId: employee.voice_id ?? "",
-        greeting: employee.greeting ?? "",
-        ...draft,
-      }
-    : {
-        name: "",
-        description: "",
-        role: "",
-        language: "en",
-        voiceId: "",
-        greeting: "",
-      };
+  function edit<Key extends keyof SettingsDraft>(key: Key, value: SettingsDraft[Key]) {
+    patchDraft({ [key]: value } as Partial<SettingsDraft>);
+  }
+
+  function addGoal() {
+    const value = goalDraft.trim();
+    if (!value || form.goals.includes(value)) return;
+    patchDraft({ goals: [...form.goals, value] });
+    setGoalDraft("");
+  }
+
+  function removeGoal(value: string) {
+    patchDraft({ goals: form.goals.filter((goal) => goal !== value) });
+  }
+
+  function toggleTool(name: string) {
+    patchDraft({
+      allowedTools: form.allowedTools.includes(name)
+        ? form.allowedTools.filter((tool) => tool !== name)
+        : [...form.allowedTools, name],
+    });
+  }
 
   return (
     <AppShell>
@@ -232,6 +245,105 @@ export default function EmployeeSettingsPage({
               onChange={(event) => edit("greeting", event.target.value)}
             />
           </Field>
+          <Field
+            label="System prompt"
+            hint="Behavior instructions the agent follows. Persisted as system_prompt."
+          >
+            <Textarea
+              value={form.systemPrompt}
+              onChange={(event) => edit("systemPrompt", event.target.value)}
+              placeholder="e.g. Answer product questions and collect name + phone for interested buyers. Ask one question at a time."
+            />
+          </Field>
+          <Field
+            label="Personality"
+            hint="Tone descriptor stored on the agent (e.g. professional, friendly and warm)."
+          >
+            <TextInput
+              value={form.personality}
+              onChange={(event) => edit("personality", event.target.value)}
+              placeholder="e.g. friendly and warm"
+            />
+          </Field>
+          <Field
+            label="Goals"
+            hint="Concrete outcomes for this employee. Stored as the agent goal list."
+          >
+            <div className="flex gap-2">
+              <TextInput
+                value={goalDraft}
+                onChange={(event) => setGoalDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addGoal();
+                  }
+                }}
+                placeholder="e.g. Capture name and phone from every interested caller"
+              />
+              <Button variant="secondary" onClick={addGoal} disabled={!goalDraft.trim()}>
+                Add
+              </Button>
+            </div>
+            {form.goals.length > 0 ? (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {form.goals.map((goal) => (
+                  <li
+                    key={goal}
+                    className="inline-flex items-center gap-2 rounded-full bg-cream-100 px-3 py-1 text-xs text-ink-800 ring-1 ring-inset ring-line-200"
+                  >
+                    {goal}
+                    <button
+                      type="button"
+                      onClick={() => removeGoal(goal)}
+                      className="cursor-pointer text-ink-500 hover:text-red-700"
+                      aria-label={`Remove goal: ${goal}`}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-xs text-ink-500">No goals recorded on this employee.</p>
+            )}
+          </Field>
+          <Field
+            label="Allowed tools"
+            hint="Only tools the running agent service registers are offered. An agent can use a tool only if it is selected here."
+          >
+            <ul className="divide-y divide-line-200 rounded-xl border border-line-200">
+              {AGENT_TOOL_OPTIONS.map((tool) => {
+                const checked = form.allowedTools.includes(tool.name);
+                return (
+                  <li key={tool.name}>
+                    <label className="flex cursor-pointer items-center gap-3 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleTool(tool.name)}
+                        className="size-4 accent-brand-700"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-ink-900">
+                          {tool.label}
+                        </span>
+                        <span className="block font-mono text-xs text-ink-500">{tool.name}</span>
+                        <span className="block text-xs text-ink-500">{tool.description}</span>
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+            {unknownTools.length > 0 ? (
+              <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                This agent also has {unknownTools.join(", ")} saved. That tool is
+                not wired into the running service, so leaving it unchecked here
+                will remove it on save.
+              </p>
+            ) : null}
+          </Field>
           <div>
             <Button onClick={() => save(employee)} disabled={saving}>
               {saving ? "Saving…" : "Save settings"}
@@ -239,9 +351,10 @@ export default function EmployeeSettingsPage({
           </div>
         </Card>
         <p className="mt-3 text-xs text-ink-500">
-          Status is controlled by Pause/Resume above. Voice catalogs, behavior
-          rules and phone provisioning have no backend fields yet — enter the
-          voice id directly above.
+          Status is controlled by Pause/Resume above. Knowledge-source bindings
+          live on the Knowledge tab and phone provisioning has no backend field
+          yet. Voice id, goals and tools are preserved when you save other
+          fields.
         </p>
       </div>
     </AppShell>

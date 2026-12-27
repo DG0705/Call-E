@@ -3,23 +3,23 @@ import { Radio } from "lucide-react";
 import { AppShell } from "@/components/shell";
 import { Button, EmptyState, PageHeader } from "@/components/ui";
 
-/** No live-call tracking endpoint exists in the backend yet, so this page is
- * an honest empty state — never a fake active call. */
+/** Live monitoring is not implemented: no backend endpoint reports in-progress
+ * calls, so this page must not read as a stream of current activity. */
 
 export default function LiveCallsPage() {
   return (
     <AppShell>
       <PageHeader
         title="Live Calls"
-        subtitle="Watch active conversations as they happen."
+        subtitle="Live call monitoring is not implemented — this page shows no active conversations."
       />
       <EmptyState
         icon={<Radio size={22} />}
-        title="No live call tracking yet"
-        description="There is no backend endpoint that reports in-progress calls. Place a real call to your inbound number — completed calls appear in call history."
+        title="Not implemented yet"
+        description="There is no backend endpoint that reports in-progress calls, so nothing is being watched from this screen. For real runtime activity — health checks and the per-call event timeline — use Diagnostics."
         action={
-          <Link href="/calls/history">
-            <Button variant="secondary">View call history</Button>
+          <Link href="/diagnostics">
+            <Button variant="secondary">Open diagnostics</Button>
           </Link>
         }
       />

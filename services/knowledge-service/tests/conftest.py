@@ -10,14 +10,10 @@ from datetime import datetime, timezone
 
 import pytest
 
-from call_e_shared.auth import (
-    ApiKeyRecord,
-    generate_api_key,
-    hash_api_key,
-)
+from call_e_shared.testing import FakeApiKeyStore, auth_header, make_test_key, service_header
 
 
-class FakeApiKeyStore:
+class LegacyFakeApiKeyStore:
     """In-memory ApiKeyStore for tests (no MongoDB required)."""
 
     def __init__(self) -> None:

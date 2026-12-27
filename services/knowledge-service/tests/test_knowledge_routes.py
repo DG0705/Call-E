@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from knowledge_service.app import create_knowledge_app
 from knowledge_service.database import create_in_memory_database
 from knowledge_service.retrieval import MappingAgentKnowledgeResolver
-from tests.conftest import make_test_key, auth_header
+from call_e_shared.testing import auth_header, make_test_key
 
 
 def test_full_knowledge_flow_propagates_request_id() -> None:

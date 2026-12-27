@@ -173,6 +173,9 @@ class KnowledgeServiceRetriever:
                     chunk_id=item["chunk_id"],
                     content=item["content"],
                     score=float(item.get("score", 0.0)),
+                    document_title=str(item.get("document_title") or ""),
+                    source_id=str(item.get("source_id") or ""),
+                    index=int(item.get("index") or 0),
                 )
                 for item in results
             ]
